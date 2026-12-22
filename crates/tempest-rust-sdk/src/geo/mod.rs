@@ -224,6 +224,8 @@ pub use schemas::{
     BoundingBox, Coordinate, DistanceMatrix, GeocodeAddress, GeocodeResult, RouteThroughResult,
     TravelEstimate,
 };
+#[cfg(feature = "testing")]
+pub(crate) use support::python_sum;
 #[cfg(feature = "sse")]
 pub use traffic::TrafficDelivery;
 pub use traffic::{

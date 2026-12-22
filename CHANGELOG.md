@@ -34,6 +34,18 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
   `#[model(..., zap_inbound_message)]` e `#[model(..., zap_delivery)]`; com
   `api` e `db`, o `make_zap_inbox_router`. `ZapSendFailedException`
   (`502 ZAP_SEND_FAILED`). Em `messaging::zap_ws`, os frames do WebSocket. O `Debug` de `ZapHttpKwargs` não mostra mais a chave.
+- `testing::fakes` (D125): substitutos em memória para os terceiros de um serviço,
+  porte de `tempest_fastapi_sdk.testing.fakes`: `FakeEmailUtils`,
+  `FakeObjectStorageClient`, `FakePushDispatcher`, `FakeZapClient`,
+  `FakeLinkedInClient`, `FakeRevenueCatClient`, `FakeApifyClient`,
+  `FakeGeocodingBackend`, `FakeRoutingBackend`, `FakePlacesBackend` e
+  `FakeGmapsScraperClient`, mais `make_zap_inbound`, `make_zap_status` e
+  `sign_zap_webhook`. Onde a aplicação recebe um trait, o fake o implementa;
+  onde recebe um cliente concreto, `client()` (ou `mailer()`) entrega o cliente
+  real respondido dentro do processo. Em `testing` entram também `admin_login`,
+  `admin_csrf_token`, `assert_schema_metadata`, `schema_metadata_findings` e
+  `assert_subject_graph_valid`. `storage::download_overrides` passa a existir
+  com a feature `storage`, sem precisar da `s3`.
 - `integrations::messaging::zap_ws::ZapStream` (D126, features `http` +
   `websocket`): a conexão WebSocket do zap-api. `ZapStream::connect` abre com a
   chave no `x-api-key`, `send` manda um frame, `receive` e `next` leem os do

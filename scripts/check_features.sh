@@ -68,6 +68,15 @@ COMBINATIONS=(
     google-drive,settings
     google-drive,admin
     google-drive,firebase
+    testing,http
+    testing,geo
+    testing,geo,http
+    testing,email
+    testing,storage
+    testing,s3
+    testing,webpush
+    testing,admin
+    testing,openapi
 )
 
 log="$(mktemp)"

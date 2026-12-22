@@ -35,6 +35,8 @@ mod breaker;
 pub(crate) mod egress;
 mod encode;
 mod form;
+#[cfg(feature = "testing")]
+mod in_process;
 mod stream;
 
 use std::fmt;
@@ -410,6 +412,8 @@ pub(crate) struct Inner {
     request_id_header: HeaderName,
     egress: Option<EgressGuard>,
     sleep: Sleep,
+    #[cfg(feature = "testing")]
+    in_process: Option<in_process::InProcess>,
 }
 
 impl Inner {
@@ -451,6 +455,10 @@ impl Inner {
             && !prepared.headers.contains_key(CONTENT_TYPE)
         {
             builder = builder.header(CONTENT_TYPE, content_type);
+        }
+        #[cfg(feature = "testing")]
+        if let Some(answer) = &self.in_process {
+            return answer(builder.build().map_err(HttpClientError::from_reqwest)?).await;
         }
         match tokio::time::timeout(prepared.timeout, builder.send()).await {
             Err(_) => Err(HttpClientError::ReadTimeout),
@@ -565,6 +573,8 @@ impl HttpClient {
                 request_id_header,
                 egress: options.egress,
                 sleep: options.sleep,
+                #[cfg(feature = "testing")]
+                in_process: None,
             }),
         })
     }

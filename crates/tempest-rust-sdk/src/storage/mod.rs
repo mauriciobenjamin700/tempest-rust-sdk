@@ -26,7 +26,7 @@ pub use crypto::{
 };
 pub use download::{
     DEFAULT_STATIC_SECURITY_HEADERS, DownloadOptions, DownloadableStore, INLINE_SAFE_MEDIA_TYPES,
-    ObjectStat, StreamOptions, build_content_disposition, guess_media_type,
+    ObjectStat, StreamOptions, build_content_disposition, download_overrides, guess_media_type,
     object_download_response,
 };
 pub use error::{
@@ -48,7 +48,7 @@ pub use router::{
 #[cfg(feature = "s3")]
 pub use s3::{
     AccelRedirectOptions, AsyncS3Client, BatchOptions, BucketRoutedS3Client, CopyObjectOptions,
-    PresignedGetUrlsOptions, PutObjectItem, S3Credential, S3Options, download_overrides,
+    PresignedGetUrlsOptions, PutObjectItem, S3Credential, S3Options,
 };
 pub use stream::ObjectStream;
 pub use tus::{

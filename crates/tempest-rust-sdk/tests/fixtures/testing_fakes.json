@@ -1,0 +1,3849 @@
+{
+  "csrf_tokens": [
+    {
+      "page": "<input type=\"hidden\" name=\"csrf_token\" value=\"abc\">",
+      "token": "abc"
+    },
+    {
+      "page": "<input name=\"csrf_token\"\n   value=\"first\"><input name=\"csrf_token\" value=\"second\">",
+      "token": "first"
+    },
+    {
+      "page": "<input name=\"csrf_token\" value=\"\">",
+      "error": "no csrf_token field in the page"
+    },
+    {
+      "page": "<input value=\"abc\" name=\"csrf_token\">",
+      "error": "no csrf_token field in the page"
+    },
+    {
+      "page": "",
+      "error": "no csrf_token field in the page"
+    }
+  ],
+  "storage": {
+    "defaults": {
+      "bucket": "fake-bucket",
+      "chunk_size": 65536
+    },
+    "steps": [
+      {
+        "op": "put_object",
+        "args": [
+          "b/two.txt",
+          "0123456789",
+          null,
+          "text/plain"
+        ],
+        "result": {
+          "ok": "781e5e245d69b566979b86e28d23f2c7"
+        }
+      },
+      {
+        "op": "put_object",
+        "args": [
+          "a/one.txt",
+          "",
+          null,
+          "application/octet-stream"
+        ],
+        "result": {
+          "ok": "d41d8cd98f00b204e9800998ecf8427e"
+        }
+      },
+      {
+        "op": "put_object",
+        "args": [
+          "a/one.txt",
+          "olá",
+          "other",
+          "text/plain"
+        ],
+        "result": {
+          "ok": "ab11fa17ff3337a200cb2714dbc2318c"
+        }
+      },
+      {
+        "op": "put_object",
+        "args": [
+          "a/three.txt",
+          "3",
+          "",
+          "text/plain"
+        ],
+        "result": {
+          "ok": "eccbc87e4b5ce2fe28308fd9f2a7baf3"
+        }
+      },
+      {
+        "op": "fail_next",
+        "args": [
+          "down"
+        ],
+        "result": {
+          "ok": null
+        }
+      },
+      {
+        "op": "fail_next",
+        "args": [
+          "down again"
+        ],
+        "result": {
+          "ok": null
+        }
+      },
+      {
+        "op": "stat_object",
+        "args": [
+          "b/two.txt",
+          null
+        ],
+        "result": {
+          "error": {
+            "failed": "down"
+          }
+        }
+      },
+      {
+        "op": "put_object",
+        "args": [
+          "lost.txt",
+          "x",
+          null,
+          "text/plain"
+        ],
+        "result": {
+          "error": {
+            "failed": "down again"
+          }
+        }
+      },
+      {
+        "op": "stat_object",
+        "args": [
+          "b/two.txt",
+          null
+        ],
+        "result": {
+          "ok": {
+            "bucket": "fake-bucket",
+            "key": "b/two.txt",
+            "size": 10,
+            "etag": "781e5e245d69b566979b86e28d23f2c7",
+            "content_type": "text/plain",
+            "metadata": {
+              "owner": "b/two.txt"
+            }
+          }
+        }
+      },
+      {
+        "op": "stat_object",
+        "args": [
+          "a/one.txt",
+          "other"
+        ],
+        "result": {
+          "ok": {
+            "bucket": "other",
+            "key": "a/one.txt",
+            "size": 4,
+            "etag": "ab11fa17ff3337a200cb2714dbc2318c",
+            "content_type": "text/plain",
+            "metadata": {
+              "owner": "a/one.txt"
+            }
+          }
+        }
+      },
+      {
+        "op": "stat_object",
+        "args": [
+          "nope",
+          null
+        ],
+        "result": {
+          "error": {
+            "missing": "nope"
+          }
+        }
+      },
+      {
+        "op": "stat_object",
+        "args": [
+          "a/one.txt",
+          "no-bucket"
+        ],
+        "result": {
+          "error": {
+            "missing": "a/one.txt"
+          }
+        }
+      },
+      {
+        "op": "stream_object",
+        "args": [
+          "b/two.txt",
+          4,
+          0,
+          null
+        ],
+        "result": {
+          "ok": [
+            "0123",
+            "4567",
+            "89"
+          ]
+        }
+      },
+      {
+        "op": "stream_object",
+        "args": [
+          "b/two.txt",
+          4,
+          3,
+          5
+        ],
+        "result": {
+          "ok": [
+            "3456",
+            "7"
+          ]
+        }
+      },
+      {
+        "op": "stream_object",
+        "args": [
+          "b/two.txt",
+          4,
+          8,
+          99
+        ],
+        "result": {
+          "ok": [
+            "89"
+          ]
+        }
+      },
+      {
+        "op": "stream_object",
+        "args": [
+          "b/two.txt",
+          4,
+          99,
+          null
+        ],
+        "result": {
+          "ok": []
+        }
+      },
+      {
+        "op": "stream_object",
+        "args": [
+          "a/one.txt",
+          4,
+          0,
+          null
+        ],
+        "result": {
+          "ok": []
+        }
+      },
+      {
+        "op": "stream_object",
+        "args": [
+          "b/two.txt",
+          4,
+          0,
+          0
+        ],
+        "result": {
+          "error": {
+            "invalid": "length must be at least 1; pass None to read to the end"
+          }
+        }
+      },
+      {
+        "op": "stream_object",
+        "args": [
+          "b/two.txt",
+          0,
+          0,
+          null
+        ],
+        "result": {
+          "error": {
+            "invalid": "chunk_size must be at least 1"
+          }
+        }
+      },
+      {
+        "op": "stream_object",
+        "args": [
+          "nope",
+          4,
+          0,
+          null
+        ],
+        "result": {
+          "error": {
+            "missing": "nope"
+          }
+        }
+      },
+      {
+        "op": "presigned_get_url",
+        "args": [
+          "b/two.txt",
+          null,
+          3600,
+          null,
+          null,
+          null
+        ],
+        "result": {
+          "ok": "https://fake-storage/fake-bucket/b/two.txt?expires=3600"
+        }
+      },
+      {
+        "op": "presigned_get_url",
+        "args": [
+          "b/two.txt",
+          "other",
+          60,
+          "relatório.pdf",
+          null,
+          null
+        ],
+        "result": {
+          "ok": "https://fake-storage/other/b/two.txt?expires=60&response-content-disposition=attachment%3B+filename%3D%22relatrio.pdf%22%3B+filename%2A%3DUTF-8%27%27relat%25C3%25B3rio.pdf"
+        }
+      },
+      {
+        "op": "presigned_get_url",
+        "args": [
+          "b/two.txt",
+          null,
+          60,
+          null,
+          "application/pdf",
+          false
+        ],
+        "result": {
+          "ok": "https://fake-storage/fake-bucket/b/two.txt?expires=60&response-content-disposition=inline%3B+filename%3D%22two.txt%22%3B+filename%2A%3DUTF-8%27%27two.txt&response-content-type=application%2Fpdf"
+        }
+      },
+      {
+        "op": "presigned_get_url",
+        "args": [
+          "b/two.txt",
+          null,
+          60,
+          null,
+          "not a type",
+          null
+        ],
+        "result": {
+          "error": {
+            "invalid": "media_type must be type/subtype, got 'not a type'"
+          }
+        }
+      },
+      {
+        "op": "presigned_put_url",
+        "args": [
+          "b/two.txt"
+        ],
+        "result": {
+          "ok": "https://fake-storage/fake-bucket/b/two.txt?method=PUT&expires=900"
+        }
+      },
+      {
+        "op": "presigned_post_policy",
+        "args": [
+          "b/two.txt",
+          10,
+          1,
+          "image/png"
+        ],
+        "result": {
+          "ok": {
+            "url": "https://fake-storage/fake-bucket",
+            "max_bytes": 10,
+            "fields": {
+              "key": "b/two.txt",
+              "x-fake-content-length-range": "1,10",
+              "x-fake-expires": "900",
+              "Content-Type": "image/png"
+            }
+          }
+        }
+      },
+      {
+        "op": "presigned_post_policy",
+        "args": [
+          "b/two.txt",
+          10,
+          0,
+          null
+        ],
+        "result": {
+          "ok": {
+            "url": "https://fake-storage/fake-bucket",
+            "max_bytes": 10,
+            "fields": {
+              "key": "b/two.txt",
+              "x-fake-content-length-range": "0,10",
+              "x-fake-expires": "900"
+            }
+          }
+        }
+      },
+      {
+        "op": "presigned_post_policy",
+        "args": [
+          "b/two.txt",
+          0,
+          0,
+          null
+        ],
+        "result": {
+          "error": {
+            "invalid": "max_bytes must be positive"
+          }
+        }
+      },
+      {
+        "op": "presigned_post_policy",
+        "args": [
+          "b/two.txt",
+          1,
+          2,
+          null
+        ],
+        "result": {
+          "error": {
+            "invalid": "min_bytes must not exceed max_bytes"
+          }
+        }
+      },
+      {
+        "op": "list_objects",
+        "args": [
+          "",
+          null
+        ],
+        "result": {
+          "ok": [
+            "a/one.txt",
+            "a/three.txt",
+            "b/two.txt"
+          ]
+        }
+      },
+      {
+        "op": "list_objects",
+        "args": [
+          "a/",
+          null
+        ],
+        "result": {
+          "ok": [
+            "a/one.txt",
+            "a/three.txt"
+          ]
+        }
+      },
+      {
+        "op": "list_objects",
+        "args": [
+          "",
+          "no-bucket"
+        ],
+        "result": {
+          "ok": []
+        }
+      },
+      {
+        "op": "fail_delete",
+        "args": [
+          "b/two.txt"
+        ],
+        "result": {
+          "ok": null
+        }
+      },
+      {
+        "op": "remove_object",
+        "args": [
+          "b/two.txt"
+        ],
+        "result": {
+          "error": {
+            "denied": "AccessDenied: b/two.txt"
+          }
+        }
+      },
+      {
+        "op": "remove_object",
+        "args": [
+          "nope"
+        ],
+        "result": {
+          "ok": null
+        }
+      },
+      {
+        "op": "remove_object",
+        "args": [
+          "a/one.txt"
+        ],
+        "result": {
+          "ok": null
+        }
+      },
+      {
+        "op": "remove_objects",
+        "args": [
+          "a/three.txt",
+          "b/two.txt",
+          "a/three.txt",
+          "b/two.txt",
+          "nope"
+        ],
+        "result": {
+          "ok": [
+            [
+              "b/two.txt",
+              "AccessDenied",
+              "refused by FakeObjectStorageClient"
+            ]
+          ]
+        }
+      },
+      {
+        "op": "list_objects",
+        "args": [
+          "",
+          null
+        ],
+        "result": {
+          "ok": [
+            "b/two.txt"
+          ]
+        }
+      }
+    ],
+    "calls": [
+      "put_object",
+      "put_object",
+      "put_object",
+      "put_object",
+      "stat_object",
+      "put_object",
+      "stat_object",
+      "stat_object",
+      "stat_object",
+      "stat_object",
+      "stream_object",
+      "stream_object",
+      "stream_object",
+      "stream_object",
+      "stream_object",
+      "stream_object",
+      "stream_object",
+      "stream_object",
+      "presigned_get_url",
+      "presigned_get_url",
+      "presigned_get_url",
+      "presigned_get_url",
+      "presigned_put_url",
+      "presigned_post_policy",
+      "presigned_post_policy",
+      "presigned_post_policy",
+      "presigned_post_policy",
+      "list_objects",
+      "list_objects",
+      "list_objects",
+      "remove_object",
+      "remove_object",
+      "remove_object",
+      "remove_objects",
+      "list_objects"
+    ],
+    "state": {
+      "objects": {
+        "b/two.txt": "0123456789"
+      },
+      "other": {
+        "a/one.txt": "olá"
+      },
+      "absent": {},
+      "deleted": [
+        "a/one.txt",
+        "a/three.txt"
+      ]
+    }
+  },
+  "zap": {
+    "status": "sent",
+    "steps": [
+      {
+        "op": "send_text",
+        "args": [
+          "5511999999999",
+          "one",
+          null,
+          null
+        ],
+        "result": {
+          "ok": {
+            "id": "msg-1",
+            "status": "sent",
+            "deduped": false
+          }
+        }
+      },
+      {
+        "op": "send_text",
+        "args": [
+          "5511999999999",
+          "two",
+          "msg-9",
+          "key-1"
+        ],
+        "result": {
+          "ok": {
+            "id": "msg-2",
+            "status": "sent",
+            "deduped": false
+          }
+        }
+      },
+      {
+        "op": "send_text",
+        "args": [
+          "5511888888888",
+          "other body",
+          null,
+          "key-1"
+        ],
+        "result": {
+          "ok": {
+            "id": "msg-2",
+            "status": "sent",
+            "deduped": true
+          }
+        }
+      },
+      {
+        "op": "send_text",
+        "args": [
+          "5511888888888",
+          "three",
+          null,
+          "key-2"
+        ],
+        "result": {
+          "ok": {
+            "id": "msg-3",
+            "status": "sent",
+            "deduped": false
+          }
+        }
+      },
+      {
+        "op": "fail_next",
+        "args": [
+          "503"
+        ],
+        "result": {
+          "ok": null
+        }
+      },
+      {
+        "op": "fail_next",
+        "args": [
+          "read_timeout"
+        ],
+        "result": {
+          "ok": null
+        }
+      },
+      {
+        "op": "fail_next",
+        "args": [
+          "connect"
+        ],
+        "result": {
+          "ok": null
+        }
+      },
+      {
+        "op": "send_text",
+        "args": [
+          "5511888888888",
+          "lost",
+          null,
+          "key-3"
+        ],
+        "result": {
+          "error": {
+            "status": 503
+          }
+        }
+      },
+      {
+        "op": "get_message_media",
+        "args": [
+          "seeded"
+        ],
+        "result": {
+          "error": {
+            "read_timeout": true
+          }
+        }
+      },
+      {
+        "op": "send_text",
+        "args": [
+          "5511888888888",
+          "lost",
+          null,
+          "key-3"
+        ],
+        "result": {
+          "error": {
+            "connect": true
+          }
+        }
+      },
+      {
+        "op": "send_text",
+        "args": [
+          "5511888888888",
+          "four",
+          null,
+          "key-3"
+        ],
+        "result": {
+          "ok": {
+            "id": "msg-4",
+            "status": "sent",
+            "deduped": false
+          }
+        }
+      },
+      {
+        "op": "get_message_media",
+        "args": [
+          "seeded"
+        ],
+        "result": {
+          "ok": "first"
+        }
+      },
+      {
+        "op": "get_message_media",
+        "args": [
+          "odd/id 1"
+        ],
+        "result": {
+          "error": {
+            "status": 404
+          }
+        }
+      },
+      {
+        "op": "set_media",
+        "args": [
+          "odd/id 1",
+          "second"
+        ],
+        "result": {
+          "ok": null
+        }
+      },
+      {
+        "op": "get_message_media",
+        "args": [
+          "odd/id 1"
+        ],
+        "result": {
+          "ok": "second"
+        }
+      },
+      {
+        "op": "sent_to",
+        "args": [
+          "5511888888888"
+        ],
+        "result": {
+          "ok": [
+            "three",
+            "four"
+          ]
+        }
+      },
+      {
+        "op": "sent_to",
+        "args": [
+          "5500000000000"
+        ],
+        "result": {
+          "ok": []
+        }
+      }
+    ],
+    "calls": [
+      "send_text",
+      "send_text",
+      "send_text",
+      "send_text",
+      "send_text",
+      "get_message_media",
+      "send_text",
+      "send_text",
+      "get_message_media",
+      "get_message_media",
+      "get_message_media"
+    ],
+    "state": [
+      {
+        "to": "5511999999999",
+        "text": "one",
+        "reply_to": null,
+        "idempotency_key": null,
+        "outbound_id": "msg-1",
+        "status": "sent"
+      },
+      {
+        "to": "5511999999999",
+        "text": "two",
+        "reply_to": "msg-9",
+        "idempotency_key": "key-1",
+        "outbound_id": "msg-2",
+        "status": "sent"
+      },
+      {
+        "to": "5511888888888",
+        "text": "three",
+        "reply_to": null,
+        "idempotency_key": "key-2",
+        "outbound_id": "msg-3",
+        "status": "sent"
+      },
+      {
+        "to": "5511888888888",
+        "text": "four",
+        "reply_to": null,
+        "idempotency_key": "key-3",
+        "outbound_id": "msg-4",
+        "status": "sent"
+      }
+    ]
+  },
+  "zap_not_persistent": {
+    "status": null,
+    "steps": [
+      {
+        "op": "send_text",
+        "args": [
+          "5511999999999",
+          "one",
+          null,
+          null
+        ],
+        "result": {
+          "ok": {
+            "id": null,
+            "status": null,
+            "deduped": false
+          }
+        }
+      },
+      {
+        "op": "send_text",
+        "args": [
+          "5511999999999",
+          "two",
+          "msg-9",
+          "key-1"
+        ],
+        "result": {
+          "ok": {
+            "id": null,
+            "status": null,
+            "deduped": false
+          }
+        }
+      },
+      {
+        "op": "send_text",
+        "args": [
+          "5511888888888",
+          "other body",
+          null,
+          "key-1"
+        ],
+        "result": {
+          "ok": {
+            "id": null,
+            "status": null,
+            "deduped": false
+          }
+        }
+      },
+      {
+        "op": "send_text",
+        "args": [
+          "5511888888888",
+          "three",
+          null,
+          "key-2"
+        ],
+        "result": {
+          "ok": {
+            "id": null,
+            "status": null,
+            "deduped": false
+          }
+        }
+      },
+      {
+        "op": "fail_next",
+        "args": [
+          "503"
+        ],
+        "result": {
+          "ok": null
+        }
+      },
+      {
+        "op": "fail_next",
+        "args": [
+          "read_timeout"
+        ],
+        "result": {
+          "ok": null
+        }
+      },
+      {
+        "op": "fail_next",
+        "args": [
+          "connect"
+        ],
+        "result": {
+          "ok": null
+        }
+      },
+      {
+        "op": "send_text",
+        "args": [
+          "5511888888888",
+          "lost",
+          null,
+          "key-3"
+        ],
+        "result": {
+          "error": {
+            "status": 503
+          }
+        }
+      },
+      {
+        "op": "get_message_media",
+        "args": [
+          "seeded"
+        ],
+        "result": {
+          "error": {
+            "read_timeout": true
+          }
+        }
+      },
+      {
+        "op": "send_text",
+        "args": [
+          "5511888888888",
+          "lost",
+          null,
+          "key-3"
+        ],
+        "result": {
+          "error": {
+            "connect": true
+          }
+        }
+      },
+      {
+        "op": "send_text",
+        "args": [
+          "5511888888888",
+          "four",
+          null,
+          "key-3"
+        ],
+        "result": {
+          "ok": {
+            "id": null,
+            "status": null,
+            "deduped": false
+          }
+        }
+      },
+      {
+        "op": "get_message_media",
+        "args": [
+          "seeded"
+        ],
+        "result": {
+          "ok": "first"
+        }
+      },
+      {
+        "op": "get_message_media",
+        "args": [
+          "odd/id 1"
+        ],
+        "result": {
+          "error": {
+            "status": 404
+          }
+        }
+      },
+      {
+        "op": "set_media",
+        "args": [
+          "odd/id 1",
+          "second"
+        ],
+        "result": {
+          "ok": null
+        }
+      },
+      {
+        "op": "get_message_media",
+        "args": [
+          "odd/id 1"
+        ],
+        "result": {
+          "ok": "second"
+        }
+      },
+      {
+        "op": "sent_to",
+        "args": [
+          "5511888888888"
+        ],
+        "result": {
+          "ok": [
+            "other body",
+            "three",
+            "four"
+          ]
+        }
+      },
+      {
+        "op": "sent_to",
+        "args": [
+          "5500000000000"
+        ],
+        "result": {
+          "ok": []
+        }
+      }
+    ],
+    "calls": [
+      "send_text",
+      "send_text",
+      "send_text",
+      "send_text",
+      "send_text",
+      "get_message_media",
+      "send_text",
+      "send_text",
+      "get_message_media",
+      "get_message_media",
+      "get_message_media"
+    ],
+    "state": [
+      {
+        "to": "5511999999999",
+        "text": "one",
+        "reply_to": null,
+        "idempotency_key": null,
+        "outbound_id": null,
+        "status": null
+      },
+      {
+        "to": "5511999999999",
+        "text": "two",
+        "reply_to": "msg-9",
+        "idempotency_key": "key-1",
+        "outbound_id": null,
+        "status": null
+      },
+      {
+        "to": "5511888888888",
+        "text": "other body",
+        "reply_to": null,
+        "idempotency_key": "key-1",
+        "outbound_id": null,
+        "status": null
+      },
+      {
+        "to": "5511888888888",
+        "text": "three",
+        "reply_to": null,
+        "idempotency_key": "key-2",
+        "outbound_id": null,
+        "status": null
+      },
+      {
+        "to": "5511888888888",
+        "text": "four",
+        "reply_to": null,
+        "idempotency_key": "key-3",
+        "outbound_id": null,
+        "status": null
+      }
+    ]
+  },
+  "zap_webhooks": {
+    "inbound": {
+      "event": "message.received",
+      "messageId": "msg-1",
+      "from": "5511999999999@s.whatsapp.net",
+      "chatKey": "5511999999999",
+      "pushName": "Fulano",
+      "text": "Hello!",
+      "mediaType": null,
+      "mediaUrl": null,
+      "timestamp": "2026-04-21T18:30:00Z"
+    },
+    "inbound_media": {
+      "event": "message.received",
+      "messageId": "m-2",
+      "from": "123@lid",
+      "chatKey": null,
+      "pushName": null,
+      "text": null,
+      "mediaType": "image",
+      "mediaUrl": "https://media.test/1",
+      "timestamp": "2026-04-21T18:30:00Z"
+    },
+    "statuses": [
+      {
+        "status": "queued",
+        "error": "status 'queued' has no webhook event; pass one of sent, delivered, read, failed or specify `event` explicitly"
+      },
+      {
+        "status": "sending",
+        "error": "status 'sending' has no webhook event; pass one of sent, delivered, read, failed or specify `event` explicitly"
+      },
+      {
+        "status": "sent",
+        "ok": {
+          "event": "message.sent",
+          "id": "out-1",
+          "consumer": "test-consumer",
+          "to": "5511999999999",
+          "kind": "text",
+          "status": "sent",
+          "waMessageId": null,
+          "error": null,
+          "timestamp": "2026-04-21T18:30:00Z"
+        }
+      },
+      {
+        "status": "delivered",
+        "ok": {
+          "event": "message.delivered",
+          "id": "out-1",
+          "consumer": "test-consumer",
+          "to": "5511999999999",
+          "kind": "text",
+          "status": "delivered",
+          "waMessageId": null,
+          "error": null,
+          "timestamp": "2026-04-21T18:30:00Z"
+        }
+      },
+      {
+        "status": "read",
+        "ok": {
+          "event": "message.read",
+          "id": "out-1",
+          "consumer": "test-consumer",
+          "to": "5511999999999",
+          "kind": "text",
+          "status": "read",
+          "waMessageId": null,
+          "error": null,
+          "timestamp": "2026-04-21T18:30:00Z"
+        }
+      },
+      {
+        "status": "failed",
+        "ok": {
+          "event": "message.failed",
+          "id": "out-1",
+          "consumer": "test-consumer",
+          "to": "5511999999999",
+          "kind": "text",
+          "status": "failed",
+          "waMessageId": null,
+          "error": null,
+          "timestamp": "2026-04-21T18:30:00Z"
+        }
+      }
+    ],
+    "status_event": {
+      "event": "message.sent",
+      "id": "out-1",
+      "consumer": "test-consumer",
+      "to": "5511999999999",
+      "kind": "text",
+      "status": "queued",
+      "waMessageId": null,
+      "error": null,
+      "timestamp": "2026-04-21T18:30:00Z"
+    },
+    "signature": {
+      "body": "{\"event\": \"message.received\", \"text\": \"olá\"}",
+      "secret": "webhook-secret",
+      "header": "sha256=bc094623fe10c3553f451b6211a9ee6b9cf0f43f1288d7067a75d7ecaaea8b50"
+    },
+    "blank_secret": "webhook signing secret must not be empty"
+  },
+  "revenuecat": {
+    "steps": [
+      {
+        "op": "get_subscriber",
+        "args": [
+          "user-1"
+        ],
+        "result": {
+          "error": {
+            "status": 404
+          }
+        }
+      },
+      {
+        "op": "set_subscriber",
+        "args": [
+          "user-1",
+          {
+            "original_app_user_id": "user-1",
+            "first_seen": "2026-01-02T03:04:05Z",
+            "entitlements": {
+              "pro": {
+                "expires_date": "2026-02-02T03:04:05Z",
+                "product_identifier": "pro_monthly",
+                "purchase_date": "2026-01-02T03:04:05Z"
+              }
+            },
+            "subscriptions": {
+              "pro_monthly": {
+                "store": "play_store",
+                "is_sandbox": true
+              }
+            },
+            "subscriber_attributes": {
+              "$email": {
+                "value": "ana@example.test"
+              }
+            },
+            "new_field": 7
+          }
+        ],
+        "result": {
+          "ok": null
+        }
+      },
+      {
+        "op": "set_subscriber",
+        "args": [
+          "odd/id 1",
+          {}
+        ],
+        "result": {
+          "ok": null
+        }
+      },
+      {
+        "op": "get_subscriber",
+        "args": [
+          "user-1"
+        ],
+        "result": {
+          "ok": {
+            "original_app_user_id": "user-1",
+            "first_seen": "2026-01-02T03:04:05Z",
+            "last_seen": null,
+            "management_url": null,
+            "entitlements": {
+              "pro": {
+                "expires_date": "2026-02-02T03:04:05Z",
+                "grace_period_expires_date": null,
+                "product_identifier": "pro_monthly",
+                "purchase_date": "2026-01-02T03:04:05Z"
+              }
+            },
+            "subscriptions": {
+              "pro_monthly": {
+                "expires_date": null,
+                "purchase_date": null,
+                "original_purchase_date": null,
+                "period_type": null,
+                "store": "play_store",
+                "is_sandbox": true,
+                "unsubscribe_detected_at": null,
+                "billing_issues_detected_at": null,
+                "grace_period_expires_date": null,
+                "refunded_at": null,
+                "auto_resume_date": null,
+                "ownership_type": null,
+                "store_transaction_id": null
+              }
+            },
+            "non_subscriptions": {},
+            "new_field": 7,
+            "attributes": {
+              "$email": {
+                "value": "ana@example.test"
+              }
+            }
+          }
+        }
+      },
+      {
+        "op": "get_subscriber",
+        "args": [
+          "odd/id 1"
+        ],
+        "result": {
+          "ok": {
+            "original_app_user_id": null,
+            "first_seen": null,
+            "last_seen": null,
+            "management_url": null,
+            "entitlements": {},
+            "subscriptions": {},
+            "non_subscriptions": {},
+            "attributes": {}
+          }
+        }
+      },
+      {
+        "op": "fail_next",
+        "args": [
+          "500"
+        ],
+        "result": {
+          "ok": null
+        }
+      },
+      {
+        "op": "fail_next",
+        "args": [
+          "read_timeout"
+        ],
+        "result": {
+          "ok": null
+        }
+      },
+      {
+        "op": "get_subscriber",
+        "args": [
+          "user-1"
+        ],
+        "result": {
+          "error": {
+            "status": 500
+          }
+        }
+      },
+      {
+        "op": "get_subscriber",
+        "args": [
+          "user-1"
+        ],
+        "result": {
+          "error": {
+            "read_timeout": true
+          }
+        }
+      },
+      {
+        "op": "set_subscriber",
+        "args": [
+          "user-1",
+          {
+            "original_app_user_id": "renamed"
+          }
+        ],
+        "result": {
+          "ok": null
+        }
+      },
+      {
+        "op": "get_subscriber",
+        "args": [
+          "user-1"
+        ],
+        "result": {
+          "ok": {
+            "original_app_user_id": "renamed",
+            "first_seen": null,
+            "last_seen": null,
+            "management_url": null,
+            "entitlements": {},
+            "subscriptions": {},
+            "non_subscriptions": {},
+            "attributes": {}
+          }
+        }
+      }
+    ],
+    "calls": [
+      "get_subscriber",
+      "get_subscriber",
+      "get_subscriber",
+      "get_subscriber",
+      "get_subscriber",
+      "get_subscriber"
+    ],
+    "state": [
+      "user-1",
+      "user-1",
+      "odd/id 1",
+      "user-1"
+    ]
+  },
+  "linkedin": {
+    "steps": [
+      {
+        "op": "publish_post",
+        "args": [
+          "urn:li:person:abc",
+          "Olá, mundo",
+          null
+        ],
+        "result": {
+          "ok": {
+            "post_urn": "urn:li:share:fake-1",
+            "author_urn": "urn:li:person:abc",
+            "visibility": "PUBLIC",
+            "lifecycle_state": "PUBLISHED"
+          }
+        }
+      },
+      {
+        "op": "upload_image",
+        "args": [
+          "urn:li:organization:42",
+          "png-bytes",
+          " image/png "
+        ],
+        "result": {
+          "ok": "urn:li:image:fake-1"
+        }
+      },
+      {
+        "op": "upload_image",
+        "args": [
+          "urn:li:person:abc",
+          "jpeg",
+          "image/jpeg"
+        ],
+        "result": {
+          "ok": "urn:li:image:fake-2"
+        }
+      },
+      {
+        "op": "publish_post",
+        "args": [
+          "urn:li:organization:42",
+          "",
+          {
+            "media_urn": "urn:li:image:fake-1",
+            "alt_text": "A chart",
+            "visibility": "CONNECTIONS",
+            "distribution": "NONE",
+            "lifecycle_state": "DRAFT"
+          }
+        ],
+        "result": {
+          "ok": {
+            "post_urn": "urn:li:share:fake-2",
+            "author_urn": "urn:li:organization:42",
+            "visibility": "CONNECTIONS",
+            "lifecycle_state": "DRAFT"
+          }
+        }
+      },
+      {
+        "op": "fail_next",
+        "args": [],
+        "result": {
+          "ok": null
+        }
+      },
+      {
+        "op": "publish_post",
+        "args": [
+          "urn:li:person:abc",
+          "lost",
+          null
+        ],
+        "result": {
+          "error": {
+            "status": 401
+          }
+        }
+      },
+      {
+        "op": "fail_next",
+        "args": [],
+        "result": {
+          "ok": null
+        }
+      },
+      {
+        "op": "upload_image",
+        "args": [
+          "urn:li:person:abc",
+          "lost",
+          "image/jpeg"
+        ],
+        "result": {
+          "error": {
+            "status": 401
+          }
+        }
+      },
+      {
+        "op": "publish_post",
+        "args": [
+          "urn:li:person:abc",
+          "Read this",
+          {
+            "article": {
+              "source": "https://example.test/post",
+              "title": "A post",
+              "description": "About it"
+            }
+          }
+        ],
+        "result": {
+          "ok": {
+            "post_urn": "urn:li:share:fake-3",
+            "author_urn": "urn:li:person:abc",
+            "visibility": "PUBLIC",
+            "lifecycle_state": "PUBLISHED"
+          }
+        }
+      },
+      {
+        "op": "upload_image",
+        "args": [
+          "urn:li:person:abc",
+          "third",
+          "image/gif"
+        ],
+        "result": {
+          "ok": "urn:li:image:fake-3"
+        }
+      },
+      {
+        "op": "delete_post",
+        "args": [
+          "urn:li:share:fake-1"
+        ],
+        "result": {
+          "ok": null
+        }
+      }
+    ],
+    "calls": [
+      "publish_post",
+      "upload_image",
+      "upload_image",
+      "publish_post",
+      "publish_post",
+      "upload_image",
+      "publish_post",
+      "upload_image",
+      "delete_post"
+    ],
+    "state": {
+      "published_posts": [
+        {
+          "post_urn": "urn:li:share:fake-1",
+          "payload": {
+            "author_urn": "urn:li:person:abc",
+            "commentary": "Olá, mundo",
+            "visibility": "PUBLIC",
+            "distribution": "MAIN_FEED",
+            "lifecycle_state": "PUBLISHED",
+            "article": null,
+            "media_urn": null,
+            "alt_text": null
+          }
+        },
+        {
+          "post_urn": "urn:li:share:fake-2",
+          "payload": {
+            "author_urn": "urn:li:organization:42",
+            "commentary": "",
+            "visibility": "CONNECTIONS",
+            "distribution": "NONE",
+            "lifecycle_state": "DRAFT",
+            "article": null,
+            "media_urn": "urn:li:image:fake-1",
+            "alt_text": "A chart"
+          }
+        },
+        {
+          "post_urn": "urn:li:share:fake-3",
+          "payload": {
+            "author_urn": "urn:li:person:abc",
+            "commentary": "Read this",
+            "visibility": "PUBLIC",
+            "distribution": "MAIN_FEED",
+            "lifecycle_state": "PUBLISHED",
+            "article": {
+              "source": "https://example.test/post",
+              "title": "A post",
+              "description": "About it",
+              "thumbnail": null
+            },
+            "media_urn": null,
+            "alt_text": null
+          }
+        }
+      ],
+      "uploaded_images": [
+        {
+          "image_urn": "urn:li:image:fake-1",
+          "owner_urn": "urn:li:organization:42",
+          "data": "png-bytes",
+          "content_type": "image/png"
+        },
+        {
+          "image_urn": "urn:li:image:fake-2",
+          "owner_urn": "urn:li:person:abc",
+          "data": "jpeg",
+          "content_type": "image/jpeg"
+        },
+        {
+          "image_urn": "urn:li:image:fake-3",
+          "owner_urn": "urn:li:person:abc",
+          "data": "third",
+          "content_type": "image/gif"
+        }
+      ],
+      "deleted_posts": [
+        "urn:li:share:fake-1"
+      ]
+    }
+  },
+  "push": {
+    "platforms": {
+      "default": [
+        "android",
+        "ios",
+        "web"
+      ],
+      "empty": [
+        "android",
+        "ios",
+        "web"
+      ],
+      "ios": [
+        "ios"
+      ]
+    },
+    "steps": [
+      {
+        "op": "send",
+        "args": [
+          "android",
+          "token-a",
+          "one"
+        ],
+        "result": {
+          "ok": null
+        }
+      },
+      {
+        "op": "fail_next",
+        "args": [
+          "gone"
+        ],
+        "result": {
+          "ok": null
+        }
+      },
+      {
+        "op": "send",
+        "args": [
+          "ios",
+          "token-b",
+          "lost"
+        ],
+        "result": {
+          "error": {
+            "failed": "gone"
+          }
+        }
+      },
+      {
+        "op": "send",
+        "args": [
+          "ios",
+          "token-b",
+          "two"
+        ],
+        "result": {
+          "ok": null
+        }
+      },
+      {
+        "op": "send",
+        "args": [
+          "android",
+          "token-a",
+          "three"
+        ],
+        "result": {
+          "ok": null
+        }
+      },
+      {
+        "op": "sent_to",
+        "args": [
+          "token-a"
+        ],
+        "result": {
+          "ok": [
+            "one",
+            "three"
+          ]
+        }
+      },
+      {
+        "op": "sent_to",
+        "args": [
+          "token-c"
+        ],
+        "result": {
+          "ok": []
+        }
+      }
+    ],
+    "calls": [
+      "send",
+      "send",
+      "send",
+      "send"
+    ],
+    "state": [
+      [
+        "android",
+        "token-a",
+        "one"
+      ],
+      [
+        "ios",
+        "token-b",
+        "two"
+      ],
+      [
+        "android",
+        "token-a",
+        "three"
+      ]
+    ]
+  },
+  "email": {
+    "from_addr": "fake@example.test",
+    "steps": [
+      {
+        "op": "send",
+        "args": [
+          [
+            "a@example.test"
+          ],
+          "one",
+          "Hi",
+          {}
+        ],
+        "result": {
+          "ok": null
+        }
+      },
+      {
+        "op": "send",
+        "args": [
+          [
+            "a@example.test",
+            "b@example.test"
+          ],
+          "two",
+          "Hi",
+          {
+            "html": "<p>Hi</p>",
+            "cc": [
+              "c@example.test"
+            ],
+            "bcc": [
+              "d@example.test"
+            ],
+            "reply_to": "r@example.test",
+            "from_addr": "me@example.test"
+          }
+        ],
+        "result": {
+          "ok": null
+        }
+      },
+      {
+        "op": "fail_next",
+        "args": [
+          "smtp down"
+        ],
+        "result": {
+          "ok": null
+        }
+      },
+      {
+        "op": "send",
+        "args": [
+          [
+            "a@example.test"
+          ],
+          "lost",
+          "Hi",
+          {}
+        ],
+        "result": {
+          "error": {
+            "failed": "smtp down"
+          }
+        }
+      },
+      {
+        "op": "send",
+        "args": [
+          [
+            "d@example.test"
+          ],
+          "three",
+          "Hi",
+          {}
+        ],
+        "result": {
+          "ok": null
+        }
+      },
+      {
+        "op": "sent_to",
+        "args": [
+          "a@example.test"
+        ],
+        "result": {
+          "ok": [
+            "one",
+            "two"
+          ]
+        }
+      },
+      {
+        "op": "sent_to",
+        "args": [
+          "d@example.test"
+        ],
+        "result": {
+          "ok": [
+            "two",
+            "three"
+          ]
+        }
+      },
+      {
+        "op": "sent_to",
+        "args": [
+          "r@example.test"
+        ],
+        "result": {
+          "ok": []
+        }
+      }
+    ],
+    "state": [
+      {
+        "to": [
+          "a@example.test"
+        ],
+        "subject": "one",
+        "body": "Hi",
+        "html": null,
+        "cc": [],
+        "bcc": [],
+        "reply_to": null,
+        "from_addr": null
+      },
+      {
+        "to": [
+          "a@example.test",
+          "b@example.test"
+        ],
+        "subject": "two",
+        "body": "Hi",
+        "html": "<p>Hi</p>",
+        "cc": [
+          "c@example.test"
+        ],
+        "bcc": [
+          "d@example.test"
+        ],
+        "reply_to": "r@example.test",
+        "from_addr": "me@example.test"
+      },
+      {
+        "to": [
+          "d@example.test"
+        ],
+        "subject": "three",
+        "body": "Hi",
+        "html": null,
+        "cc": [],
+        "bcc": [],
+        "reply_to": null,
+        "from_addr": null
+      }
+    ]
+  },
+  "apify": {
+    "steps": [
+      {
+        "op": "run_actor_sync_items",
+        "args": [
+          "apify/a",
+          {
+            "q": 1
+          },
+          null
+        ],
+        "result": {
+          "ok": []
+        }
+      },
+      {
+        "op": "enqueue_items",
+        "args": [
+          [
+            {
+              "n": "default"
+            }
+          ],
+          null
+        ],
+        "result": {
+          "ok": null
+        }
+      },
+      {
+        "op": "enqueue_items",
+        "args": [
+          [
+            {
+              "n": "queued 1"
+            }
+          ],
+          "apify/a"
+        ],
+        "result": {
+          "ok": null
+        }
+      },
+      {
+        "op": "enqueue_items",
+        "args": [
+          [
+            {
+              "n": "queued 2"
+            }
+          ],
+          "apify~a"
+        ],
+        "result": {
+          "ok": null
+        }
+      },
+      {
+        "op": "set_actor_items",
+        "args": [
+          "apify/a",
+          [
+            {
+              "n": "set"
+            }
+          ]
+        ],
+        "result": {
+          "ok": null
+        }
+      },
+      {
+        "op": "set_actor_error",
+        "args": [
+          "apify/b",
+          "actor down"
+        ],
+        "result": {
+          "ok": null
+        }
+      },
+      {
+        "op": "fail_next",
+        "args": [
+          "queued failure"
+        ],
+        "result": {
+          "ok": null
+        }
+      },
+      {
+        "op": "run_actor_sync_items",
+        "args": [
+          "apify/a",
+          {},
+          5.0
+        ],
+        "result": {
+          "error": {
+            "failed": "queued failure"
+          }
+        }
+      },
+      {
+        "op": "run_actor_sync_items",
+        "args": [
+          "apify/b",
+          {},
+          5.0
+        ],
+        "result": {
+          "error": {
+            "failed": "actor down"
+          }
+        }
+      },
+      {
+        "op": "run_actor_sync_items",
+        "args": [
+          "apify/a",
+          {},
+          5.0
+        ],
+        "result": {
+          "ok": [
+            {
+              "n": "queued 1"
+            }
+          ]
+        }
+      },
+      {
+        "op": "run_actor_sync_items",
+        "args": [
+          "apify/a",
+          {},
+          null
+        ],
+        "result": {
+          "ok": [
+            {
+              "n": "queued 2"
+            }
+          ]
+        }
+      },
+      {
+        "op": "run_actor_sync_items",
+        "args": [
+          "apify/a",
+          {},
+          null
+        ],
+        "result": {
+          "ok": [
+            {
+              "n": "set"
+            }
+          ]
+        }
+      },
+      {
+        "op": "run_actor_sync_items",
+        "args": [
+          "apify/a",
+          {},
+          null
+        ],
+        "result": {
+          "ok": [
+            {
+              "n": "set"
+            }
+          ]
+        }
+      },
+      {
+        "op": "set_actor_error",
+        "args": [
+          "apify/b",
+          null
+        ],
+        "result": {
+          "ok": null
+        }
+      },
+      {
+        "op": "run_actor_sync_items",
+        "args": [
+          "apify/b",
+          {},
+          null
+        ],
+        "result": {
+          "ok": [
+            {
+              "n": "default"
+            }
+          ]
+        }
+      },
+      {
+        "op": "run_actor_sync_items",
+        "args": [
+          "apify/b",
+          {},
+          null
+        ],
+        "result": {
+          "ok": []
+        }
+      },
+      {
+        "op": "run_actor_sync_items",
+        "args": [
+          "../b",
+          {},
+          null
+        ],
+        "result": {
+          "error": {
+            "invalid": "invalid Apify actor_id: '../b'"
+          }
+        }
+      },
+      {
+        "op": "run_actor_sync_items",
+        "args": [
+          "apify/b",
+          {},
+          0.0
+        ],
+        "result": {
+          "error": {
+            "invalid": "timeout must be positive"
+          }
+        }
+      },
+      {
+        "op": "enqueue_items",
+        "args": [
+          [],
+          "a/b/c"
+        ],
+        "result": {
+          "error": {
+            "invalid": "invalid Apify actor_id: 'a/b/c'"
+          }
+        }
+      },
+      {
+        "op": "set_actor_items",
+        "args": [
+          "",
+          []
+        ],
+        "result": {
+          "error": {
+            "invalid": "invalid Apify actor_id: ''"
+          }
+        }
+      },
+      {
+        "op": "set_actor_error",
+        "args": [
+          "..",
+          null
+        ],
+        "result": {
+          "error": {
+            "invalid": "invalid Apify actor_id: '..'"
+          }
+        }
+      }
+    ],
+    "calls": [
+      "run_actor_sync_items",
+      "run_actor_sync_items",
+      "run_actor_sync_items",
+      "run_actor_sync_items",
+      "run_actor_sync_items",
+      "run_actor_sync_items",
+      "run_actor_sync_items",
+      "run_actor_sync_items",
+      "run_actor_sync_items",
+      "run_actor_sync_items",
+      "run_actor_sync_items"
+    ],
+    "state": [
+      [
+        "apify~a",
+        {
+          "q": 1
+        },
+        null
+      ],
+      [
+        "apify~b",
+        {},
+        5.0
+      ],
+      [
+        "apify~a",
+        {},
+        5.0
+      ],
+      [
+        "apify~a",
+        {},
+        null
+      ],
+      [
+        "apify~a",
+        {},
+        null
+      ],
+      [
+        "apify~a",
+        {},
+        null
+      ],
+      [
+        "apify~b",
+        {},
+        null
+      ],
+      [
+        "apify~b",
+        {},
+        null
+      ]
+    ]
+  },
+  "geocoding": {
+    "steps": [
+      {
+        "op": "reverse",
+        "args": [
+          [
+            -23.5505,
+            -46.6333
+          ]
+        ],
+        "result": {
+          "ok": null
+        }
+      },
+      {
+        "op": "add_place",
+        "args": [
+          "Praça da Sé",
+          [
+            -23.5505,
+            -46.6333
+          ],
+          null,
+          null
+        ],
+        "result": {
+          "ok": null
+        }
+      },
+      {
+        "op": "add_place",
+        "args": [
+          "STRASSE",
+          [
+            52.5,
+            13.4
+          ],
+          "Berlin",
+          "city"
+        ],
+        "result": {
+          "ok": null
+        }
+      },
+      {
+        "op": "add_place",
+        "args": [
+          "empty name",
+          [
+            0.0,
+            0.0
+          ],
+          "",
+          null
+        ],
+        "result": {
+          "ok": null
+        }
+      },
+      {
+        "op": "geocode",
+        "args": [
+          "praça da SÉ"
+        ],
+        "result": {
+          "ok": {
+            "coordinate": {
+              "latitude": -23.5505,
+              "longitude": -46.6333
+            },
+            "display_name": "Praça da Sé",
+            "place_type": null,
+            "address": null,
+            "bounding_box": null
+          }
+        }
+      },
+      {
+        "op": "geocode",
+        "args": [
+          "straße"
+        ],
+        "result": {
+          "ok": {
+            "coordinate": {
+              "latitude": 52.5,
+              "longitude": 13.4
+            },
+            "display_name": "Berlin",
+            "place_type": "city",
+            "address": null,
+            "bounding_box": null
+          }
+        }
+      },
+      {
+        "op": "geocode",
+        "args": [
+          "empty name"
+        ],
+        "result": {
+          "ok": {
+            "coordinate": {
+              "latitude": 0.0,
+              "longitude": 0.0
+            },
+            "display_name": "empty name",
+            "place_type": null,
+            "address": null,
+            "bounding_box": null
+          }
+        }
+      },
+      {
+        "op": "geocode",
+        "args": [
+          "Atlantis"
+        ],
+        "result": {
+          "ok": null
+        }
+      },
+      {
+        "op": "fail_next",
+        "args": [
+          "geocoder down"
+        ],
+        "result": {
+          "ok": null
+        }
+      },
+      {
+        "op": "reverse",
+        "args": [
+          [
+            52.0,
+            13.0
+          ]
+        ],
+        "result": {
+          "error": {
+            "failed": "geocoder down"
+          }
+        }
+      },
+      {
+        "op": "reverse",
+        "args": [
+          [
+            52.0,
+            13.0
+          ]
+        ],
+        "result": {
+          "ok": {
+            "coordinate": {
+              "latitude": 52.5,
+              "longitude": 13.4
+            },
+            "display_name": "Berlin",
+            "place_type": "city",
+            "address": null,
+            "bounding_box": null
+          }
+        }
+      },
+      {
+        "op": "reverse",
+        "args": [
+          [
+            1e-05,
+            -46.0
+          ]
+        ],
+        "result": {
+          "ok": {
+            "coordinate": {
+              "latitude": -23.5505,
+              "longitude": -46.6333
+            },
+            "display_name": "Praça da Sé",
+            "place_type": null,
+            "address": null,
+            "bounding_box": null
+          }
+        }
+      }
+    ],
+    "calls": [
+      "reverse",
+      "geocode",
+      "geocode",
+      "geocode",
+      "geocode",
+      "reverse",
+      "reverse",
+      "reverse"
+    ],
+    "state": [
+      "-23.5505,-46.6333",
+      "praça da SÉ",
+      "straße",
+      "empty name",
+      "Atlantis",
+      "52.0,13.0",
+      "1e-05,-46.0"
+    ]
+  },
+  "routing": {
+    "steps": [
+      {
+        "op": "route",
+        "args": [
+          [
+            -23.5505,
+            -46.6333
+          ],
+          [
+            -23.5614,
+            -46.6559
+          ],
+          "car"
+        ],
+        "result": {
+          "ok": {
+            "mode": "car",
+            "distance_km": 3.383893463863172,
+            "duration_minutes": 4.060672156635806,
+            "source": "road",
+            "geometry": []
+          }
+        }
+      },
+      {
+        "op": "route",
+        "args": [
+          [
+            -23.5505,
+            -46.6333
+          ],
+          [
+            -23.5614,
+            -46.6559
+          ],
+          "bus"
+        ],
+        "result": {
+          "ok": {
+            "mode": "bus",
+            "distance_km": 3.383893463863172,
+            "duration_minutes": 6.49707545061729,
+            "source": "road",
+            "geometry": []
+          }
+        }
+      },
+      {
+        "op": "add_route",
+        "args": [
+          [
+            -23.5505,
+            -46.6333
+          ],
+          [
+            -23.5614,
+            -46.6559
+          ],
+          12.0
+        ],
+        "result": {
+          "ok": null
+        }
+      },
+      {
+        "op": "route",
+        "args": [
+          [
+            -23.5505,
+            -46.6333
+          ],
+          [
+            -23.5614,
+            -46.6559
+          ],
+          "car"
+        ],
+        "result": {
+          "ok": {
+            "mode": "bus",
+            "distance_km": 12.0,
+            "duration_minutes": 9.5,
+            "source": "pinned",
+            "geometry": []
+          }
+        }
+      },
+      {
+        "op": "route",
+        "args": [
+          [
+            -23.5614,
+            -46.6559
+          ],
+          [
+            -23.5505,
+            -46.6333
+          ],
+          "car"
+        ],
+        "result": {
+          "ok": {
+            "mode": "car",
+            "distance_km": 3.383893463863172,
+            "duration_minutes": 4.060672156635806,
+            "source": "road",
+            "geometry": []
+          }
+        }
+      },
+      {
+        "op": "route_through",
+        "args": [
+          [
+            [
+              -23.5505,
+              -46.6333
+            ],
+            [
+              -23.5614,
+              -46.6559
+            ],
+            [
+              -23.9608,
+              -46.3336
+            ],
+            [
+              -23.5505,
+              -46.6333
+            ]
+          ],
+          "car",
+          true
+        ],
+        "result": {
+          "ok": {
+            "mode": "car",
+            "distance_km": 155.1180329677959,
+            "duration_minutes": 181.2416395613551,
+            "source": "road",
+            "geometry": [
+              {
+                "latitude": -23.5505,
+                "longitude": -46.6333
+              },
+              {
+                "latitude": -23.5614,
+                "longitude": -46.6559
+              },
+              {
+                "latitude": -23.9608,
+                "longitude": -46.3336
+              },
+              {
+                "latitude": -23.5505,
+                "longitude": -46.6333
+              }
+            ],
+            "legs": [
+              {
+                "mode": "bus",
+                "distance_km": 12.0,
+                "duration_minutes": 9.5,
+                "source": "pinned",
+                "geometry": []
+              },
+              {
+                "mode": "car",
+                "distance_km": 71.77385754303901,
+                "duration_minutes": 86.12862905164681,
+                "source": "road",
+                "geometry": []
+              },
+              {
+                "mode": "car",
+                "distance_km": 71.3441754247569,
+                "duration_minutes": 85.61301050970827,
+                "source": "road",
+                "geometry": []
+              }
+            ]
+          }
+        }
+      },
+      {
+        "op": "route_through",
+        "args": [
+          [
+            [
+              -23.5614,
+              -46.6559
+            ],
+            [
+              -23.9608,
+              -46.3336
+            ]
+          ],
+          "bus",
+          false
+        ],
+        "result": {
+          "ok": {
+            "mode": "bus",
+            "distance_km": 71.77385754303901,
+            "duration_minutes": 137.8058064826349,
+            "source": "road",
+            "geometry": [],
+            "legs": [
+              {
+                "mode": "bus",
+                "distance_km": 71.77385754303901,
+                "duration_minutes": 137.8058064826349,
+                "source": "road",
+                "geometry": []
+              }
+            ]
+          }
+        }
+      },
+      {
+        "op": "route_through",
+        "args": [
+          [
+            [
+              -23.5505,
+              -46.6333
+            ]
+          ],
+          "car",
+          false
+        ],
+        "result": {
+          "error": {
+            "invalid": "a route needs at least two points"
+          }
+        }
+      },
+      {
+        "op": "matrix",
+        "args": [
+          [
+            [
+              -23.5505,
+              -46.6333
+            ],
+            [
+              -23.5614,
+              -46.6559
+            ]
+          ],
+          null
+        ],
+        "result": {
+          "ok": {
+            "sources": [
+              {
+                "latitude": -23.5505,
+                "longitude": -46.6333
+              },
+              {
+                "latitude": -23.5614,
+                "longitude": -46.6559
+              }
+            ],
+            "destinations": [
+              {
+                "latitude": -23.5505,
+                "longitude": -46.6333
+              },
+              {
+                "latitude": -23.5614,
+                "longitude": -46.6559
+              }
+            ],
+            "distances_km": [
+              [
+                0.0,
+                12.0
+              ],
+              [
+                3.383893463863172,
+                0.0
+              ]
+            ],
+            "durations_minutes": [
+              [
+                0.0,
+                9.5
+              ],
+              [
+                4.060672156635806,
+                0.0
+              ]
+            ],
+            "mode": "car",
+            "source_label": "road"
+          }
+        }
+      },
+      {
+        "op": "matrix",
+        "args": [
+          [
+            [
+              -23.5505,
+              -46.6333
+            ]
+          ],
+          [
+            [
+              -23.5614,
+              -46.6559
+            ],
+            [
+              -23.9608,
+              -46.3336
+            ]
+          ]
+        ],
+        "result": {
+          "ok": {
+            "sources": [
+              {
+                "latitude": -23.5505,
+                "longitude": -46.6333
+              }
+            ],
+            "destinations": [
+              {
+                "latitude": -23.5614,
+                "longitude": -46.6559
+              },
+              {
+                "latitude": -23.9608,
+                "longitude": -46.3336
+              }
+            ],
+            "distances_km": [
+              [
+                12.0,
+                71.3441754247569
+              ]
+            ],
+            "durations_minutes": [
+              [
+                9.5,
+                85.61301050970827
+              ]
+            ],
+            "mode": "car",
+            "source_label": "road"
+          }
+        }
+      },
+      {
+        "op": "matrix",
+        "args": [
+          [
+            [
+              -23.5505,
+              -46.6333
+            ]
+          ],
+          []
+        ],
+        "result": {
+          "ok": {
+            "sources": [
+              {
+                "latitude": -23.5505,
+                "longitude": -46.6333
+              }
+            ],
+            "destinations": [],
+            "distances_km": [
+              []
+            ],
+            "durations_minutes": [
+              []
+            ],
+            "mode": "car",
+            "source_label": "road"
+          }
+        }
+      },
+      {
+        "op": "matrix",
+        "args": [
+          [],
+          null
+        ],
+        "result": {
+          "error": {
+            "invalid": "sources must not be empty"
+          }
+        }
+      },
+      {
+        "op": "fail_next",
+        "args": [
+          "router down"
+        ],
+        "result": {
+          "ok": null
+        }
+      },
+      {
+        "op": "matrix",
+        "args": [
+          [
+            [
+              -23.5505,
+              -46.6333
+            ]
+          ],
+          null
+        ],
+        "result": {
+          "error": {
+            "failed": "router down"
+          }
+        }
+      },
+      {
+        "op": "route",
+        "args": [
+          [
+            -23.9608,
+            -46.3336
+          ],
+          [
+            -23.5505,
+            -46.6333
+          ],
+          "car"
+        ],
+        "result": {
+          "ok": {
+            "mode": "car",
+            "distance_km": 71.3441754247569,
+            "duration_minutes": 85.61301050970827,
+            "source": "road",
+            "geometry": []
+          }
+        }
+      }
+    ],
+    "calls": [
+      "route",
+      "route",
+      "route",
+      "route",
+      "route_through",
+      "route",
+      "route",
+      "route",
+      "route_through",
+      "route",
+      "route_through",
+      "matrix",
+      "route",
+      "route",
+      "route",
+      "route",
+      "matrix",
+      "route",
+      "route",
+      "matrix",
+      "matrix",
+      "matrix",
+      "route"
+    ],
+    "state": [
+      [
+        [
+          -23.5505,
+          -46.6333
+        ],
+        [
+          -23.5614,
+          -46.6559
+        ]
+      ],
+      [
+        [
+          -23.5505,
+          -46.6333
+        ],
+        [
+          -23.5614,
+          -46.6559
+        ]
+      ],
+      [
+        [
+          -23.5505,
+          -46.6333
+        ],
+        [
+          -23.5614,
+          -46.6559
+        ]
+      ],
+      [
+        [
+          -23.5614,
+          -46.6559
+        ],
+        [
+          -23.5505,
+          -46.6333
+        ]
+      ],
+      [
+        [
+          -23.5505,
+          -46.6333
+        ],
+        [
+          -23.5614,
+          -46.6559
+        ]
+      ],
+      [
+        [
+          -23.5614,
+          -46.6559
+        ],
+        [
+          -23.9608,
+          -46.3336
+        ]
+      ],
+      [
+        [
+          -23.9608,
+          -46.3336
+        ],
+        [
+          -23.5505,
+          -46.6333
+        ]
+      ],
+      [
+        [
+          -23.5614,
+          -46.6559
+        ],
+        [
+          -23.9608,
+          -46.3336
+        ]
+      ],
+      [
+        [
+          -23.5505,
+          -46.6333
+        ],
+        [
+          -23.5505,
+          -46.6333
+        ]
+      ],
+      [
+        [
+          -23.5505,
+          -46.6333
+        ],
+        [
+          -23.5614,
+          -46.6559
+        ]
+      ],
+      [
+        [
+          -23.5614,
+          -46.6559
+        ],
+        [
+          -23.5505,
+          -46.6333
+        ]
+      ],
+      [
+        [
+          -23.5614,
+          -46.6559
+        ],
+        [
+          -23.5614,
+          -46.6559
+        ]
+      ],
+      [
+        [
+          -23.5505,
+          -46.6333
+        ],
+        [
+          -23.5614,
+          -46.6559
+        ]
+      ],
+      [
+        [
+          -23.5505,
+          -46.6333
+        ],
+        [
+          -23.9608,
+          -46.3336
+        ]
+      ],
+      [
+        [
+          -23.9608,
+          -46.3336
+        ],
+        [
+          -23.5505,
+          -46.6333
+        ]
+      ]
+    ]
+  },
+  "places": {
+    "steps": [
+      {
+        "op": "search_nearby",
+        "args": [
+          [
+            -23.5505,
+            -46.6333
+          ],
+          800
+        ],
+        "result": {
+          "ok": [
+            {
+              "source": "test",
+              "external_id": "near",
+              "name": "Near",
+              "coordinate": {
+                "latitude": -23.5505,
+                "longitude": -46.6333
+              },
+              "address": null,
+              "categories": [],
+              "phone": null,
+              "website_uri": null,
+              "rating": null,
+              "neighborhood": null,
+              "city": null,
+              "state": null,
+              "postal_code": null,
+              "raw_data": {}
+            }
+          ]
+        }
+      },
+      {
+        "op": "add_place",
+        "args": [
+          "block away",
+          [
+            -23.5515,
+            -46.6333
+          ]
+        ],
+        "result": {
+          "ok": null
+        }
+      },
+      {
+        "op": "add_place",
+        "args": [
+          "far",
+          [
+            -22.9,
+            -43.1
+          ]
+        ],
+        "result": {
+          "ok": null
+        }
+      },
+      {
+        "op": "search_nearby",
+        "args": [
+          [
+            -23.5505,
+            -46.6333
+          ],
+          800
+        ],
+        "result": {
+          "ok": [
+            {
+              "source": "test",
+              "external_id": "near",
+              "name": "Near",
+              "coordinate": {
+                "latitude": -23.5505,
+                "longitude": -46.6333
+              },
+              "address": null,
+              "categories": [],
+              "phone": null,
+              "website_uri": null,
+              "rating": null,
+              "neighborhood": null,
+              "city": null,
+              "state": null,
+              "postal_code": null,
+              "raw_data": {}
+            },
+            {
+              "source": "test",
+              "external_id": "block away",
+              "name": "Block Away",
+              "coordinate": {
+                "latitude": -23.5515,
+                "longitude": -46.6333
+              },
+              "address": null,
+              "categories": [],
+              "phone": null,
+              "website_uri": null,
+              "rating": null,
+              "neighborhood": null,
+              "city": null,
+              "state": null,
+              "postal_code": null,
+              "raw_data": {}
+            }
+          ]
+        }
+      },
+      {
+        "op": "search_nearby",
+        "args": [
+          [
+            -23.5505,
+            -46.6333
+          ],
+          100
+        ],
+        "result": {
+          "ok": [
+            {
+              "source": "test",
+              "external_id": "near",
+              "name": "Near",
+              "coordinate": {
+                "latitude": -23.5505,
+                "longitude": -46.6333
+              },
+              "address": null,
+              "categories": [],
+              "phone": null,
+              "website_uri": null,
+              "rating": null,
+              "neighborhood": null,
+              "city": null,
+              "state": null,
+              "postal_code": null,
+              "raw_data": {}
+            }
+          ]
+        }
+      },
+      {
+        "op": "search_nearby",
+        "args": [
+          [
+            -23.5505,
+            -46.6333
+          ],
+          0
+        ],
+        "result": {
+          "error": {
+            "invalid": "radius_m must be > 0"
+          }
+        }
+      },
+      {
+        "op": "search_bbox",
+        "args": [
+          -23.0,
+          -22.0,
+          -44.0,
+          -43.0
+        ],
+        "result": {
+          "ok": [
+            {
+              "source": "test",
+              "external_id": "far",
+              "name": "Far",
+              "coordinate": {
+                "latitude": -22.9,
+                "longitude": -43.1
+              },
+              "address": null,
+              "categories": [],
+              "phone": null,
+              "website_uri": null,
+              "rating": null,
+              "neighborhood": null,
+              "city": null,
+              "state": null,
+              "postal_code": null,
+              "raw_data": {}
+            }
+          ]
+        }
+      },
+      {
+        "op": "search_bbox",
+        "args": [
+          -22.0,
+          -23.0,
+          -44.0,
+          -43.0
+        ],
+        "result": {
+          "error": {
+            "invalid": "bbox min coordinates must be <= max coordinates"
+          }
+        }
+      },
+      {
+        "op": "add_tags",
+        "args": [
+          "node/1",
+          {
+            "shop": "bakery"
+          }
+        ],
+        "result": {
+          "ok": null
+        }
+      },
+      {
+        "op": "fetch_tags",
+        "args": [
+          "node/1"
+        ],
+        "result": {
+          "ok": {
+            "shop": "bakery"
+          }
+        }
+      },
+      {
+        "op": "fetch_tags",
+        "args": [
+          "node/2"
+        ],
+        "result": {
+          "ok": {}
+        }
+      },
+      {
+        "op": "fail_next",
+        "args": [
+          "overpass down"
+        ],
+        "result": {
+          "ok": null
+        }
+      },
+      {
+        "op": "fetch_tags",
+        "args": [
+          "node/1"
+        ],
+        "result": {
+          "error": {
+            "failed": "overpass down"
+          }
+        }
+      },
+      {
+        "op": "fail_next",
+        "args": [
+          "overpass down"
+        ],
+        "result": {
+          "ok": null
+        }
+      },
+      {
+        "op": "search_bbox",
+        "args": [
+          -23.0,
+          -22.0,
+          -44.0,
+          -43.0
+        ],
+        "result": {
+          "error": {
+            "failed": "overpass down"
+          }
+        }
+      }
+    ],
+    "calls": [
+      "search_nearby",
+      "search_nearby",
+      "search_nearby",
+      "search_nearby",
+      "search_bbox",
+      "search_bbox",
+      "fetch_tags",
+      "fetch_tags",
+      "fetch_tags",
+      "search_bbox"
+    ],
+    "state": {
+      "nearby_queries": [
+        [
+          [
+            -23.5505,
+            -46.6333
+          ],
+          800
+        ],
+        [
+          [
+            -23.5505,
+            -46.6333
+          ],
+          800
+        ],
+        [
+          [
+            -23.5505,
+            -46.6333
+          ],
+          100
+        ]
+      ],
+      "bbox_queries": [
+        {
+          "min_latitude": -23.0,
+          "max_latitude": -22.0,
+          "min_longitude": -44.0,
+          "max_longitude": -43.0
+        }
+      ],
+      "tag_queries": [
+        "node/1",
+        "node/2"
+      ]
+    }
+  },
+  "gmaps_scraper": {
+    "steps": [
+      {
+        "op": "search_nearby",
+        "args": [
+          [
+            -23.5505,
+            -46.6333
+          ],
+          800
+        ],
+        "result": {
+          "ok": []
+        }
+      },
+      {
+        "op": "add_csv",
+        "args": [
+          "place_id,title,latitude,longitude,address,category,phone,review_rating,complete_address\ngm-1,Padaria Central,-23.5505,-46.6333,\"Rua A, 10\",Bakery,(11) 98765-4321,4.5,\"{\"\"borough\"\":\"\"Centro\"\",\"\"city\"\":\"\"São Paulo\"\",\"\"state\"\":\"\"State of São Paulo\"\",\"\"postal_code\"\":\"\"01000-000\"\"}\"\ngm-2,Longe,-22.9,-43.1,,Cafe,,,\n"
+        ],
+        "result": {
+          "ok": [
+            {
+              "source": "gmaps_scraper",
+              "external_id": "gm-1",
+              "name": "Padaria Central",
+              "coordinate": {
+                "latitude": -23.5505,
+                "longitude": -46.6333
+              },
+              "address": "Rua A, 10",
+              "categories": [
+                "Bakery"
+              ],
+              "phone": "+55 11 98765-4321",
+              "website_uri": null,
+              "rating": 4.5,
+              "neighborhood": "Centro",
+              "city": "São Paulo",
+              "state": "SP",
+              "postal_code": "01000-000",
+              "raw_data": {
+                "place_id": "gm-1",
+                "title": "Padaria Central",
+                "latitude": "-23.5505",
+                "longitude": "-46.6333",
+                "address": "Rua A, 10",
+                "category": "Bakery",
+                "phone": "(11) 98765-4321",
+                "review_rating": "4.5",
+                "complete_address": "{\"borough\":\"Centro\",\"city\":\"São Paulo\",\"state\":\"State of São Paulo\",\"postal_code\":\"01000-000\"}"
+              }
+            },
+            {
+              "source": "gmaps_scraper",
+              "external_id": "gm-2",
+              "name": "Longe",
+              "coordinate": {
+                "latitude": -22.9,
+                "longitude": -43.1
+              },
+              "address": null,
+              "categories": [
+                "Cafe"
+              ],
+              "phone": null,
+              "website_uri": null,
+              "rating": null,
+              "neighborhood": null,
+              "city": null,
+              "state": null,
+              "postal_code": null,
+              "raw_data": {
+                "place_id": "gm-2",
+                "title": "Longe",
+                "latitude": "-22.9",
+                "longitude": "-43.1",
+                "address": "",
+                "category": "Cafe",
+                "phone": "",
+                "review_rating": "",
+                "complete_address": ""
+              }
+            }
+          ]
+        }
+      },
+      {
+        "op": "search_nearby",
+        "args": [
+          [
+            -23.5505,
+            -46.6333
+          ],
+          800
+        ],
+        "result": {
+          "ok": [
+            {
+              "source": "gmaps_scraper",
+              "external_id": "gm-1",
+              "name": "Padaria Central",
+              "coordinate": {
+                "latitude": -23.5505,
+                "longitude": -46.6333
+              },
+              "address": "Rua A, 10",
+              "categories": [
+                "Bakery"
+              ],
+              "phone": "+55 11 98765-4321",
+              "website_uri": null,
+              "rating": 4.5,
+              "neighborhood": "Centro",
+              "city": "São Paulo",
+              "state": "SP",
+              "postal_code": "01000-000",
+              "raw_data": {
+                "place_id": "gm-1",
+                "title": "Padaria Central",
+                "latitude": "-23.5505",
+                "longitude": "-46.6333",
+                "address": "Rua A, 10",
+                "category": "Bakery",
+                "phone": "(11) 98765-4321",
+                "review_rating": "4.5",
+                "complete_address": "{\"borough\":\"Centro\",\"city\":\"São Paulo\",\"state\":\"State of São Paulo\",\"postal_code\":\"01000-000\"}"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "op": "scrape",
+        "args": [
+          [
+            -23.5505,
+            -46.6333
+          ],
+          [
+            "bar"
+          ],
+          1000000,
+          2
+        ],
+        "result": {
+          "ok": [
+            {
+              "source": "gmaps_scraper",
+              "external_id": "gm-1",
+              "name": "Padaria Central",
+              "coordinate": {
+                "latitude": -23.5505,
+                "longitude": -46.6333
+              },
+              "address": "Rua A, 10",
+              "categories": [
+                "Bakery"
+              ],
+              "phone": "+55 11 98765-4321",
+              "website_uri": null,
+              "rating": 4.5,
+              "neighborhood": "Centro",
+              "city": "São Paulo",
+              "state": "SP",
+              "postal_code": "01000-000",
+              "raw_data": {
+                "place_id": "gm-1",
+                "title": "Padaria Central",
+                "latitude": "-23.5505",
+                "longitude": "-46.6333",
+                "address": "Rua A, 10",
+                "category": "Bakery",
+                "phone": "(11) 98765-4321",
+                "review_rating": "4.5",
+                "complete_address": "{\"borough\":\"Centro\",\"city\":\"São Paulo\",\"state\":\"State of São Paulo\",\"postal_code\":\"01000-000\"}"
+              }
+            },
+            {
+              "source": "gmaps_scraper",
+              "external_id": "gm-2",
+              "name": "Longe",
+              "coordinate": {
+                "latitude": -22.9,
+                "longitude": -43.1
+              },
+              "address": null,
+              "categories": [
+                "Cafe"
+              ],
+              "phone": null,
+              "website_uri": null,
+              "rating": null,
+              "neighborhood": null,
+              "city": null,
+              "state": null,
+              "postal_code": null,
+              "raw_data": {
+                "place_id": "gm-2",
+                "title": "Longe",
+                "latitude": "-22.9",
+                "longitude": "-43.1",
+                "address": "",
+                "category": "Cafe",
+                "phone": "",
+                "review_rating": "",
+                "complete_address": ""
+              }
+            }
+          ]
+        }
+      },
+      {
+        "op": "scrape",
+        "args": [
+          [
+            -23.5505,
+            10.0
+          ],
+          [
+            "bar"
+          ],
+          100,
+          1
+        ],
+        "result": {
+          "ok": []
+        }
+      },
+      {
+        "op": "fail_next",
+        "args": [
+          "sidecar down"
+        ],
+        "result": {
+          "ok": null
+        }
+      },
+      {
+        "op": "fail_next",
+        "args": [
+          "sidecar down again"
+        ],
+        "result": {
+          "ok": null
+        }
+      },
+      {
+        "op": "search_nearby",
+        "args": [
+          [
+            -23.5505,
+            -46.6333
+          ],
+          800
+        ],
+        "result": {
+          "error": {
+            "failed": "sidecar down"
+          }
+        }
+      },
+      {
+        "op": "scrape",
+        "args": [
+          [
+            -23.5505,
+            -46.6333
+          ],
+          [
+            "bar"
+          ],
+          800,
+          1
+        ],
+        "result": {
+          "error": {
+            "failed": "sidecar down again"
+          }
+        }
+      },
+      {
+        "op": "search_nearby",
+        "args": [
+          [
+            -23.5505,
+            -46.6333
+          ],
+          0
+        ],
+        "result": {
+          "error": {
+            "invalid": "radius_m must be > 0"
+          }
+        }
+      }
+    ],
+    "calls": [
+      "search_nearby",
+      "search_nearby",
+      "scrape",
+      "scrape",
+      "search_nearby",
+      "scrape",
+      "search_nearby"
+    ],
+    "missing_keywords": "keywords must be non-empty; pass included_types or configure default_keywords on FakeGmapsScraperClient",
+    "state": {
+      "jobs": [
+        {
+          "name": "tempest--23.55050--46.63330",
+          "keywords": [
+            "padaria",
+            "cafe"
+          ],
+          "lang": "pt",
+          "zoom": 14,
+          "lat": "-23.5505",
+          "lon": "-46.6333",
+          "fast_mode": true,
+          "radius": 800,
+          "depth": 1,
+          "email": false,
+          "max_time": 180000000000
+        },
+        {
+          "name": "tempest--23.55050--46.63330",
+          "keywords": [
+            "padaria",
+            "cafe"
+          ],
+          "lang": "pt",
+          "zoom": 14,
+          "lat": "-23.5505",
+          "lon": "-46.6333",
+          "fast_mode": true,
+          "radius": 800,
+          "depth": 1,
+          "email": false,
+          "max_time": 180000000000
+        },
+        {
+          "name": "tempest--23.55050--46.63330",
+          "keywords": [
+            "bar"
+          ],
+          "lang": "pt",
+          "zoom": 14,
+          "lat": "-23.5505",
+          "lon": "-46.6333",
+          "fast_mode": true,
+          "radius": 1000000,
+          "depth": 2,
+          "email": false,
+          "max_time": 180000000000
+        },
+        {
+          "name": "tempest--23.55050-10.00000",
+          "keywords": [
+            "bar"
+          ],
+          "lang": "pt",
+          "zoom": 14,
+          "lat": "-23.5505",
+          "lon": "10.0",
+          "fast_mode": true,
+          "radius": 100,
+          "depth": 1,
+          "email": false,
+          "max_time": 180000000000
+        }
+      ],
+      "scrape_calls": [
+        [
+          [
+            -23.5505,
+            -46.6333
+          ],
+          [
+            "padaria",
+            "cafe"
+          ],
+          800
+        ],
+        [
+          [
+            -23.5505,
+            -46.6333
+          ],
+          [
+            "padaria",
+            "cafe"
+          ],
+          800
+        ],
+        [
+          [
+            -23.5505,
+            -46.6333
+          ],
+          [
+            "bar"
+          ],
+          1000000
+        ],
+        [
+          [
+            -23.5505,
+            10.0
+          ],
+          [
+            "bar"
+          ],
+          100
+        ]
+      ]
+    }
+  }
+}

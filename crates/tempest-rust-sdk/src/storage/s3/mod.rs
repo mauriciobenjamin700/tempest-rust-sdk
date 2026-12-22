@@ -22,7 +22,7 @@ use indexmap::IndexMap;
 
 pub use batch::{BatchOptions, PresignedGetUrlsOptions, PutObjectItem};
 pub use ops::CopyObjectOptions;
-pub use presign::{AccelRedirectOptions, download_overrides};
+pub use presign::AccelRedirectOptions;
 pub use sigv4::S3Credential;
 use transport::Route;
 use url::BaseUrl;

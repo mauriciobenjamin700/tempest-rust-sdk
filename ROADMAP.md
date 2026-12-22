@@ -245,6 +245,10 @@ O WebSocket do zap-api, `ZapStream` (D126), veio em seguida, com `http` +
 **Falta na 0.9:** OpenPix, Mercado Pago e os adapters de pagamento, pausados em
 22/12/2026 para priorizar os demais módulos.
 
+**Em 22/12/2026:** os fakes de `testing` (D125) para apify, e-mail, geo, Google
+Maps, LinkedIn, push, storage, RevenueCat e zap, com `admin_login` e as
+verificações `assert_schema_metadata` e `assert_subject_graph_valid`.
+
 ## 0.10.0 — IA
 
 `mcp` (rmcp), `genai` (provedores hospedados e Ollama), `agents` e `geo`.

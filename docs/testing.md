@@ -123,3 +123,6 @@ A fábrica não inventa valor: coluna obrigatória sem padrão falha no insert.
 - `ModelFactory` monta linhas com padrões por índice e sobrescrita por
   chamada.
 - `seq("user{n}@x.com", 0)` gera o valor único mais comum.
+
+Para substituir terceiros (WhatsApp, e-mail, storage) e testar o painel, siga
+para [Fakes e verificações de teste](testing-fakes.md).

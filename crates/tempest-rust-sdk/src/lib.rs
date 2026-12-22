@@ -291,6 +291,30 @@ mod docs_examples {
     #[doc = include_str!("../../../docs/testing.en.md")]
     struct TestingEnUs;
 
+    #[cfg(all(
+        feature = "testing",
+        feature = "admin",
+        feature = "email",
+        feature = "geo",
+        feature = "http",
+        feature = "openapi",
+        feature = "storage"
+    ))]
+    #[doc = include_str!("../../../docs/testing-fakes.md")]
+    struct TestingFakesPtBr;
+
+    #[cfg(all(
+        feature = "testing",
+        feature = "admin",
+        feature = "email",
+        feature = "geo",
+        feature = "http",
+        feature = "openapi",
+        feature = "storage"
+    ))]
+    #[doc = include_str!("../../../docs/testing-fakes.en.md")]
+    struct TestingFakesEnUs;
+
     #[cfg(all(feature = "auth", feature = "api"))]
     #[doc = include_str!("../../../docs/auth.md")]
     struct AuthPtBr;

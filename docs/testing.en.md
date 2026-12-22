@@ -123,3 +123,6 @@ insert.
 - `make_test_database` gives each test a database with the tables created.
 - `ModelFactory` builds rows from per-index defaults plus per-call overrides.
 - `seq("user{n}@x.com", 0)` makes the most common unique value.
+
+To stand in for third parties (WhatsApp, e-mail, storage) and to test the
+panel, go on to [Fakes and test checks](testing-fakes.md).
