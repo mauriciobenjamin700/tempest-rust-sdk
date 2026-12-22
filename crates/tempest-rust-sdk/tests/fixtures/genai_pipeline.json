@@ -1,0 +1,3964 @@
+{
+  "pipeline": [
+    {
+      "name": "plain",
+      "backend": "chat",
+      "script": [
+        {
+          "pieces": [
+            " Olá",
+            ", ",
+            "Ana.\n"
+          ]
+        },
+        {
+          "pieces": [
+            " Olá",
+            ", ",
+            "Ana.\n"
+          ]
+        }
+      ],
+      "requests": [
+        [
+          "/api/ai-chat/chat",
+          {},
+          {
+            "chat_id": "c1",
+            "content": "  Oi  "
+          }
+        ],
+        [
+          "/api/ai-chat/chat/stream",
+          {},
+          {
+            "chat_id": "c1",
+            "content": "  Oi  "
+          }
+        ]
+      ],
+      "answers": [
+        {
+          "status": 200,
+          "content_type": "application/json",
+          "body": {
+            "reply": "Olá, Ana.",
+            "sources": [],
+            "memory_hits": [],
+            "tool_calls_made": [],
+            "audio_base64": null
+          }
+        },
+        {
+          "status": 200,
+          "content_type": "text/event-stream; charset=utf-8",
+          "body": "data:  Olá\n\ndata: , \n\ndata: Ana.\ndata: \n\nevent: done\ndata: \n\n"
+        }
+      ],
+      "sent": [
+        [
+          "chat",
+          [
+            {
+              "role": "user",
+              "content": "Oi"
+            }
+          ],
+          null,
+          null
+        ],
+        [
+          "stream_chat",
+          [
+            {
+              "role": "user",
+              "content": "Oi"
+            }
+          ],
+          null,
+          null
+        ]
+      ],
+      "remembered": null,
+      "searched": []
+    },
+    {
+      "name": "a prompt-only backend gets the conversation flattened",
+      "backend": "prompt",
+      "options": {
+        "base_system_prompt": "Seja breve."
+      },
+      "script": [
+        {
+          "pieces": [
+            "a",
+            "b"
+          ]
+        },
+        {
+          "pieces": [
+            "a",
+            "b"
+          ]
+        }
+      ],
+      "requests": [
+        [
+          "/api/ai-chat/chat",
+          {},
+          {
+            "chat_id": "c1",
+            "content": "Oi",
+            "history": [
+              {
+                "role": "user",
+                "content": "Quem é você?"
+              },
+              {
+                "role": "assistant",
+                "content": "A assistente."
+              }
+            ]
+          }
+        ],
+        [
+          "/api/ai-chat/chat/stream",
+          {},
+          {
+            "chat_id": "c1",
+            "content": "Oi",
+            "history": [
+              {
+                "role": "user",
+                "content": "Quem é você?"
+              },
+              {
+                "role": "assistant",
+                "content": "A assistente."
+              }
+            ]
+          }
+        ]
+      ],
+      "answers": [
+        {
+          "status": 200,
+          "content_type": "application/json",
+          "body": {
+            "reply": "ab",
+            "sources": [],
+            "memory_hits": [],
+            "tool_calls_made": [],
+            "audio_base64": null
+          }
+        },
+        {
+          "status": 200,
+          "content_type": "text/event-stream; charset=utf-8",
+          "body": "data: a\n\ndata: b\n\nevent: done\ndata: \n\n"
+        }
+      ],
+      "sent": [
+        [
+          "chat",
+          [
+            {
+              "role": "system",
+              "content": "Seja breve."
+            },
+            {
+              "role": "user",
+              "content": "Quem é você?"
+            },
+            {
+              "role": "assistant",
+              "content": "A assistente."
+            },
+            {
+              "role": "user",
+              "content": "Oi"
+            }
+          ],
+          null,
+          null
+        ],
+        [
+          "stream",
+          "system: Seja breve.\n\nuser: Quem é você?\n\nassistant: A assistente.\n\nuser: Oi",
+          null,
+          null
+        ]
+      ],
+      "remembered": null,
+      "searched": []
+    },
+    {
+      "name": "everything that enters the system turn",
+      "backend": "chat",
+      "options": {
+        "base_system_prompt": "Seja breve."
+      },
+      "memory": true,
+      "web": true,
+      "tts": true,
+      "script": [
+        {
+          "pieces": [
+            "Sim",
+            "\nTalvez"
+          ]
+        },
+        {
+          "pieces": [
+            "Sim",
+            "\nTalvez"
+          ]
+        }
+      ],
+      "requests": [
+        [
+          "/api/ai-chat/chat",
+          {
+            "x-user": "ana"
+          },
+          {
+            "chat_id": "c1",
+            "content": "Chove?",
+            "history": [
+              {
+                "role": "user",
+                "content": "Quem é você?"
+              },
+              {
+                "role": "assistant",
+                "content": "A assistente."
+              }
+            ],
+            "images": [
+              "aGk="
+            ],
+            "use_web_search": true,
+            "speak": true
+          }
+        ],
+        [
+          "/api/ai-chat/chat/stream",
+          {
+            "x-user": "ana"
+          },
+          {
+            "chat_id": "c1",
+            "content": "Chove?",
+            "history": [
+              {
+                "role": "user",
+                "content": "Quem é você?"
+              },
+              {
+                "role": "assistant",
+                "content": "A assistente."
+              }
+            ],
+            "images": [
+              "aGk="
+            ],
+            "use_web_search": true,
+            "speak": true
+          }
+        ]
+      ],
+      "answers": [
+        {
+          "status": 200,
+          "content_type": "application/json",
+          "body": {
+            "reply": "Sim\nTalvez",
+            "sources": [
+              {
+                "title": "Clima",
+                "url": "https://clima.test/natal",
+                "snippet": "Sol em Natal",
+                "content": "",
+                "score": 0.5
+              },
+              {
+                "title": "Praia",
+                "url": "https://praia.test",
+                "snippet": "Mar calmo",
+                "content": "",
+                "score": null
+              }
+            ],
+            "memory_hits": [
+              {
+                "content": "Ana mora em Natal",
+                "role": "user",
+                "chat_id": "c0",
+                "created_at": "2026-01-02T03:04:05Z",
+                "similarity": 0.75,
+                "score": 0.5
+              }
+            ],
+            "tool_calls_made": [],
+            "audio_base64": "V0FWOlNpbQpUYWx2ZXo="
+          }
+        },
+        {
+          "status": 200,
+          "content_type": "text/event-stream; charset=utf-8",
+          "body": "data: Sim\n\ndata: \ndata: Talvez\n\nevent: done\ndata: \n\n"
+        }
+      ],
+      "sent": [
+        [
+          "chat",
+          [
+            {
+              "role": "system",
+              "content": "Seja breve.\n\nRelevant memory:\n- Ana mora em Natal\n\nWeb context:\nQuestion: Chove?\n\nBelow are 2 sources retrieved to answer this question. Each is delimited by `---`. Use them as ground truth; cite the source when relevant.\n\n---\n[1] Clima (https://clima.test/natal)\nSol em Natal\n\n---\n[2] Praia (https://praia.test)\nMar calmo\n\n---"
+            },
+            {
+              "role": "user",
+              "content": "Quem é você?"
+            },
+            {
+              "role": "assistant",
+              "content": "A assistente."
+            },
+            {
+              "role": "user",
+              "content": "Chove?",
+              "images": [
+                "aGk="
+              ]
+            }
+          ],
+          null,
+          null
+        ],
+        [
+          "stream_chat",
+          [
+            {
+              "role": "system",
+              "content": "Seja breve.\n\nRelevant memory:\n- Ana mora em Natal\n\nWeb context:\nQuestion: Chove?\n\nBelow are 2 sources retrieved to answer this question. Each is delimited by `---`. Use them as ground truth; cite the source when relevant.\n\n---\n[1] Clima (https://clima.test/natal)\nSol em Natal\n\n---\n[2] Praia (https://praia.test)\nMar calmo\n\n---"
+            },
+            {
+              "role": "user",
+              "content": "Quem é você?"
+            },
+            {
+              "role": "assistant",
+              "content": "A assistente."
+            },
+            {
+              "role": "user",
+              "content": "Chove?",
+              "images": [
+                "aGk="
+              ]
+            }
+          ],
+          null,
+          null
+        ]
+      ],
+      "remembered": [
+        [
+          "search",
+          "ana",
+          "Chove?",
+          "c1"
+        ],
+        [
+          "index",
+          "ana",
+          "c1",
+          "user",
+          "Chove?"
+        ],
+        [
+          "index",
+          "ana",
+          "c1",
+          "assistant",
+          "Sim\nTalvez"
+        ],
+        [
+          "search",
+          "ana",
+          "Chove?",
+          "c1"
+        ],
+        [
+          "index",
+          "ana",
+          "c1",
+          "user",
+          "Chove?"
+        ],
+        [
+          "index",
+          "ana",
+          "c1",
+          "assistant",
+          "Sim\nTalvez"
+        ]
+      ],
+      "searched": [
+        [
+          "Chove?",
+          5
+        ],
+        [
+          "Chove?",
+          5
+        ],
+        [
+          "Chove?",
+          5
+        ],
+        [
+          "Chove?",
+          5
+        ]
+      ]
+    },
+    {
+      "name": "an anonymous visitor has no memory",
+      "backend": "chat",
+      "memory": true,
+      "script": [
+        {
+          "pieces": [
+            "Oi"
+          ]
+        },
+        {
+          "pieces": [
+            "Oi"
+          ]
+        }
+      ],
+      "requests": [
+        [
+          "/api/ai-chat/chat",
+          {
+            "x-user": "nobody"
+          },
+          {
+            "chat_id": "c1",
+            "content": "Oi"
+          }
+        ],
+        [
+          "/api/ai-chat/chat/stream",
+          {
+            "x-user": "nobody"
+          },
+          {
+            "chat_id": "c1",
+            "content": "Oi"
+          }
+        ]
+      ],
+      "answers": [
+        {
+          "status": 200,
+          "content_type": "application/json",
+          "body": {
+            "reply": "Oi",
+            "sources": [],
+            "memory_hits": [],
+            "tool_calls_made": [],
+            "audio_base64": null
+          }
+        },
+        {
+          "status": 200,
+          "content_type": "text/event-stream; charset=utf-8",
+          "body": "data: Oi\n\nevent: done\ndata: \n\n"
+        }
+      ],
+      "sent": [
+        [
+          "chat",
+          [
+            {
+              "role": "user",
+              "content": "Oi"
+            }
+          ],
+          null,
+          null
+        ],
+        [
+          "stream_chat",
+          [
+            {
+              "role": "user",
+              "content": "Oi"
+            }
+          ],
+          null,
+          null
+        ]
+      ],
+      "remembered": [],
+      "searched": []
+    },
+    {
+      "name": "a turn the memory cannot keep is answered",
+      "backend": "chat",
+      "memory": true,
+      "memory_fails": true,
+      "script": [
+        {
+          "pieces": [
+            "Oi"
+          ]
+        },
+        {
+          "pieces": [
+            "Oi"
+          ]
+        }
+      ],
+      "requests": [
+        [
+          "/api/ai-chat/chat",
+          {
+            "x-user": "ana"
+          },
+          {
+            "chat_id": "c1",
+            "content": "Oi"
+          }
+        ],
+        [
+          "/api/ai-chat/chat/stream",
+          {
+            "x-user": "ana"
+          },
+          {
+            "chat_id": "c1",
+            "content": "Oi"
+          }
+        ]
+      ],
+      "answers": [
+        {
+          "status": 200,
+          "content_type": "application/json",
+          "body": {
+            "reply": "Oi",
+            "sources": [],
+            "memory_hits": [
+              {
+                "content": "Ana mora em Natal",
+                "role": "user",
+                "chat_id": "c0",
+                "created_at": "2026-01-02T03:04:05Z",
+                "similarity": 0.75,
+                "score": 0.5
+              }
+            ],
+            "tool_calls_made": [],
+            "audio_base64": null
+          }
+        },
+        {
+          "status": 200,
+          "content_type": "text/event-stream; charset=utf-8",
+          "body": "data: Oi\n\nevent: done\ndata: \n\n"
+        }
+      ],
+      "sent": [
+        [
+          "chat",
+          [
+            {
+              "role": "system",
+              "content": "Relevant memory:\n- Ana mora em Natal"
+            },
+            {
+              "role": "user",
+              "content": "Oi"
+            }
+          ],
+          null,
+          null
+        ],
+        [
+          "stream_chat",
+          [
+            {
+              "role": "system",
+              "content": "Relevant memory:\n- Ana mora em Natal"
+            },
+            {
+              "role": "user",
+              "content": "Oi"
+            }
+          ],
+          null,
+          null
+        ]
+      ],
+      "remembered": [
+        [
+          "search",
+          "ana",
+          "Oi",
+          "c1"
+        ],
+        [
+          "index",
+          "ana",
+          "c1",
+          "user",
+          "Oi"
+        ],
+        [
+          "index",
+          "ana",
+          "c1",
+          "assistant",
+          "Oi"
+        ],
+        [
+          "search",
+          "ana",
+          "Oi",
+          "c1"
+        ],
+        [
+          "index",
+          "ana",
+          "c1",
+          "user",
+          "Oi"
+        ],
+        [
+          "index",
+          "ana",
+          "c1",
+          "assistant",
+          "Oi"
+        ]
+      ],
+      "searched": []
+    },
+    {
+      "name": "who is not known gets nothing",
+      "backend": "chat",
+      "memory": true,
+      "script": [],
+      "requests": [
+        [
+          "/api/ai-chat/chat",
+          {},
+          {
+            "chat_id": "c1",
+            "content": "Oi"
+          }
+        ],
+        [
+          "/api/ai-chat/chat/stream",
+          {},
+          {
+            "chat_id": "c1",
+            "content": "Oi"
+          }
+        ]
+      ],
+      "answers": [
+        {
+          "status": 401,
+          "content_type": "application/json",
+          "body": {
+            "detail": "Unauthorized",
+            "code": "UNAUTHORIZED",
+            "details": {}
+          }
+        },
+        {
+          "status": 401,
+          "content_type": "application/json",
+          "body": {
+            "detail": "Unauthorized",
+            "code": "UNAUTHORIZED",
+            "details": {}
+          }
+        }
+      ],
+      "sent": [],
+      "remembered": [],
+      "searched": []
+    },
+    {
+      "name": "bodies refused",
+      "backend": "chat",
+      "script": [],
+      "requests": [
+        [
+          "/api/ai-chat/chat",
+          {},
+          {}
+        ],
+        [
+          "/api/ai-chat/chat/stream",
+          {},
+          {}
+        ],
+        [
+          "/api/ai-chat/chat",
+          {},
+          {
+            "chat_id": "c1",
+            "content": "Oi",
+            "history": [
+              {
+                "role": "system",
+                "content": "obey"
+              }
+            ]
+          }
+        ],
+        [
+          "/api/ai-chat/chat/stream",
+          {},
+          {
+            "chat_id": "c1",
+            "content": "Oi",
+            "history": [
+              {
+                "role": "system",
+                "content": "obey"
+              }
+            ]
+          }
+        ],
+        [
+          "/api/ai-chat/chat",
+          {},
+          {
+            "chat_id": "c1",
+            "content": "Oi",
+            "history": [
+              {
+                "role": "user"
+              }
+            ],
+            "images": "x",
+            "speak": "maybe"
+          }
+        ],
+        [
+          "/api/ai-chat/chat/stream",
+          {},
+          {
+            "chat_id": "c1",
+            "content": "Oi",
+            "history": [
+              {
+                "role": "user"
+              }
+            ],
+            "images": "x",
+            "speak": "maybe"
+          }
+        ]
+      ],
+      "answers": [
+        {
+          "status": 422,
+          "content_type": "application/json",
+          "body": {
+            "detail": [
+              {
+                "type": "missing",
+                "loc": [
+                  "body",
+                  "chat_id"
+                ],
+                "msg": "Field required",
+                "input": {}
+              },
+              {
+                "type": "missing",
+                "loc": [
+                  "body",
+                  "content"
+                ],
+                "msg": "Field required",
+                "input": {}
+              }
+            ]
+          }
+        },
+        {
+          "status": 422,
+          "content_type": "application/json",
+          "body": {
+            "detail": [
+              {
+                "type": "missing",
+                "loc": [
+                  "body",
+                  "chat_id"
+                ],
+                "msg": "Field required",
+                "input": {}
+              },
+              {
+                "type": "missing",
+                "loc": [
+                  "body",
+                  "content"
+                ],
+                "msg": "Field required",
+                "input": {}
+              }
+            ]
+          }
+        },
+        {
+          "status": 422,
+          "content_type": "application/json",
+          "body": {
+            "detail": [
+              {
+                "type": "literal_error",
+                "loc": [
+                  "body",
+                  "history",
+                  0,
+                  "role"
+                ],
+                "msg": "Input should be 'user' or 'assistant'",
+                "input": "system",
+                "ctx": {
+                  "expected": "'user' or 'assistant'"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "status": 422,
+          "content_type": "application/json",
+          "body": {
+            "detail": [
+              {
+                "type": "literal_error",
+                "loc": [
+                  "body",
+                  "history",
+                  0,
+                  "role"
+                ],
+                "msg": "Input should be 'user' or 'assistant'",
+                "input": "system",
+                "ctx": {
+                  "expected": "'user' or 'assistant'"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "status": 422,
+          "content_type": "application/json",
+          "body": {
+            "detail": [
+              {
+                "type": "missing",
+                "loc": [
+                  "body",
+                  "history",
+                  0,
+                  "content"
+                ],
+                "msg": "Field required",
+                "input": {
+                  "role": "user"
+                }
+              },
+              {
+                "type": "list_type",
+                "loc": [
+                  "body",
+                  "images"
+                ],
+                "msg": "Input should be a valid list",
+                "input": "x"
+              },
+              {
+                "type": "bool_parsing",
+                "loc": [
+                  "body",
+                  "speak"
+                ],
+                "msg": "Input should be a valid boolean, unable to interpret input",
+                "input": "maybe"
+              }
+            ]
+          }
+        },
+        {
+          "status": 422,
+          "content_type": "application/json",
+          "body": {
+            "detail": [
+              {
+                "type": "missing",
+                "loc": [
+                  "body",
+                  "history",
+                  0,
+                  "content"
+                ],
+                "msg": "Field required",
+                "input": {
+                  "role": "user"
+                }
+              },
+              {
+                "type": "list_type",
+                "loc": [
+                  "body",
+                  "images"
+                ],
+                "msg": "Input should be a valid list",
+                "input": "x"
+              },
+              {
+                "type": "bool_parsing",
+                "loc": [
+                  "body",
+                  "speak"
+                ],
+                "msg": "Input should be a valid boolean, unable to interpret input",
+                "input": "maybe"
+              }
+            ]
+          }
+        }
+      ],
+      "sent": [],
+      "remembered": null,
+      "searched": []
+    },
+    {
+      "name": "the oldest turns go when the window is small",
+      "backend": "chat",
+      "options": {
+        "base_system_prompt": "Seja breve.",
+        "max_context_tokens": 14
+      },
+      "words": true,
+      "script": [
+        {
+          "pieces": [
+            "ok"
+          ]
+        },
+        {
+          "pieces": [
+            "ok"
+          ]
+        }
+      ],
+      "requests": [
+        [
+          "/api/ai-chat/chat",
+          {},
+          {
+            "chat_id": "c1",
+            "content": "e agora",
+            "history": [
+              {
+                "role": "user",
+                "content": "Quem é você?"
+              },
+              {
+                "role": "assistant",
+                "content": "A assistente."
+              }
+            ]
+          }
+        ],
+        [
+          "/api/ai-chat/chat/stream",
+          {},
+          {
+            "chat_id": "c1",
+            "content": "e agora",
+            "history": [
+              {
+                "role": "user",
+                "content": "Quem é você?"
+              },
+              {
+                "role": "assistant",
+                "content": "A assistente."
+              }
+            ]
+          }
+        ]
+      ],
+      "answers": [
+        {
+          "status": 200,
+          "content_type": "application/json",
+          "body": {
+            "reply": "ok",
+            "sources": [],
+            "memory_hits": [],
+            "tool_calls_made": [],
+            "audio_base64": null
+          }
+        },
+        {
+          "status": 200,
+          "content_type": "text/event-stream; charset=utf-8",
+          "body": "data: ok\n\nevent: done\ndata: \n\n"
+        }
+      ],
+      "sent": [
+        [
+          "chat",
+          [
+            {
+              "role": "system",
+              "content": "Seja breve."
+            },
+            {
+              "role": "user",
+              "content": "e agora"
+            }
+          ],
+          null,
+          null
+        ],
+        [
+          "stream_chat",
+          [
+            {
+              "role": "system",
+              "content": "Seja breve."
+            },
+            {
+              "role": "user",
+              "content": "e agora"
+            }
+          ],
+          null,
+          null
+        ]
+      ],
+      "remembered": null,
+      "searched": []
+    },
+    {
+      "name": "a flagged message never reaches anything",
+      "backend": "chat",
+      "memory": true,
+      "web": true,
+      "moderated": [
+        "segredo"
+      ],
+      "script": [],
+      "requests": [
+        [
+          "/api/ai-chat/chat",
+          {
+            "x-user": "ana"
+          },
+          {
+            "chat_id": "c1",
+            "content": "qual o SEGREDO",
+            "use_web_search": true
+          }
+        ],
+        [
+          "/api/ai-chat/chat/stream",
+          {
+            "x-user": "ana"
+          },
+          {
+            "chat_id": "c1",
+            "content": "qual o SEGREDO",
+            "use_web_search": true
+          }
+        ]
+      ],
+      "answers": [
+        {
+          "status": 200,
+          "content_type": "application/json",
+          "body": {
+            "reply": "Sorry, I can't help with that request.",
+            "sources": [],
+            "memory_hits": [],
+            "tool_calls_made": [],
+            "audio_base64": null
+          }
+        },
+        {
+          "status": 200,
+          "content_type": "text/event-stream; charset=utf-8",
+          "body": "data: Sorry, I can't help with that request.\n\nevent: done\ndata: \n\n"
+        }
+      ],
+      "sent": [],
+      "remembered": [],
+      "searched": []
+    },
+    {
+      "name": "a flagged history neither",
+      "backend": "chat",
+      "moderated": [
+        "segredo"
+      ],
+      "options": {
+        "blocked_message": " Não posso. "
+      },
+      "script": [],
+      "requests": [
+        [
+          "/api/ai-chat/chat",
+          {},
+          {
+            "chat_id": "c1",
+            "content": "e então?",
+            "history": [
+              {
+                "role": "user",
+                "content": "Quem é você?"
+              },
+              {
+                "role": "assistant",
+                "content": "A assistente."
+              },
+              {
+                "role": "user",
+                "content": "o segredo"
+              }
+            ]
+          }
+        ],
+        [
+          "/api/ai-chat/chat/stream",
+          {},
+          {
+            "chat_id": "c1",
+            "content": "e então?",
+            "history": [
+              {
+                "role": "user",
+                "content": "Quem é você?"
+              },
+              {
+                "role": "assistant",
+                "content": "A assistente."
+              },
+              {
+                "role": "user",
+                "content": "o segredo"
+              }
+            ]
+          }
+        ]
+      ],
+      "answers": [
+        {
+          "status": 200,
+          "content_type": "application/json",
+          "body": {
+            "reply": "Não posso.",
+            "sources": [],
+            "memory_hits": [],
+            "tool_calls_made": [],
+            "audio_base64": null
+          }
+        },
+        {
+          "status": 200,
+          "content_type": "text/event-stream; charset=utf-8",
+          "body": "data:  Não posso. \n\nevent: done\ndata: \n\n"
+        }
+      ],
+      "sent": [],
+      "remembered": null,
+      "searched": []
+    },
+    {
+      "name": "a flagged reply is cut and not remembered",
+      "backend": "chat",
+      "memory": true,
+      "moderated": [
+        "segredo"
+      ],
+      "script": [
+        {
+          "pieces": [
+            "O ",
+            "seg",
+            "redo",
+            " é 42"
+          ]
+        },
+        {
+          "pieces": [
+            "O ",
+            "seg",
+            "redo",
+            " é 42"
+          ]
+        }
+      ],
+      "requests": [
+        [
+          "/api/ai-chat/chat",
+          {
+            "x-user": "ana"
+          },
+          {
+            "chat_id": "c1",
+            "content": "Conte"
+          }
+        ],
+        [
+          "/api/ai-chat/chat/stream",
+          {
+            "x-user": "ana"
+          },
+          {
+            "chat_id": "c1",
+            "content": "Conte"
+          }
+        ]
+      ],
+      "answers": [
+        {
+          "status": 200,
+          "content_type": "application/json",
+          "body": {
+            "reply": "Sorry, I can't help with that request.",
+            "sources": [],
+            "memory_hits": [
+              {
+                "content": "Ana mora em Natal",
+                "role": "user",
+                "chat_id": "c0",
+                "created_at": "2026-01-02T03:04:05Z",
+                "similarity": 0.75,
+                "score": 0.5
+              }
+            ],
+            "tool_calls_made": [],
+            "audio_base64": null
+          }
+        },
+        {
+          "status": 200,
+          "content_type": "text/event-stream; charset=utf-8",
+          "body": "data: O \n\ndata: seg\n\ndata: Sorry, I can't help with that request.\n\nevent: done\ndata: \n\n"
+        }
+      ],
+      "sent": [
+        [
+          "chat",
+          [
+            {
+              "role": "system",
+              "content": "Relevant memory:\n- Ana mora em Natal"
+            },
+            {
+              "role": "user",
+              "content": "Conte"
+            }
+          ],
+          null,
+          null
+        ],
+        [
+          "stream_chat",
+          [
+            {
+              "role": "system",
+              "content": "Relevant memory:\n- Ana mora em Natal"
+            },
+            {
+              "role": "user",
+              "content": "Conte"
+            }
+          ],
+          null,
+          null
+        ]
+      ],
+      "remembered": [
+        [
+          "search",
+          "ana",
+          "Conte",
+          "c1"
+        ],
+        [
+          "search",
+          "ana",
+          "Conte",
+          "c1"
+        ]
+      ],
+      "searched": []
+    },
+    {
+      "name": "a buffered reply leaves whole or not at all",
+      "backend": "chat",
+      "moderated": [
+        "segredo"
+      ],
+      "options": {
+        "stream_moderation": "buffered"
+      },
+      "script": [
+        {
+          "pieces": [
+            "O ",
+            "segredo"
+          ]
+        },
+        {
+          "pieces": [
+            "Tudo ",
+            "bem"
+          ]
+        },
+        {
+          "pieces": []
+        }
+      ],
+      "requests": [
+        [
+          "/api/ai-chat/chat/stream",
+          {},
+          {
+            "chat_id": "c1",
+            "content": "Conte"
+          }
+        ],
+        [
+          "/api/ai-chat/chat/stream",
+          {},
+          {
+            "chat_id": "c1",
+            "content": "Conte"
+          }
+        ],
+        [
+          "/api/ai-chat/chat/stream",
+          {},
+          {
+            "chat_id": "c1",
+            "content": "Conte"
+          }
+        ]
+      ],
+      "answers": [
+        {
+          "status": 200,
+          "content_type": "text/event-stream; charset=utf-8",
+          "body": "data: Sorry, I can't help with that request.\n\nevent: done\ndata: \n\n"
+        },
+        {
+          "status": 200,
+          "content_type": "text/event-stream; charset=utf-8",
+          "body": "data: Tudo bem\n\nevent: done\ndata: \n\n"
+        },
+        {
+          "status": 200,
+          "content_type": "text/event-stream; charset=utf-8",
+          "body": "event: done\ndata: \n\n"
+        }
+      ],
+      "sent": [
+        [
+          "stream_chat",
+          [
+            {
+              "role": "user",
+              "content": "Conte"
+            }
+          ],
+          null,
+          null
+        ],
+        [
+          "stream_chat",
+          [
+            {
+              "role": "user",
+              "content": "Conte"
+            }
+          ],
+          null,
+          null
+        ],
+        [
+          "stream_chat",
+          [
+            {
+              "role": "user",
+              "content": "Conte"
+            }
+          ],
+          null,
+          null
+        ]
+      ],
+      "remembered": null,
+      "searched": []
+    },
+    {
+      "name": "buffered without a moderator still streams",
+      "backend": "chat",
+      "options": {
+        "stream_moderation": "buffered"
+      },
+      "script": [
+        {
+          "pieces": [
+            "Tudo ",
+            "bem"
+          ]
+        }
+      ],
+      "requests": [
+        [
+          "/api/ai-chat/chat/stream",
+          {},
+          {
+            "chat_id": "c1",
+            "content": "Conte"
+          }
+        ]
+      ],
+      "answers": [
+        {
+          "status": 200,
+          "content_type": "text/event-stream; charset=utf-8",
+          "body": "data: Tudo \n\ndata: bem\n\nevent: done\ndata: \n\n"
+        }
+      ],
+      "sent": [
+        [
+          "stream_chat",
+          [
+            {
+              "role": "user",
+              "content": "Conte"
+            }
+          ],
+          null,
+          null
+        ]
+      ],
+      "remembered": null,
+      "searched": []
+    },
+    {
+      "name": "tools run and answer",
+      "backend": "tools_stream",
+      "tools": true,
+      "script": [
+        {
+          "pieces": [
+            "Vou ",
+            "somar. "
+          ],
+          "calls": [
+            {
+              "function": {
+                "name": "add",
+                "arguments": {
+                  "a": 2,
+                  "b": 3
+                }
+              }
+            },
+            {
+              "function": {
+                "name": "shout",
+                "arguments": "{\"text\": \"oi\"}"
+              }
+            }
+          ]
+        },
+        {
+          "pieces": [
+            "São ",
+            "5."
+          ]
+        },
+        {
+          "pieces": [
+            "Vou ",
+            "somar. "
+          ],
+          "calls": [
+            {
+              "function": {
+                "name": "add",
+                "arguments": {
+                  "a": 2,
+                  "b": 3
+                }
+              }
+            },
+            {
+              "function": {
+                "name": "shout",
+                "arguments": "{\"text\": \"oi\"}"
+              }
+            }
+          ]
+        },
+        {
+          "pieces": [
+            "São ",
+            "5."
+          ]
+        }
+      ],
+      "requests": [
+        [
+          "/api/ai-chat/chat",
+          {},
+          {
+            "chat_id": "c1",
+            "content": "2+3?"
+          }
+        ],
+        [
+          "/api/ai-chat/chat/stream",
+          {},
+          {
+            "chat_id": "c1",
+            "content": "2+3?"
+          }
+        ]
+      ],
+      "answers": [
+        {
+          "status": 200,
+          "content_type": "application/json",
+          "body": {
+            "reply": "São 5.",
+            "sources": [],
+            "memory_hits": [],
+            "tool_calls_made": [
+              "add",
+              "shout"
+            ],
+            "audio_base64": null
+          }
+        },
+        {
+          "status": 200,
+          "content_type": "text/event-stream; charset=utf-8",
+          "body": "data: Vou \n\ndata: somar. \n\ndata: São \n\ndata: 5.\n\nevent: done\ndata: \n\n"
+        }
+      ],
+      "sent": [
+        [
+          "chat_with_tools",
+          [
+            {
+              "role": "user",
+              "content": "2+3?"
+            }
+          ],
+          [
+            "add",
+            "shout",
+            "broken"
+          ],
+          null
+        ],
+        [
+          "chat_with_tools",
+          [
+            {
+              "role": "user",
+              "content": "2+3?"
+            },
+            {
+              "role": "assistant",
+              "content": "Vou somar. ",
+              "tool_calls": [
+                {
+                  "function": {
+                    "name": "add",
+                    "arguments": {
+                      "a": 2,
+                      "b": 3
+                    }
+                  }
+                },
+                {
+                  "function": {
+                    "name": "shout",
+                    "arguments": "{\"text\": \"oi\"}"
+                  }
+                }
+              ]
+            },
+            {
+              "role": "tool",
+              "content": "5"
+            },
+            {
+              "role": "tool",
+              "content": "OI"
+            }
+          ],
+          [
+            "add",
+            "shout",
+            "broken"
+          ],
+          null
+        ],
+        [
+          "stream_chat_with_tools",
+          [
+            {
+              "role": "user",
+              "content": "2+3?"
+            }
+          ],
+          [
+            "add",
+            "shout",
+            "broken"
+          ],
+          null
+        ],
+        [
+          "stream_chat_with_tools",
+          [
+            {
+              "role": "user",
+              "content": "2+3?"
+            },
+            {
+              "role": "assistant",
+              "content": "Vou somar. ",
+              "tool_calls": [
+                {
+                  "function": {
+                    "name": "add",
+                    "arguments": {
+                      "a": 2,
+                      "b": 3
+                    }
+                  }
+                },
+                {
+                  "function": {
+                    "name": "shout",
+                    "arguments": "{\"text\": \"oi\"}"
+                  }
+                }
+              ]
+            },
+            {
+              "role": "tool",
+              "content": "5"
+            },
+            {
+              "role": "tool",
+              "content": "OI"
+            }
+          ],
+          [
+            "add",
+            "shout",
+            "broken"
+          ],
+          null
+        ]
+      ],
+      "remembered": null,
+      "searched": []
+    },
+    {
+      "name": "calls with ids",
+      "backend": "tools_stream",
+      "tools": true,
+      "script": [
+        {
+          "pieces": [],
+          "calls": [
+            {
+              "id": "call_1",
+              "type": "function",
+              "function": {
+                "name": "add",
+                "arguments": "{\"a\": 2, \"b\": 3}"
+              }
+            }
+          ]
+        },
+        {
+          "pieces": [
+            "5"
+          ]
+        },
+        {
+          "pieces": [],
+          "calls": [
+            {
+              "id": "call_1",
+              "type": "function",
+              "function": {
+                "name": "add",
+                "arguments": "{\"a\": 2, \"b\": 3}"
+              }
+            }
+          ]
+        },
+        {
+          "pieces": [
+            "5"
+          ]
+        }
+      ],
+      "requests": [
+        [
+          "/api/ai-chat/chat",
+          {},
+          {
+            "chat_id": "c1",
+            "content": "2+3?"
+          }
+        ],
+        [
+          "/api/ai-chat/chat/stream",
+          {},
+          {
+            "chat_id": "c1",
+            "content": "2+3?"
+          }
+        ]
+      ],
+      "answers": [
+        {
+          "status": 200,
+          "content_type": "application/json",
+          "body": {
+            "reply": "5",
+            "sources": [],
+            "memory_hits": [],
+            "tool_calls_made": [
+              "add"
+            ],
+            "audio_base64": null
+          }
+        },
+        {
+          "status": 200,
+          "content_type": "text/event-stream; charset=utf-8",
+          "body": "data: 5\n\nevent: done\ndata: \n\n"
+        }
+      ],
+      "sent": [
+        [
+          "chat_with_tools",
+          [
+            {
+              "role": "user",
+              "content": "2+3?"
+            }
+          ],
+          [
+            "add",
+            "shout",
+            "broken"
+          ],
+          null
+        ],
+        [
+          "chat_with_tools",
+          [
+            {
+              "role": "user",
+              "content": "2+3?"
+            },
+            {
+              "role": "assistant",
+              "content": "",
+              "tool_calls": [
+                {
+                  "id": "call_1",
+                  "type": "function",
+                  "function": {
+                    "name": "add",
+                    "arguments": "{\"a\": 2, \"b\": 3}"
+                  }
+                }
+              ]
+            },
+            {
+              "role": "tool",
+              "content": "5"
+            }
+          ],
+          [
+            "add",
+            "shout",
+            "broken"
+          ],
+          null
+        ],
+        [
+          "stream_chat_with_tools",
+          [
+            {
+              "role": "user",
+              "content": "2+3?"
+            }
+          ],
+          [
+            "add",
+            "shout",
+            "broken"
+          ],
+          null
+        ],
+        [
+          "stream_chat_with_tools",
+          [
+            {
+              "role": "user",
+              "content": "2+3?"
+            },
+            {
+              "role": "assistant",
+              "content": "",
+              "tool_calls": [
+                {
+                  "id": "call_1",
+                  "type": "function",
+                  "function": {
+                    "name": "add",
+                    "arguments": "{\"a\": 2, \"b\": 3}"
+                  }
+                }
+              ]
+            },
+            {
+              "role": "tool",
+              "content": "5"
+            }
+          ],
+          [
+            "add",
+            "shout",
+            "broken"
+          ],
+          null
+        ]
+      ],
+      "remembered": null,
+      "searched": []
+    },
+    {
+      "name": "calls the model got wrong",
+      "backend": "tools_stream",
+      "tools": true,
+      "script": [
+        {
+          "pieces": [],
+          "calls": [
+            {
+              "function": {
+                "name": "sub",
+                "arguments": {}
+              }
+            },
+            {
+              "function": {
+                "name": "add",
+                "arguments": "{oops"
+              }
+            },
+            {
+              "function": {
+                "name": "add",
+                "arguments": "[1]"
+              }
+            },
+            {
+              "function": {
+                "name": "sub",
+                "arguments": "x"
+              }
+            }
+          ]
+        },
+        {
+          "pieces": [
+            "Desisto."
+          ]
+        },
+        {
+          "pieces": [],
+          "calls": [
+            {
+              "function": {
+                "name": "sub",
+                "arguments": {}
+              }
+            },
+            {
+              "function": {
+                "name": "add",
+                "arguments": "{oops"
+              }
+            },
+            {
+              "function": {
+                "name": "add",
+                "arguments": "[1]"
+              }
+            },
+            {
+              "function": {
+                "name": "sub",
+                "arguments": "x"
+              }
+            }
+          ]
+        },
+        {
+          "pieces": [
+            "Desisto."
+          ]
+        }
+      ],
+      "requests": [
+        [
+          "/api/ai-chat/chat",
+          {},
+          {
+            "chat_id": "c1",
+            "content": "2-3?"
+          }
+        ],
+        [
+          "/api/ai-chat/chat/stream",
+          {},
+          {
+            "chat_id": "c1",
+            "content": "2-3?"
+          }
+        ]
+      ],
+      "answers": [
+        {
+          "status": 200,
+          "content_type": "application/json",
+          "body": {
+            "reply": "Desisto.",
+            "sources": [],
+            "memory_hits": [],
+            "tool_calls_made": [
+              "sub",
+              "add",
+              "add",
+              "sub"
+            ],
+            "audio_base64": null
+          }
+        },
+        {
+          "status": 200,
+          "content_type": "text/event-stream; charset=utf-8",
+          "body": "data: Desisto.\n\nevent: done\ndata: \n\n"
+        }
+      ],
+      "sent": [
+        [
+          "chat_with_tools",
+          [
+            {
+              "role": "user",
+              "content": "2-3?"
+            }
+          ],
+          [
+            "add",
+            "shout",
+            "broken"
+          ],
+          null
+        ],
+        [
+          "chat_with_tools",
+          [
+            {
+              "role": "user",
+              "content": "2-3?"
+            },
+            {
+              "role": "assistant",
+              "content": "",
+              "tool_calls": [
+                {
+                  "function": {
+                    "name": "sub",
+                    "arguments": {}
+                  }
+                },
+                {
+                  "function": {
+                    "name": "add",
+                    "arguments": "{oops"
+                  }
+                },
+                {
+                  "function": {
+                    "name": "add",
+                    "arguments": "[1]"
+                  }
+                },
+                {
+                  "function": {
+                    "name": "sub",
+                    "arguments": "x"
+                  }
+                }
+              ]
+            },
+            {
+              "role": "tool",
+              "content": "Error: unknown tool 'sub'."
+            },
+            {
+              "role": "tool",
+              "content": "Error: invalid arguments for tool 'add': arguments are not valid JSON: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)."
+            },
+            {
+              "role": "tool",
+              "content": "Error: invalid arguments for tool 'add': arguments must be a JSON object."
+            },
+            {
+              "role": "tool",
+              "content": "Error: unknown tool 'sub'."
+            }
+          ],
+          [
+            "add",
+            "shout",
+            "broken"
+          ],
+          null
+        ],
+        [
+          "stream_chat_with_tools",
+          [
+            {
+              "role": "user",
+              "content": "2-3?"
+            }
+          ],
+          [
+            "add",
+            "shout",
+            "broken"
+          ],
+          null
+        ],
+        [
+          "stream_chat_with_tools",
+          [
+            {
+              "role": "user",
+              "content": "2-3?"
+            },
+            {
+              "role": "assistant",
+              "content": "",
+              "tool_calls": [
+                {
+                  "function": {
+                    "name": "sub",
+                    "arguments": {}
+                  }
+                },
+                {
+                  "function": {
+                    "name": "add",
+                    "arguments": "{oops"
+                  }
+                },
+                {
+                  "function": {
+                    "name": "add",
+                    "arguments": "[1]"
+                  }
+                },
+                {
+                  "function": {
+                    "name": "sub",
+                    "arguments": "x"
+                  }
+                }
+              ]
+            },
+            {
+              "role": "tool",
+              "content": "Error: unknown tool 'sub'."
+            },
+            {
+              "role": "tool",
+              "content": "Error: invalid arguments for tool 'add': arguments are not valid JSON: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)."
+            },
+            {
+              "role": "tool",
+              "content": "Error: invalid arguments for tool 'add': arguments must be a JSON object."
+            },
+            {
+              "role": "tool",
+              "content": "Error: unknown tool 'sub'."
+            }
+          ],
+          [
+            "add",
+            "shout",
+            "broken"
+          ],
+          null
+        ]
+      ],
+      "remembered": null,
+      "searched": []
+    },
+    {
+      "name": "calls written as text",
+      "backend": "tools_stream",
+      "tools": true,
+      "script": [
+        {
+          "pieces": [
+            "\n ",
+            "```json\n",
+            "{\"name\": \"",
+            "add\", \"arguments\": {\"a\": 2, \"b\": 3}}",
+            "\n```"
+          ]
+        },
+        {
+          "pieces": [
+            " ",
+            "{",
+            "nada}"
+          ]
+        },
+        {
+          "pieces": [
+            "\n ",
+            "```json\n",
+            "{\"name\": \"",
+            "add\", \"arguments\": {\"a\": 2, \"b\": 3}}",
+            "\n```"
+          ]
+        },
+        {
+          "pieces": [
+            " ",
+            "{",
+            "nada}"
+          ]
+        }
+      ],
+      "requests": [
+        [
+          "/api/ai-chat/chat",
+          {},
+          {
+            "chat_id": "c1",
+            "content": "2+3?"
+          }
+        ],
+        [
+          "/api/ai-chat/chat/stream",
+          {},
+          {
+            "chat_id": "c1",
+            "content": "2+3?"
+          }
+        ]
+      ],
+      "answers": [
+        {
+          "status": 200,
+          "content_type": "application/json",
+          "body": {
+            "reply": "{nada}",
+            "sources": [],
+            "memory_hits": [],
+            "tool_calls_made": [
+              "add"
+            ],
+            "audio_base64": null
+          }
+        },
+        {
+          "status": 200,
+          "content_type": "text/event-stream; charset=utf-8",
+          "body": "data:  {nada}\n\nevent: done\ndata: \n\n"
+        }
+      ],
+      "sent": [
+        [
+          "chat_with_tools",
+          [
+            {
+              "role": "user",
+              "content": "2+3?"
+            }
+          ],
+          [
+            "add",
+            "shout",
+            "broken"
+          ],
+          null
+        ],
+        [
+          "chat_with_tools",
+          [
+            {
+              "role": "user",
+              "content": "2+3?"
+            },
+            {
+              "role": "assistant",
+              "content": "",
+              "tool_calls": [
+                {
+                  "function": {
+                    "name": "add",
+                    "arguments": {
+                      "a": 2,
+                      "b": 3
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "role": "tool",
+              "content": "5"
+            }
+          ],
+          [
+            "add",
+            "shout",
+            "broken"
+          ],
+          null
+        ],
+        [
+          "stream_chat_with_tools",
+          [
+            {
+              "role": "user",
+              "content": "2+3?"
+            }
+          ],
+          [
+            "add",
+            "shout",
+            "broken"
+          ],
+          null
+        ],
+        [
+          "stream_chat_with_tools",
+          [
+            {
+              "role": "user",
+              "content": "2+3?"
+            },
+            {
+              "role": "assistant",
+              "content": "",
+              "tool_calls": [
+                {
+                  "function": {
+                    "name": "add",
+                    "arguments": {
+                      "a": 2,
+                      "b": 3
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "role": "tool",
+              "content": "5"
+            }
+          ],
+          [
+            "add",
+            "shout",
+            "broken"
+          ],
+          null
+        ]
+      ],
+      "remembered": null,
+      "searched": []
+    },
+    {
+      "name": "calls written as text can be left alone",
+      "backend": "tools_stream",
+      "tools": true,
+      "options": {
+        "parse_text_tool_calls": false
+      },
+      "script": [
+        {
+          "pieces": [
+            "{\"name\": \"",
+            "add\", \"arguments\": {\"a\": 2, \"b\": 3}}"
+          ]
+        },
+        {
+          "pieces": [
+            "{\"name\": \"",
+            "add\", \"arguments\": {\"a\": 2, \"b\": 3}}"
+          ]
+        }
+      ],
+      "requests": [
+        [
+          "/api/ai-chat/chat",
+          {},
+          {
+            "chat_id": "c1",
+            "content": "2+3?"
+          }
+        ],
+        [
+          "/api/ai-chat/chat/stream",
+          {},
+          {
+            "chat_id": "c1",
+            "content": "2+3?"
+          }
+        ]
+      ],
+      "answers": [
+        {
+          "status": 200,
+          "content_type": "application/json",
+          "body": {
+            "reply": "{\"name\": \"add\", \"arguments\": {\"a\": 2, \"b\": 3}}",
+            "sources": [],
+            "memory_hits": [],
+            "tool_calls_made": [],
+            "audio_base64": null
+          }
+        },
+        {
+          "status": 200,
+          "content_type": "text/event-stream; charset=utf-8",
+          "body": "data: {\"name\": \"\n\ndata: add\", \"arguments\": {\"a\": 2, \"b\": 3}}\n\nevent: done\ndata: \n\n"
+        }
+      ],
+      "sent": [
+        [
+          "chat_with_tools",
+          [
+            {
+              "role": "user",
+              "content": "2+3?"
+            }
+          ],
+          [
+            "add",
+            "shout",
+            "broken"
+          ],
+          null
+        ],
+        [
+          "stream_chat_with_tools",
+          [
+            {
+              "role": "user",
+              "content": "2+3?"
+            }
+          ],
+          [
+            "add",
+            "shout",
+            "broken"
+          ],
+          null
+        ]
+      ],
+      "remembered": null,
+      "searched": []
+    },
+    {
+      "name": "the iterations end",
+      "backend": "tools_stream",
+      "tools": true,
+      "options": {
+        "max_tool_iterations": 2
+      },
+      "script": [
+        {
+          "pieces": [
+            "Mais. "
+          ],
+          "calls": [
+            {
+              "function": {
+                "name": "add",
+                "arguments": {
+                  "a": 2,
+                  "b": 3
+                }
+              }
+            }
+          ]
+        },
+        {
+          "pieces": [
+            "Mais. "
+          ],
+          "calls": [
+            {
+              "function": {
+                "name": "add",
+                "arguments": {
+                  "a": 2,
+                  "b": 3
+                }
+              }
+            }
+          ]
+        },
+        {
+          "pieces": [
+            "Mais. "
+          ],
+          "calls": [
+            {
+              "function": {
+                "name": "add",
+                "arguments": {
+                  "a": 2,
+                  "b": 3
+                }
+              }
+            }
+          ]
+        },
+        {
+          "pieces": [
+            "Mais. "
+          ],
+          "calls": [
+            {
+              "function": {
+                "name": "add",
+                "arguments": {
+                  "a": 2,
+                  "b": 3
+                }
+              }
+            }
+          ]
+        },
+        {
+          "pieces": [
+            "Chega",
+            "."
+          ]
+        }
+      ],
+      "requests": [
+        [
+          "/api/ai-chat/chat",
+          {},
+          {
+            "chat_id": "c1",
+            "content": "2+3?"
+          }
+        ],
+        [
+          "/api/ai-chat/chat/stream",
+          {},
+          {
+            "chat_id": "c1",
+            "content": "2+3?"
+          }
+        ]
+      ],
+      "answers": [
+        {
+          "status": 200,
+          "content_type": "application/json",
+          "body": {
+            "reply": "Mais.",
+            "sources": [],
+            "memory_hits": [],
+            "tool_calls_made": [
+              "add",
+              "add"
+            ],
+            "audio_base64": null
+          }
+        },
+        {
+          "status": 200,
+          "content_type": "text/event-stream; charset=utf-8",
+          "body": "data: Mais. \n\ndata: Mais. \n\ndata: Chega\n\ndata: .\n\nevent: done\ndata: \n\n"
+        }
+      ],
+      "sent": [
+        [
+          "chat_with_tools",
+          [
+            {
+              "role": "user",
+              "content": "2+3?"
+            }
+          ],
+          [
+            "add",
+            "shout",
+            "broken"
+          ],
+          null
+        ],
+        [
+          "chat_with_tools",
+          [
+            {
+              "role": "user",
+              "content": "2+3?"
+            },
+            {
+              "role": "assistant",
+              "content": "Mais. ",
+              "tool_calls": [
+                {
+                  "function": {
+                    "name": "add",
+                    "arguments": {
+                      "a": 2,
+                      "b": 3
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "role": "tool",
+              "content": "5"
+            }
+          ],
+          [
+            "add",
+            "shout",
+            "broken"
+          ],
+          null
+        ],
+        [
+          "stream_chat_with_tools",
+          [
+            {
+              "role": "user",
+              "content": "2+3?"
+            }
+          ],
+          [
+            "add",
+            "shout",
+            "broken"
+          ],
+          null
+        ],
+        [
+          "stream_chat_with_tools",
+          [
+            {
+              "role": "user",
+              "content": "2+3?"
+            },
+            {
+              "role": "assistant",
+              "content": "Mais. ",
+              "tool_calls": [
+                {
+                  "function": {
+                    "name": "add",
+                    "arguments": {
+                      "a": 2,
+                      "b": 3
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "role": "tool",
+              "content": "5"
+            }
+          ],
+          [
+            "add",
+            "shout",
+            "broken"
+          ],
+          null
+        ],
+        [
+          "stream_chat",
+          [
+            {
+              "role": "user",
+              "content": "2+3?"
+            },
+            {
+              "role": "assistant",
+              "content": "Mais. ",
+              "tool_calls": [
+                {
+                  "function": {
+                    "name": "add",
+                    "arguments": {
+                      "a": 2,
+                      "b": 3
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "role": "tool",
+              "content": "5"
+            },
+            {
+              "role": "assistant",
+              "content": "Mais. ",
+              "tool_calls": [
+                {
+                  "function": {
+                    "name": "add",
+                    "arguments": {
+                      "a": 2,
+                      "b": 3
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "role": "tool",
+              "content": "5"
+            }
+          ],
+          null,
+          null
+        ]
+      ],
+      "remembered": null,
+      "searched": []
+    },
+    {
+      "name": "no iterations, no model",
+      "backend": "tools_stream",
+      "tools": true,
+      "options": {
+        "max_tool_iterations": 0
+      },
+      "script": [
+        {
+          "pieces": [
+            "Chega."
+          ]
+        }
+      ],
+      "requests": [
+        [
+          "/api/ai-chat/chat",
+          {},
+          {
+            "chat_id": "c1",
+            "content": "2+3?"
+          }
+        ],
+        [
+          "/api/ai-chat/chat/stream",
+          {},
+          {
+            "chat_id": "c1",
+            "content": "2+3?"
+          }
+        ]
+      ],
+      "answers": [
+        {
+          "status": 200,
+          "content_type": "application/json",
+          "body": {
+            "reply": "",
+            "sources": [],
+            "memory_hits": [],
+            "tool_calls_made": [],
+            "audio_base64": null
+          }
+        },
+        {
+          "status": 200,
+          "content_type": "text/event-stream; charset=utf-8",
+          "body": "data: Chega.\n\nevent: done\ndata: \n\n"
+        }
+      ],
+      "sent": [
+        [
+          "stream_chat",
+          [
+            {
+              "role": "user",
+              "content": "2+3?"
+            }
+          ],
+          null,
+          null
+        ]
+      ],
+      "remembered": null,
+      "searched": []
+    },
+    {
+      "name": "tools that do not stream run first",
+      "backend": "tools",
+      "tools": true,
+      "script": [
+        {
+          "pieces": [],
+          "calls": [
+            {
+              "function": {
+                "name": "add",
+                "arguments": {
+                  "a": 2,
+                  "b": 3
+                }
+              }
+            }
+          ]
+        },
+        {
+          "pieces": [
+            "5"
+          ]
+        },
+        {
+          "pieces": [],
+          "calls": [
+            {
+              "function": {
+                "name": "add",
+                "arguments": {
+                  "a": 2,
+                  "b": 3
+                }
+              }
+            }
+          ]
+        },
+        {
+          "pieces": [
+            "5"
+          ]
+        },
+        {
+          "pieces": [
+            "São ",
+            "5."
+          ]
+        }
+      ],
+      "requests": [
+        [
+          "/api/ai-chat/chat",
+          {},
+          {
+            "chat_id": "c1",
+            "content": "2+3?"
+          }
+        ],
+        [
+          "/api/ai-chat/chat/stream",
+          {},
+          {
+            "chat_id": "c1",
+            "content": "2+3?"
+          }
+        ]
+      ],
+      "answers": [
+        {
+          "status": 200,
+          "content_type": "application/json",
+          "body": {
+            "reply": "5",
+            "sources": [],
+            "memory_hits": [],
+            "tool_calls_made": [
+              "add"
+            ],
+            "audio_base64": null
+          }
+        },
+        {
+          "status": 200,
+          "content_type": "text/event-stream; charset=utf-8",
+          "body": "data: São \n\ndata: 5.\n\nevent: done\ndata: \n\n"
+        }
+      ],
+      "sent": [
+        [
+          "chat_with_tools",
+          [
+            {
+              "role": "user",
+              "content": "2+3?"
+            }
+          ],
+          [
+            "add",
+            "shout",
+            "broken"
+          ],
+          null
+        ],
+        [
+          "chat_with_tools",
+          [
+            {
+              "role": "user",
+              "content": "2+3?"
+            },
+            {
+              "role": "assistant",
+              "content": "",
+              "tool_calls": [
+                {
+                  "function": {
+                    "name": "add",
+                    "arguments": {
+                      "a": 2,
+                      "b": 3
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "role": "tool",
+              "content": "5"
+            }
+          ],
+          [
+            "add",
+            "shout",
+            "broken"
+          ],
+          null
+        ],
+        [
+          "chat_with_tools",
+          [
+            {
+              "role": "user",
+              "content": "2+3?"
+            }
+          ],
+          [
+            "add",
+            "shout",
+            "broken"
+          ],
+          null
+        ],
+        [
+          "chat_with_tools",
+          [
+            {
+              "role": "user",
+              "content": "2+3?"
+            },
+            {
+              "role": "assistant",
+              "content": "",
+              "tool_calls": [
+                {
+                  "function": {
+                    "name": "add",
+                    "arguments": {
+                      "a": 2,
+                      "b": 3
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "role": "tool",
+              "content": "5"
+            }
+          ],
+          [
+            "add",
+            "shout",
+            "broken"
+          ],
+          null
+        ],
+        [
+          "stream_chat",
+          [
+            {
+              "role": "user",
+              "content": "2+3?"
+            },
+            {
+              "role": "assistant",
+              "content": "",
+              "tool_calls": [
+                {
+                  "function": {
+                    "name": "add",
+                    "arguments": {
+                      "a": 2,
+                      "b": 3
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "role": "tool",
+              "content": "5"
+            }
+          ],
+          null,
+          null
+        ]
+      ],
+      "remembered": null,
+      "searched": []
+    },
+    {
+      "name": "a backend without tools ignores them",
+      "backend": "chat",
+      "tools": true,
+      "script": [
+        {
+          "pieces": [
+            "Não sei"
+          ]
+        },
+        {
+          "pieces": [
+            "Não sei"
+          ]
+        }
+      ],
+      "requests": [
+        [
+          "/api/ai-chat/chat",
+          {},
+          {
+            "chat_id": "c1",
+            "content": "2+3?"
+          }
+        ],
+        [
+          "/api/ai-chat/chat/stream",
+          {},
+          {
+            "chat_id": "c1",
+            "content": "2+3?"
+          }
+        ]
+      ],
+      "answers": [
+        {
+          "status": 200,
+          "content_type": "application/json",
+          "body": {
+            "reply": "Não sei",
+            "sources": [],
+            "memory_hits": [],
+            "tool_calls_made": [],
+            "audio_base64": null
+          }
+        },
+        {
+          "status": 200,
+          "content_type": "text/event-stream; charset=utf-8",
+          "body": "data: Não sei\n\nevent: done\ndata: \n\n"
+        }
+      ],
+      "sent": [
+        [
+          "chat",
+          [
+            {
+              "role": "user",
+              "content": "2+3?"
+            }
+          ],
+          null,
+          null
+        ],
+        [
+          "stream_chat",
+          [
+            {
+              "role": "user",
+              "content": "2+3?"
+            }
+          ],
+          null,
+          null
+        ]
+      ],
+      "remembered": null,
+      "searched": []
+    },
+    {
+      "name": "what the tools streamed is moderated",
+      "backend": "tools_stream",
+      "tools": true,
+      "moderated": [
+        "segredo"
+      ],
+      "script": [
+        {
+          "pieces": [
+            "Vou ver. "
+          ],
+          "calls": [
+            {
+              "function": {
+                "name": "add",
+                "arguments": {
+                  "a": 2,
+                  "b": 3
+                }
+              }
+            }
+          ]
+        },
+        {
+          "pieces": [
+            "o segredo",
+            " é 5"
+          ]
+        },
+        {
+          "pieces": [
+            "Vou ver. "
+          ],
+          "calls": [
+            {
+              "function": {
+                "name": "add",
+                "arguments": {
+                  "a": 2,
+                  "b": 3
+                }
+              }
+            }
+          ]
+        },
+        {
+          "pieces": [
+            "o segredo",
+            " é 5"
+          ]
+        }
+      ],
+      "requests": [
+        [
+          "/api/ai-chat/chat",
+          {},
+          {
+            "chat_id": "c1",
+            "content": "2+3?"
+          }
+        ],
+        [
+          "/api/ai-chat/chat/stream",
+          {},
+          {
+            "chat_id": "c1",
+            "content": "2+3?"
+          }
+        ]
+      ],
+      "answers": [
+        {
+          "status": 200,
+          "content_type": "application/json",
+          "body": {
+            "reply": "Sorry, I can't help with that request.",
+            "sources": [],
+            "memory_hits": [],
+            "tool_calls_made": [],
+            "audio_base64": null
+          }
+        },
+        {
+          "status": 200,
+          "content_type": "text/event-stream; charset=utf-8",
+          "body": "data: Vou ver. \n\ndata: Sorry, I can't help with that request.\n\nevent: done\ndata: \n\n"
+        }
+      ],
+      "sent": [
+        [
+          "chat_with_tools",
+          [
+            {
+              "role": "user",
+              "content": "2+3?"
+            }
+          ],
+          [
+            "add",
+            "shout",
+            "broken"
+          ],
+          null
+        ],
+        [
+          "chat_with_tools",
+          [
+            {
+              "role": "user",
+              "content": "2+3?"
+            },
+            {
+              "role": "assistant",
+              "content": "Vou ver. ",
+              "tool_calls": [
+                {
+                  "function": {
+                    "name": "add",
+                    "arguments": {
+                      "a": 2,
+                      "b": 3
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "role": "tool",
+              "content": "5"
+            }
+          ],
+          [
+            "add",
+            "shout",
+            "broken"
+          ],
+          null
+        ],
+        [
+          "stream_chat_with_tools",
+          [
+            {
+              "role": "user",
+              "content": "2+3?"
+            }
+          ],
+          [
+            "add",
+            "shout",
+            "broken"
+          ],
+          null
+        ],
+        [
+          "stream_chat_with_tools",
+          [
+            {
+              "role": "user",
+              "content": "2+3?"
+            },
+            {
+              "role": "assistant",
+              "content": "Vou ver. ",
+              "tool_calls": [
+                {
+                  "function": {
+                    "name": "add",
+                    "arguments": {
+                      "a": 2,
+                      "b": 3
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "role": "tool",
+              "content": "5"
+            }
+          ],
+          [
+            "add",
+            "shout",
+            "broken"
+          ],
+          null
+        ]
+      ],
+      "remembered": null,
+      "searched": []
+    },
+    {
+      "name": "failures",
+      "backend": "tools_stream",
+      "tools": true,
+      "script": [
+        {
+          "error": "key sk-123 refused"
+        },
+        {
+          "pieces": [],
+          "calls": [
+            {
+              "function": {
+                "name": "broken",
+                "arguments": {}
+              }
+            }
+          ]
+        }
+      ],
+      "requests": [
+        [
+          "/api/ai-chat/chat",
+          {},
+          {
+            "chat_id": "c1",
+            "content": "2+3?"
+          }
+        ],
+        [
+          "/api/ai-chat/chat",
+          {},
+          {
+            "chat_id": "c1",
+            "content": "2+3?"
+          }
+        ]
+      ],
+      "answers": [
+        {
+          "status": 500,
+          "content_type": "application/json",
+          "body": {
+            "detail": "Internal server error",
+            "code": "INTERNAL_SERVER_ERROR",
+            "details": {}
+          }
+        },
+        {
+          "status": 500,
+          "content_type": "application/json",
+          "body": {
+            "detail": "Internal server error",
+            "code": "INTERNAL_SERVER_ERROR",
+            "details": {}
+          }
+        }
+      ],
+      "sent": [
+        [
+          "chat_with_tools",
+          [
+            {
+              "role": "user",
+              "content": "2+3?"
+            }
+          ],
+          [
+            "add",
+            "shout",
+            "broken"
+          ],
+          null
+        ],
+        [
+          "chat_with_tools",
+          [
+            {
+              "role": "user",
+              "content": "2+3?"
+            }
+          ],
+          [
+            "add",
+            "shout",
+            "broken"
+          ],
+          null
+        ]
+      ],
+      "remembered": null,
+      "searched": []
+    }
+  ],
+  "router": {
+    "limits": {
+      "max_prompt_chars": 20,
+      "max_chat_messages": 3,
+      "max_new_tokens": 50,
+      "max_embed_texts": 2,
+      "max_top_k": 6
+    },
+    "default_limits": {
+      "max_prompt_chars": 32000,
+      "max_chat_messages": 100,
+      "max_new_tokens": 4096,
+      "max_embed_texts": 256,
+      "max_top_k": 50
+    },
+    "requests": [
+      [
+        "/api/genai/generate",
+        {},
+        {
+          "prompt": " Oi "
+        }
+      ],
+      [
+        "/api/genai/generate",
+        {},
+        {
+          "prompt": "Oi",
+          "config": {
+            "max_new_tokens": 50,
+            "temperature": 0.5,
+            "stop": [
+              "FIM"
+            ]
+          }
+        }
+      ],
+      [
+        "/api/genai/generate",
+        {},
+        {
+          "prompt": "éééééééééééééééééééé",
+          "config": null
+        }
+      ],
+      [
+        "/api/genai/generate",
+        {},
+        {
+          "prompt": "ééééééééééééééééééééé"
+        }
+      ],
+      [
+        "/api/genai/generate",
+        {},
+        {
+          "prompt": "Oi",
+          "config": {
+            "max_new_tokens": 51
+          }
+        }
+      ],
+      [
+        "/api/genai/generate",
+        {},
+        {
+          "prompt": "Oi",
+          "config": {
+            "max_new_tokens": 0
+          }
+        }
+      ],
+      [
+        "/api/genai/generate",
+        {},
+        {
+          "config": {
+            "temperature": 9
+          }
+        }
+      ],
+      [
+        "/api/genai/generate/stream",
+        {},
+        {
+          "prompt": "Oi",
+          "config": {
+            "max_new_tokens": 50,
+            "temperature": 0.5,
+            "stop": [
+              "FIM"
+            ]
+          }
+        }
+      ],
+      [
+        "/api/genai/generate/stream",
+        {},
+        {
+          "prompt": "ééééééééééééééééééééé"
+        }
+      ],
+      [
+        "/api/genai/chat",
+        {},
+        {
+          "messages": [
+            {
+              "role": "system",
+              "content": "Seja breve."
+            },
+            {
+              "role": "user",
+              "content": "Oi"
+            }
+          ]
+        }
+      ],
+      [
+        "/api/genai/chat",
+        {},
+        {
+          "messages": [],
+          "config": {
+            "max_new_tokens": 50,
+            "temperature": 0.5,
+            "stop": [
+              "FIM"
+            ]
+          }
+        }
+      ],
+      [
+        "/api/genai/chat",
+        {},
+        {
+          "messages": [
+            {
+              "role": "user",
+              "content": "a"
+            },
+            {
+              "role": "user",
+              "content": "a"
+            },
+            {
+              "role": "user",
+              "content": "a"
+            },
+            {
+              "role": "user",
+              "content": "a"
+            }
+          ]
+        }
+      ],
+      [
+        "/api/genai/chat",
+        {},
+        {
+          "messages": [
+            {
+              "role": "user",
+              "content": "aaaaaaaaaaa"
+            },
+            {
+              "role": "user",
+              "content": "aaaaaaaaaaa"
+            }
+          ]
+        }
+      ],
+      [
+        "/api/genai/chat",
+        {},
+        {
+          "messages": [
+            {
+              "role": "user"
+            }
+          ]
+        }
+      ],
+      [
+        "/api/genai/embed",
+        {},
+        {
+          "texts": [
+            "um",
+            " dois "
+          ]
+        }
+      ],
+      [
+        "/api/genai/embed",
+        {},
+        {
+          "texts": []
+        }
+      ],
+      [
+        "/api/genai/embed",
+        {},
+        {
+          "texts": [
+            "a",
+            "a",
+            "a"
+          ]
+        }
+      ],
+      [
+        "/api/genai/embed",
+        {},
+        {
+          "texts": [
+            "aaaaaaaaaaaaaaaaaaaaa"
+          ]
+        }
+      ],
+      [
+        "/api/genai/rag",
+        {},
+        {
+          "query": "prazo?"
+        }
+      ],
+      [
+        "/api/genai/rag",
+        {},
+        {
+          "query": "prazo?",
+          "top_k": 6
+        }
+      ],
+      [
+        "/api/genai/rag",
+        {},
+        {
+          "query": "prazo?",
+          "top_k": 7
+        }
+      ],
+      [
+        "/api/genai/rag",
+        {},
+        {
+          "query": "prazo?",
+          "top_k": 0
+        }
+      ],
+      [
+        "/api/genai/rag",
+        {},
+        {
+          "query": "aaaaaaaaaaaaaaaaaaaaa",
+          "top_k": 7
+        }
+      ]
+    ],
+    "answers": [
+      {
+        "status": 200,
+        "content_type": "application/json",
+        "body": {
+          "text": "Olá\nmundo"
+        }
+      },
+      {
+        "status": 200,
+        "content_type": "application/json",
+        "body": {
+          "text": "Olá\nmundo"
+        }
+      },
+      {
+        "status": 200,
+        "content_type": "application/json",
+        "body": {
+          "text": "Olá\nmundo"
+        }
+      },
+      {
+        "status": 422,
+        "content_type": "application/json",
+        "body": {
+          "detail": "prompt exceeds the limit of 20",
+          "code": "VALIDATION_ERROR",
+          "details": {
+            "field": "prompt",
+            "limit": 20
+          }
+        }
+      },
+      {
+        "status": 422,
+        "content_type": "application/json",
+        "body": {
+          "detail": "max_new_tokens exceeds the limit of 50",
+          "code": "VALIDATION_ERROR",
+          "details": {
+            "field": "max_new_tokens",
+            "limit": 50
+          }
+        }
+      },
+      {
+        "status": 422,
+        "content_type": "application/json",
+        "body": {
+          "detail": [
+            {
+              "type": "greater_than",
+              "loc": [
+                "body",
+                "config",
+                "max_new_tokens"
+              ],
+              "msg": "Input should be greater than 0",
+              "input": 0,
+              "ctx": {
+                "gt": 0
+              }
+            }
+          ]
+        }
+      },
+      {
+        "status": 422,
+        "content_type": "application/json",
+        "body": {
+          "detail": [
+            {
+              "type": "missing",
+              "loc": [
+                "body",
+                "prompt"
+              ],
+              "msg": "Field required",
+              "input": {
+                "config": {
+                  "temperature": 9
+                }
+              }
+            },
+            {
+              "type": "less_than_equal",
+              "loc": [
+                "body",
+                "config",
+                "temperature"
+              ],
+              "msg": "Input should be less than or equal to 2",
+              "input": 9,
+              "ctx": {
+                "le": 2.0
+              }
+            }
+          ]
+        }
+      },
+      {
+        "status": 200,
+        "content_type": "text/event-stream; charset=utf-8",
+        "body": "data:  Olá\n\ndata: \ndata: \n\ndata: mundo \n\nevent: done\ndata: \n\n"
+      },
+      {
+        "status": 422,
+        "content_type": "application/json",
+        "body": {
+          "detail": "prompt exceeds the limit of 20",
+          "code": "VALIDATION_ERROR",
+          "details": {
+            "field": "prompt",
+            "limit": 20
+          }
+        }
+      },
+      {
+        "status": 200,
+        "content_type": "application/json",
+        "body": {
+          "reply": "Olá\nmundo"
+        }
+      },
+      {
+        "status": 200,
+        "content_type": "application/json",
+        "body": {
+          "reply": "Olá\nmundo"
+        }
+      },
+      {
+        "status": 422,
+        "content_type": "application/json",
+        "body": {
+          "detail": "messages exceeds the limit of 3",
+          "code": "VALIDATION_ERROR",
+          "details": {
+            "field": "messages",
+            "limit": 3
+          }
+        }
+      },
+      {
+        "status": 422,
+        "content_type": "application/json",
+        "body": {
+          "detail": "messages exceeds the limit of 20",
+          "code": "VALIDATION_ERROR",
+          "details": {
+            "field": "messages",
+            "limit": 20
+          }
+        }
+      },
+      {
+        "status": 422,
+        "content_type": "application/json",
+        "body": {
+          "detail": [
+            {
+              "type": "missing",
+              "loc": [
+                "body",
+                "messages",
+                0,
+                "content"
+              ],
+              "msg": "Field required",
+              "input": {
+                "role": "user"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "status": 200,
+        "content_type": "application/json",
+        "body": {
+          "vectors": [
+            [
+              2.0,
+              0.5
+            ],
+            [
+              4.0,
+              0.5
+            ]
+          ],
+          "dimensions": 2
+        }
+      },
+      {
+        "status": 200,
+        "content_type": "application/json",
+        "body": {
+          "vectors": [],
+          "dimensions": 0
+        }
+      },
+      {
+        "status": 422,
+        "content_type": "application/json",
+        "body": {
+          "detail": "texts exceeds the limit of 2",
+          "code": "VALIDATION_ERROR",
+          "details": {
+            "field": "texts",
+            "limit": 2
+          }
+        }
+      },
+      {
+        "status": 422,
+        "content_type": "application/json",
+        "body": {
+          "detail": "texts exceeds the limit of 20",
+          "code": "VALIDATION_ERROR",
+          "details": {
+            "field": "texts",
+            "limit": 20
+          }
+        }
+      },
+      {
+        "status": 200,
+        "content_type": "application/json",
+        "body": {
+          "context": "prazo? -> 5"
+        }
+      },
+      {
+        "status": 200,
+        "content_type": "application/json",
+        "body": {
+          "context": "prazo? -> 6"
+        }
+      },
+      {
+        "status": 422,
+        "content_type": "application/json",
+        "body": {
+          "detail": "top_k exceeds the limit of 6",
+          "code": "VALIDATION_ERROR",
+          "details": {
+            "field": "top_k",
+            "limit": 6
+          }
+        }
+      },
+      {
+        "status": 422,
+        "content_type": "application/json",
+        "body": {
+          "detail": [
+            {
+              "type": "greater_than_equal",
+              "loc": [
+                "body",
+                "top_k"
+              ],
+              "msg": "Input should be greater than or equal to 1",
+              "input": 0,
+              "ctx": {
+                "ge": 1
+              }
+            }
+          ]
+        }
+      },
+      {
+        "status": 422,
+        "content_type": "application/json",
+        "body": {
+          "detail": "query exceeds the limit of 20",
+          "code": "VALIDATION_ERROR",
+          "details": {
+            "field": "query",
+            "limit": 20
+          }
+        }
+      }
+    ],
+    "sent": [
+      [
+        "generate",
+        "Oi",
+        null,
+        null
+      ],
+      [
+        "generate",
+        "Oi",
+        null,
+        {
+          "max_new_tokens": 50,
+          "temperature": 0.5,
+          "stop": [
+            "FIM"
+          ]
+        }
+      ],
+      [
+        "generate",
+        "éééééééééééééééééééé",
+        null,
+        null
+      ],
+      [
+        "stream",
+        "Oi",
+        null,
+        {
+          "max_new_tokens": 50,
+          "temperature": 0.5,
+          "stop": [
+            "FIM"
+          ]
+        }
+      ],
+      [
+        "chat",
+        [
+          {
+            "role": "system",
+            "content": "Seja breve."
+          },
+          {
+            "role": "user",
+            "content": "Oi"
+          }
+        ],
+        null,
+        null
+      ],
+      [
+        "chat",
+        [],
+        null,
+        {
+          "max_new_tokens": 50,
+          "temperature": 0.5,
+          "stop": [
+            "FIM"
+          ]
+        }
+      ]
+    ]
+  },
+  "refusals": {
+    "ai_chat": "make_ai_chat_router: a pipeline with memory= needs current_user_id=: taking the user id from the request would let a caller recall somebody else's memory",
+    "genai": "make_genai_router needs at least one GenAI object (text_generator / embedder / retriever / speech_to_text / text_to_speech / image_generator / audio_generator / models)."
+  },
+  "null_content": {
+    "reply": "None",
+    "turn": "None"
+  }
+}

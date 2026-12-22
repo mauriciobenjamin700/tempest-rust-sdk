@@ -36,6 +36,11 @@
 //! publishes requests, latency and tokens to Prometheus (feature
 //! `prometheus`).
 //!
+//! [`AiChatPipeline`] answers one chat turn from end to end, with moderation,
+//! memory, web context and tools. With the features `api` and `sse`,
+//! `make_ai_chat_router` serves it and `make_genai_router` serves the
+//! backends themselves.
+//!
 //! Nothing here logs a prompt, a completion or a key, and no error shows
 //! one: [`GenAiError`] says what failed and where to look.
 
@@ -55,11 +60,14 @@ mod metrics;
 mod moderation;
 #[cfg(feature = "genai-ollama")]
 pub mod ollama;
+mod pipeline;
 mod protocols;
 mod providers;
 pub mod rag;
 #[cfg(feature = "cache")]
 mod redis_cache;
+#[cfg(all(feature = "api", feature = "sse"))]
+mod router;
 mod schemas;
 mod stream;
 mod structured;
@@ -110,6 +118,14 @@ pub use metrics::{
     GenAiCallStatus, GenAiMetrics, GenAiMetricsOptions, GenAiRecordOptions, GenAiTrack,
 };
 pub use moderation::{MAX_BLOCKLIST_BYTES, ModerationBackend, ModerationResult, RuleModerator};
+#[cfg(all(feature = "api", feature = "sse"))]
+pub use pipeline::{
+    AiChatCaller, AiChatRequestSchema, AiChatRouterOptions, AiChatTurnSchema, make_ai_chat_router,
+};
+pub use pipeline::{
+    AiChatPipeline, AiChatPipelineOptions, AiChatRequest, AiChatResult, AiChatToolError,
+    HistoryRole, StreamModeration,
+};
 pub use protocols::{
     ChatBackend, ChatStreamingBackend, CompleteStructuredOptions, GenAiFuture, GenerationOptions,
     StructuredCompletionBackend, StructuredTextBackend, SupportsEmbed, SupportsGenerate,
@@ -123,6 +139,12 @@ pub use providers::{
 };
 #[cfg(feature = "cache")]
 pub use redis_cache::{RedisGenerationCache, RedisGenerationCacheOptions};
+#[cfg(all(feature = "api", feature = "sse"))]
+pub use router::{
+    ChatMessageSchema, ChatRequestSchema, ChatResponseSchema, EmbedRequestSchema,
+    EmbedResponseSchema, GenAiRequestLimits, GenAiRouterOptions, GenerateRequestSchema,
+    GenerateResponseSchema, RagRequestSchema, RagResponseSchema, make_genai_router,
+};
 pub use schemas::GenerationConfig;
 pub use stream::{ChatStreamEvent, GenAiStream, StreamSource};
 pub use structured::{

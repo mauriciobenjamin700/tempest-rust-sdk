@@ -98,6 +98,13 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
 - `testing::fakes` (D129): `FakeTextBackend`, `FakeToolStreamingBackend`,
   `FakeStructuredBackend` e `FakeModerationBackend` (só `testing`) e
   `FakeWebSearchBackend` (`http`), que implementam os traits do `genai`.
+- `genai::AiChatPipeline` (D131): um turno de chat do começo ao fim. `respond` e
+  `stream` filtram a mensagem e o histórico, lembram o que a pessoa já disse
+  (`SupportsChatMemory`, que o `PgChatMemory` implementa), consultam a web, rodam
+  ferramentas, filtram a resposta e guardam o turno. Com `api` e `sse`:
+  `make_ai_chat_router`, com o dono da memória resolvido antes de o corpo ser lido,
+  e `make_genai_router` (`/generate`, `/generate/stream`, `/chat`, `/embed` e
+  `/rag`), com os tetos de `GenAiRequestLimits`.
 - `testing::fakes` (D125): substitutos em memória para os terceiros de um serviço,
   porte de `tempest_fastapi_sdk.testing.fakes`: `FakeEmailUtils`,
   `FakeObjectStorageClient`, `FakePushDispatcher`, `FakeZapClient`,

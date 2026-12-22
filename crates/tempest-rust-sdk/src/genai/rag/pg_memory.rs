@@ -6,18 +6,21 @@ use std::num::{NonZeroU32, NonZeroUsize};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 
-use chrono::{DateTime, Utc};
+use chrono::Utc;
 use sea_orm::{
     ConnectionTrait, DatabaseConnection, DatabaseTransaction, QueryResult, TransactionTrait, Value,
 };
 
 use super::error::{RagError, invalid};
-use super::memory::{MemoryCandidate, MemoryHit, RankOptions, rank_hits};
+use super::memory::{
+    MemoryCandidate, MemoryHit, MemoryMessage, MemorySearch, RankOptions, SupportsChatMemory,
+    rank_hits,
+};
 use super::pg::{
     AnnIndex, begin_schema, bound, check_target, embedding_index_name, ensure_ann_index,
     index_name, limit, pgvector_version, set_local, set_search_options, vector_text,
 };
-use crate::genai::SupportsEmbed;
+use crate::genai::{GenAiFuture, SupportsEmbed};
 use crate::python::{repr_str, strip};
 
 /// The first pgvector release with iterative index scans.
@@ -73,53 +76,6 @@ impl Default for PgChatMemoryOptions {
             candidate_multiplier: NonZeroUsize::MIN.saturating_add(3),
             ef_search: None,
             probes: None,
-        }
-    }
-}
-
-/// The arguments of [`PgChatMemory::index`].
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct MemoryMessage<'a> {
-    /// Who the message belongs to.
-    pub user_id: &'a str,
-    /// The chat it is in.
-    pub chat_id: &'a str,
-    /// Its id, unique across users: the primary key.
-    pub message_id: &'a str,
-    /// Who wrote it (`"user"`, `"assistant"`).
-    pub role: &'a str,
-    /// The text.
-    pub content: &'a str,
-    /// When it was written.
-    pub created_at: DateTime<Utc>,
-}
-
-/// The arguments of [`PgChatMemory::search`].
-#[derive(Debug, Clone, Copy, PartialEq)]
-pub struct MemorySearch<'a> {
-    /// Whose memory to search. No other user's rows are read.
-    pub user_id: &'a str,
-    /// What to look for.
-    pub query: &'a str,
-    /// A chat to leave out, usually the open one, so it does not find
-    /// itself.
-    pub exclude_chat_id: Option<&'a str>,
-    /// Hits returned; `None` for the memory's own.
-    pub top_k: Option<usize>,
-    /// Similarity floor; `None` for the memory's own.
-    pub min_similarity: Option<f64>,
-}
-
-impl<'a> MemorySearch<'a> {
-    /// A search over every chat of `user_id`, with the memory's defaults.
-    #[must_use]
-    pub fn new(user_id: &'a str, query: &'a str) -> Self {
-        Self {
-            user_id,
-            query,
-            exclude_chat_id: None,
-            top_k: None,
-            min_similarity: None,
         }
     }
 }
@@ -517,5 +473,15 @@ impl PgChatMemory {
             ))
             .await?;
         Ok(())
+    }
+}
+
+impl SupportsChatMemory for PgChatMemory {
+    fn search<'a>(&'a self, search: MemorySearch<'a>) -> GenAiFuture<'a, Vec<MemoryHit>> {
+        Box::pin(async move { Ok(Self::search(self, search).await?) })
+    }
+
+    fn index<'a>(&'a self, message: MemoryMessage<'a>) -> GenAiFuture<'a, bool> {
+        Box::pin(async move { Ok(Self::index(self, message).await?) })
     }
 }

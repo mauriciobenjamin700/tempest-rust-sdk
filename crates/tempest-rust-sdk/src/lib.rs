@@ -853,6 +853,26 @@ mod docs_examples {
     #[doc = include_str!("../../../docs/genai-usage.en.md")]
     struct GenAiUsageEnUs;
 
+    #[cfg(all(
+        feature = "api",
+        feature = "sse",
+        feature = "http",
+        feature = "db",
+        feature = "testing"
+    ))]
+    #[doc = include_str!("../../../docs/genai-chat.md")]
+    struct GenAiChatPtBr;
+
+    #[cfg(all(
+        feature = "api",
+        feature = "sse",
+        feature = "http",
+        feature = "db",
+        feature = "testing"
+    ))]
+    #[doc = include_str!("../../../docs/genai-chat.en.md")]
+    struct GenAiChatEnUs;
+
     #[cfg(all(feature = "http", feature = "db"))]
     #[doc = include_str!("../../../docs/rag.md")]
     struct RagPtBr;

@@ -46,7 +46,7 @@ mod search_tools;
 mod skills;
 mod storage;
 mod structured;
-mod tool_calls;
+pub(crate) mod tool_calls;
 mod tools;
 mod typed;
 
