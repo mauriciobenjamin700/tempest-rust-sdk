@@ -14,6 +14,7 @@
 mod client;
 #[path = "http/fake_http.rs"]
 mod fake_http;
+mod ports;
 
 use std::fmt;
 use std::net::IpAddr;
@@ -331,4 +332,41 @@ async fn the_egress_guard_refuses_private_destinations_before_any_connection() {
         );
     }
     assert_eq!(server.requests(), json!({}));
+}
+
+#[tokio::test]
+#[should_panic(expected = "requests to paths without a script: [\"GET /stray\"]")]
+async fn a_request_nobody_scripted_fails_the_test() {
+    let server: fake_http::FakeHttp = fake_http::FakeHttp::start(&json!({"/known": []})).await;
+    let base: String = format!("http://127.0.0.1:{}", server.port);
+    let client: tempest_rust_sdk::http_client::reqwest::Client =
+        tempest_rust_sdk::http_client::reqwest::Client::new();
+    assert!(client.get(format!("{base}/known")).send().await.is_ok());
+    assert!(client.get(format!("{base}/stray")).send().await.is_err());
+    drop(server);
+}
+
+#[tokio::test]
+async fn the_ports_of_the_tests_are_theirs_alone() {
+    let refused = |port: u16| async move {
+        tokio::net::TcpStream::connect(("127.0.0.1", port))
+            .await
+            .expect_err("nobody listens")
+            .kind()
+    };
+    let closed: u16 = ports::closed_port();
+    assert_eq!(closed, ports::closed_port());
+    assert_eq!(refused(closed).await, std::io::ErrorKind::ConnectionRefused);
+    assert!(std::net::TcpListener::bind(("127.0.0.1", closed)).is_err());
+
+    let (held, address) = ports::reserve(std::net::Ipv4Addr::LOCALHOST);
+    let (_other, second) = ports::reserve(std::net::Ipv4Addr::LOCALHOST);
+    assert_ne!(address, second);
+    assert_eq!(
+        refused(address.port()).await,
+        std::io::ErrorKind::ConnectionRefused
+    );
+    let listener = tokio::net::TcpListener::bind(address).await;
+    assert!(listener.is_ok(), "the server it is kept for can listen");
+    drop(held);
 }

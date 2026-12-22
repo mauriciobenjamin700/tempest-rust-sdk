@@ -29,7 +29,8 @@ import httpx
 from fastapi import Depends, FastAPI
 from fastapi.testclient import TestClient
 
-from python_http_fixtures import FakeHttp, FakeTime, closed_port
+from python_http_fixtures import FakeHttp, FakeTime
+from python_ports import closed_port
 from tempest_fastapi_sdk import register_exception_handlers
 from tempest_fastapi_sdk.api import webhooks
 from tempest_fastapi_sdk.api.webhooks import WebhookSender, WebhookSignatureVerifier

@@ -30,6 +30,7 @@ import urllib3.util.retry
 from firebase_admin import messaging
 from pydantic import ValidationError
 
+from python_ports import closed_port
 from python_push_support import SERVICE_ACCOUNT_KEY, WALL_CLOCK, FakePushServer
 from tempest_fastapi_sdk.auth.firebase import FirebaseAuth
 from tempest_fastapi_sdk.exceptions import AppException
@@ -285,20 +286,19 @@ def _redact(received: dict[str, list[dict[str, Any]]]) -> dict[str, list[dict[st
     return received
 
 
-async def _record_fcm(server: FakePushServer, port: int, closed: int) -> list[dict[str, Any]]:
+async def _record_fcm(server: FakePushServer, port: int) -> list[dict[str, Any]]:
     """Run every :data:`FCM_SCENARIOS` scenario.
 
     Args:
         server (FakePushServer): The fake Google endpoints.
         port (int): Its port.
-        closed (int): A port nothing listens on.
 
     Returns:
         list[dict[str, Any]]: Per send: the error and the requests.
     """
     recorded: list[dict[str, Any]] = []
     for scenario in FCM_SCENARIOS:
-        fcm_port = closed if scenario.get("closed_fcm") else port
+        fcm_port = closed_port() if scenario.get("closed_fcm") else port
         fcm_url = f"http://127.0.0.1:{fcm_port}/v1/projects/{{0}}/messages:send"
         auth = FirebaseAuth(credentials_json=json.dumps(service_account(port)), app_name=f"push-{scenario['name']}")
         transport = FCMTransport(auth=auth, dry_run=scenario.get("dry_run", False))
@@ -333,19 +333,6 @@ async def _record_fcm(server: FakePushServer, port: int, closed: int) -> list[di
     return recorded
 
 
-async def _closed_port() -> int:
-    """A loopback port nothing listens on.
-
-    Returns:
-        int: The port.
-    """
-    server = await asyncio.start_server(lambda _r, _w: None, "127.0.0.1", 0)
-    port = int(server.sockets[0].getsockname()[1])
-    server.close()
-    await server.wait_closed()
-    return port
-
-
 async def _record() -> dict[str, Any]:
     """Record every section.
 
@@ -356,7 +343,6 @@ async def _record() -> dict[str, Any]:
 
     server = FakePushServer()
     port = await server.start()
-    closed = await _closed_port()
     now = datetime.datetime.fromtimestamp(WALL_CLOCK, datetime.UTC).replace(tzinfo=None)
     patches = [
         mock.patch.object(google_helpers, "utcnow", lambda: now),
@@ -374,7 +360,7 @@ async def _record() -> dict[str, Any]:
             "fanouts": [_fanout(spec) for spec in FANOUTS],
             "payloads": [_validate(PushPayloadSchema, data) for data in PAYLOADS],
             "registrations": [_validate(DeviceRegistrationSchema, data) for data in REGISTRATIONS],
-            "fcm": await _record_fcm(server, port, closed),
+            "fcm": await _record_fcm(server, port),
             "service": await record_push_service(server, port, service_account(port)),
         }
     finally:

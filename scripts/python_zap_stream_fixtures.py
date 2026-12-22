@@ -142,7 +142,19 @@ class Server:
         self.other: str = other
         self.request: dict[str, Any] | None = None
         self.frames: list[list[Any]] = []
+        self.unexpected: list[str] = []
         self.done: asyncio.Event = asyncio.Event()
+
+    async def finish(self) -> None:
+        """Wait for the script to end.
+
+        Raises:
+            RuntimeError: After anything but one WebSocket handshake: the
+                other request came from another process.
+        """
+        await self.done.wait()
+        if self.unexpected or self.request is None:
+            raise RuntimeError(f"requests outside the script: {self.unexpected}")
 
     async def _read_frame(self, reader: asyncio.StreamReader) -> None:
         """Read and keep one client frame.
@@ -177,6 +189,9 @@ class Server:
                 name, _, value = line.partition(": ")
                 key: str = name.lower()
                 headers[key] = f"{headers[key]}, {value}" if key in headers else value
+            if self.request is not None or "sec-websocket-key" not in headers:
+                self.unexpected.append(head[0])
+                return
             token: str = headers["sec-websocket-key"]
             assert len(base64.b64decode(token)) == 16
             headers["sec-websocket-key"] = "<key>"
@@ -432,7 +447,7 @@ async def _run(case: dict[str, Any], other: str = "") -> dict[str, Any]:
                 events.extend(await _act(client, action))
     except InvalidHandshake as refused:
         error = str(refused)
-    await server.done.wait()
+    await server.finish()
     listener.close()
     return {**case, "request": server.request, "error": error, "events": events, "frames": server.frames}
 
@@ -451,7 +466,7 @@ async def _redirect() -> dict[str, Any]:
         "extra_headers": [["Authorization", "Bearer made-up"]],
     }
     first: dict[str, Any] = await _run(case, f"127.0.0.1:{port}")
-    await second.done.wait()
+    await second.finish()
     listener.close()
     return {**case, "request": first["request"], "second_request": second.request}
 

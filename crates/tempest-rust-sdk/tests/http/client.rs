@@ -16,7 +16,8 @@ use tempest_rust_sdk::http_client::{
 };
 use tempest_rust_sdk::retry::{RetryPolicy, Sleep};
 
-use crate::fake_http::{FakeHttp, closed_port};
+use crate::fake_http::FakeHttp;
+use crate::ports::closed_port;
 
 /// A clock that only moves when a recorded sleep says so: Python's
 /// `FakeTime`, starting at 1000 s.
@@ -319,13 +320,13 @@ fn client_options(
 /// server received.
 pub async fn run(scenario: &Value) -> (Vec<Value>, Value) {
     let server: FakeHttp = FakeHttp::start(&scenario["script"]).await;
+    for path in scenario["requests"].as_object().expect("requests").keys() {
+        server.push(path, &[]);
+    }
     let urls: BTreeMap<&str, String> = BTreeMap::from([
         ("base", format!("http://127.0.0.1:{}", server.port)),
         ("localhost", format!("http://localhost:{}", server.port)),
-        (
-            "closed",
-            format!("http://127.0.0.1:{}", closed_port().await),
-        ),
+        ("closed", format!("http://127.0.0.1:{}", closed_port())),
     ]);
     let time: FakeTime = FakeTime::default();
     let client: HttpClient =

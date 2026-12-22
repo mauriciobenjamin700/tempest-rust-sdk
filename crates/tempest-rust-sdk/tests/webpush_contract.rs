@@ -10,6 +10,7 @@
 //! `tests/push_support`, the Python `FakePushServer`.
 #![cfg(all(feature = "webpush", feature = "sqlite"))]
 
+mod ports;
 mod push_support;
 
 use std::collections::BTreeMap;
@@ -39,7 +40,8 @@ use tempest_rust_sdk::webpush::{
 use tower::ServiceExt;
 use uuid::Uuid;
 
-use push_support::{FakePushServer, ForwardingSession, closed_port, resolver, unb64, unhex};
+use ports::closed_port;
+use push_support::{FakePushServer, ForwardingSession, resolver, unb64, unhex};
 
 const FIXTURES: &str = include_str!("fixtures/webpush.json");
 
@@ -322,12 +324,8 @@ async fn send_case(
     )
     .expect("builds");
     let endpoint: String = text(&case["endpoint"]);
-    if let Some(reply) = case.get("reply") {
-        server.push(
-            &push_support::path_of(&endpoint),
-            std::slice::from_ref(reply),
-        );
-    }
+    let replies: &[Value] = case.get("reply").map_or(&[], std::slice::from_ref);
+    server.push(&push_support::path_of(&endpoint), replies);
     let schema: WebPushSubscriptionSchema = subscription(
         &endpoint,
         case["p256dh"]
@@ -363,7 +361,7 @@ async fn send_case(
 async fn send_matches_pywebpush_byte_for_byte() {
     let fixture: Value = fixtures();
     let server: FakePushServer = FakePushServer::start().await;
-    let closed: u16 = closed_port().await;
+    let closed: u16 = closed_port();
     let mut compared: usize = 0;
     for case in fixture["sends"].as_array().expect("sends") {
         let endpoint: String = text(&case["endpoint"]);
@@ -411,6 +409,9 @@ async fn send_many_prunes_as_python() {
         }
         for call in scenario["calls"].as_array().expect("calls") {
             now.store(call["at"].as_f64().expect("at").to_bits(), Ordering::SeqCst);
+            for endpoint in call["endpoints"].as_array().expect("endpoints") {
+                server.push(&push_support::path_of(&text(endpoint)), &[]);
+            }
             let subscriptions: Vec<WebPushSubscriptionSchema> = call["endpoints"]
                 .as_array()
                 .expect("endpoints")
@@ -686,6 +687,9 @@ async fn router_and_service_replay_the_python_steps() {
     for step in fixture["service"]["steps"].as_array().expect("steps") {
         for (path, replies) in step["replies"].as_object().into_iter().flatten() {
             server.set(path, replies.as_array().expect("replies"));
+        }
+        for path in step["delivered_to"].as_array().expect("paths") {
+            server.push(&text(path), &[]);
         }
         let outcome: Value = if let Some(spec) = step.get("request") {
             let answered: Value = request(&rig, spec).await;

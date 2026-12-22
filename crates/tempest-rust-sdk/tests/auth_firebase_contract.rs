@@ -13,6 +13,8 @@
 //! status and the raw body.
 #![cfg(feature = "firebase")]
 
+mod ports;
+
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering};
 
@@ -22,6 +24,7 @@ use axum::http::{StatusCode, header};
 use axum::response::{IntoResponse, Response};
 use axum::routing::get;
 use axum::{Extension, Json, Router};
+use ports::closed_port;
 use serde_json::{Value, json};
 use tempest_rust_sdk::api::{ExceptionHandlerOptions, register_exception_handlers};
 use tempest_rust_sdk::auth::firebase::{
@@ -233,14 +236,9 @@ async fn the_keys_are_cached_for_their_max_age() {
 #[tokio::test(flavor = "multi_thread")]
 async fn an_unreachable_endpoint_is_unavailable() {
     let fixture: Value = serde_json::from_str(FIXTURE).unwrap();
-    let port: u16 = std::net::TcpListener::bind("127.0.0.1:0")
-        .unwrap()
-        .local_addr()
-        .unwrap()
-        .port();
     let auth: FirebaseAuth = FirebaseAuth::new(FirebaseOptions {
         project_id: Some(fixture["project_id"].as_str().unwrap().to_owned()),
-        certs_url: format!("http://127.0.0.1:{port}/jwks"),
+        certs_url: format!("http://127.0.0.1:{}/jwks", closed_port()),
         ..FirebaseOptions::default()
     })
     .unwrap();

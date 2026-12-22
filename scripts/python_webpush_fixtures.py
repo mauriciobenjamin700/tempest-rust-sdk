@@ -34,6 +34,7 @@ import uuid
 from collections.abc import AsyncIterator
 from typing import Any
 from unittest import mock
+from urllib.parse import urlsplit
 
 import http_ece
 import httpx
@@ -50,6 +51,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_asyn
 from sqlalchemy.pool import StaticPool
 
 import tempest_fastapi_sdk.webpush.dispatcher as dispatcher_module
+from python_ports import closed_port
 from python_push_support import (
     AUTH,
     CLIENT_KEY,
@@ -463,19 +465,6 @@ SENDS: list[dict[str, Any]] = [
 """Send cases: the endpoint, the payload, the call's options and the reply."""
 
 
-async def _closed_port() -> int:
-    """A loopback port nothing listens on.
-
-    Returns:
-        int: The port.
-    """
-    server = await asyncio.start_server(lambda _r, _w: None, "127.0.0.1", 0)
-    port = int(server.sockets[0].getsockname()[1])
-    server.close()
-    await server.wait_closed()
-    return port
-
-
 async def _record_sends(server: FakePushServer, port: int) -> list[dict[str, Any]]:
     """Run every case of :data:`SENDS`.
 
@@ -488,10 +477,9 @@ async def _record_sends(server: FakePushServer, port: int) -> list[dict[str, Any
         the requests received.
     """
     recorded: list[dict[str, Any]] = []
-    closed = await _closed_port()
     for case in SENDS:
         pinned: list[str | None] = []
-        target = closed if case.get("closed") else port
+        target = closed_port() if case.get("closed") else port
         dispatcher = WebPushDispatcher(
             VAPID_RAW,
             vapid_subject=SUBJECT,
@@ -499,9 +487,9 @@ async def _record_sends(server: FakePushServer, port: int) -> list[dict[str, Any
             timeout=case.get("timeout", 10.0),
             extra_vapid_claims=case.get("extra_vapid_claims"),
         )
+        replies = server.script.setdefault(urlsplit(case["endpoint"]).path, [])
         if "reply" in case:
-            path = case["endpoint"].split("://", 1)[1].split("/", 1)[1].split("?", 1)[0]
-            server.script.setdefault("/" + path, []).append(case["reply"])
+            replies.append(case["reply"])
         subscription = _subscription(case["endpoint"], case.get("p256dh", P256DH), case.get("auth", AUTH))
         with mock.patch.object(dispatcher_module, "_egress_session", fake_session(target, pinned)):
             try:
@@ -587,6 +575,8 @@ async def _record_send_many(server: FakePushServer, port: int) -> list[dict[str,
         calls: list[dict[str, Any]] = []
         for call in scenario["calls"]:
             now[0] = call["at"]
+            for endpoint in call["endpoints"]:
+                server.script.setdefault(urlsplit(endpoint).path, [])
             with mock.patch.object(dispatcher_module, "_egress_session", fake_session(port, [])):
                 gone = await dispatcher.send_many(
                     [_subscription(endpoint) for endpoint in call["endpoints"]],
@@ -676,6 +666,9 @@ async def _record_service(server: FakePushServer, port: int) -> dict[str, Any]:
     recorded: list[dict[str, Any]] = []
     with mock.patch.object(dispatcher_module, "_egress_session", fake_session(port, [])):
         for step in SERVICE_STEPS:
+            body = step.get("request", {}).get("json") or {}
+            if "endpoint" in body:
+                server.script.setdefault(urlsplit(body["endpoint"]).path, [])
             for path, replies in step.get("replies", {}).items():
                 server.script[path] = list(replies)
             if "request" in step:

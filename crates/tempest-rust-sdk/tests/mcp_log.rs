@@ -4,6 +4,7 @@
 #![cfg(feature = "mcp")]
 
 mod mcp_support;
+mod ports;
 
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
@@ -12,6 +13,7 @@ use axum::Router;
 use axum::http::StatusCode;
 use axum::routing::any;
 use mcp_support::{any_host, by_header, orders_app};
+use ports::closed_port;
 use serde_json::{Map, Value, json};
 use tempest_rust_sdk::agents::{AgentContext, AgentTool};
 use tempest_rust_sdk::mcp::{McpHttpOptions, McpToolset};
@@ -82,11 +84,6 @@ async fn the_log_holds_no_credential_and_no_content() {
     }
     working.disconnect().await;
 
-    let listener = tokio::net::TcpListener::bind("127.0.0.1:0")
-        .await
-        .expect("a free port");
-    let closed = listener.local_addr().expect("an address");
-    drop(listener);
     let answering = |status: StatusCode, media_type: &'static str| {
         serve(Router::new().route(
             "/mcp",
@@ -100,7 +97,10 @@ async fn the_log_holds_no_credential_and_no_content() {
         ))
     };
     let failing: [String; 5] = [
-        format!("http://user:url-secret@{closed}/mcp?key=query-secret"),
+        format!(
+            "http://user:url-secret@127.0.0.1:{}/mcp?key=query-secret",
+            closed_port()
+        ),
         answering(StatusCode::UNAUTHORIZED, "text/plain").await,
         answering(StatusCode::NOT_FOUND, "application/json").await,
         answering(StatusCode::OK, "application/json").await,

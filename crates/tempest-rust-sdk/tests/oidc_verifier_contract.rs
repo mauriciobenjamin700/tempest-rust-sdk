@@ -12,6 +12,7 @@
 
 #[path = "http/fake_http.rs"]
 mod fake_http;
+mod ports;
 
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, LazyLock};
@@ -24,7 +25,8 @@ use tempest_rust_sdk::api::oauth::{
     OidcProviderOptions, OidcTokenVerifier, OidcTokenVerifierOptions,
 };
 
-use fake_http::{FakeHttp, closed_port};
+use fake_http::FakeHttp;
+use ports::closed_port;
 
 const FIXTURES: &str = include_str!("fixtures/oidc_verifier.json");
 
@@ -110,7 +112,7 @@ async fn every_scenario_answers_as_python() {
     for scenario in scenarios {
         let server: FakeHttp = FakeHttp::start(&json!({"/jwks": scenario["jwks"]})).await;
         let port: u16 = if scenario.get("url").is_some() {
-            closed_port().await
+            closed_port()
         } else {
             server.port
         };

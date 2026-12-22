@@ -158,7 +158,9 @@ class FakePushServer:
     """Scripted HTTP/1.1 server: one request per connection, then close.
 
     ``script`` maps a path to its replies, in order; a path with no reply
-    left answers ``201`` with an empty body. A reply is a dict with
+    left answers ``201`` with an empty body. A path the script does not name is
+    closed without an answer and fails :meth:`take` and :meth:`stop`: the
+    request is from another process, or the scenario forgot it. A reply is a dict with
     ``status`` (int), optional ``body`` (str) and optional ``delay``
     (seconds before answering). Requests are recorded per path: method,
     target, the headers outside :data:`IGNORED_HEADERS` (lowercased, sorted)
@@ -169,6 +171,7 @@ class FakePushServer:
         """Initialize with an empty script."""
         self.script: dict[str, list[dict[str, Any]]] = {}
         self.requests: dict[str, list[dict[str, Any]]] = {}
+        self.unexpected: list[str] = []
         self.server: asyncio.Server | None = None
 
     async def start(self) -> int:
@@ -181,9 +184,20 @@ class FakePushServer:
         return int(self.server.sockets[0].getsockname()[1])
 
     async def stop(self) -> None:
-        """Stop listening."""
+        """Stop listening, and refuse a request nobody scripted."""
         assert self.server is not None
         self.server.close()
+        self.check()
+
+    def check(self) -> None:
+        """Refuse to go on after a request nobody scripted.
+
+        Raises:
+            RuntimeError: With the requests to paths without a script. They
+                came from another process, or the scenario forgot the path.
+        """
+        if self.unexpected:
+            raise RuntimeError(f"requests to paths without a script: {self.unexpected}")
 
     def take(self) -> dict[str, list[dict[str, Any]]]:
         """Return the requests received since the last call, and forget them.
@@ -191,6 +205,7 @@ class FakePushServer:
         Returns:
             dict[str, list[dict[str, Any]]]: Requests per path, paths sorted.
         """
+        self.check()
         taken = {path: self.requests[path] for path in sorted(self.requests)}
         self.requests = {}
         return taken
@@ -214,6 +229,10 @@ class FakePushServer:
         length = int(dict(headers).get("content-length", "0"))
         body = await reader.readexactly(length) if length else b""
         path = urlsplit(target).path
+        if path not in self.script:
+            self.unexpected.append(f"{method} {path}")
+            writer.close()
+            return
         self.requests.setdefault(path, []).append(
             {
                 "method": method,

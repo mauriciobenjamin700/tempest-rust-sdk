@@ -10,6 +10,8 @@
 //! status, the raw body and the upstream calls it made.
 #![cfg(all(feature = "auth", feature = "api", feature = "http"))]
 
+mod ports;
+
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, PoisonError};
 
@@ -19,6 +21,7 @@ use axum::http::{StatusCode, header};
 use axum::response::{IntoResponse, Response};
 use axum::routing::get;
 use axum::{Extension, Json, Router};
+use ports::closed_port;
 use serde_json::{Map, Value, json};
 use tempest_rust_sdk::api::{ExceptionHandlerOptions, register_exception_handlers};
 use tempest_rust_sdk::auth::introspection::{
@@ -70,14 +73,6 @@ async fn serve(router: Router) -> u16 {
     let port: u16 = listener.local_addr().unwrap().port();
     tokio::spawn(async move { axum::serve(listener, router).await.unwrap() });
     port
-}
-
-fn closed_port() -> u16 {
-    std::net::TcpListener::bind("127.0.0.1:0")
-        .unwrap()
-        .local_addr()
-        .unwrap()
-        .port()
 }
 
 fn options(instance: &Value, clock: &Arc<AtomicU64>) -> IntrospectionOptions {
@@ -134,14 +129,13 @@ async fn introspection_answers_as_python() {
             }),
     )
     .await;
-    let down_port: u16 = closed_port();
     let down: Arc<AtomicBool> = Arc::new(AtomicBool::new(false));
     let clock: Arc<AtomicU64> = Arc::new(AtomicU64::new(1000.0_f64.to_bits()));
     let resolver_down: Arc<AtomicBool> = Arc::clone(&down);
     let path: String = upstream_path.clone();
     let url: UserinfoUrl = UserinfoUrl::Resolver(Arc::new(move || {
         let port: u16 = if resolver_down.load(Ordering::SeqCst) {
-            down_port
+            closed_port()
         } else {
             port
         };

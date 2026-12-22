@@ -113,6 +113,7 @@ pub fn resolver(resolved: &Value) -> Resolver {
 struct State {
     script: BTreeMap<String, Vec<Value>>,
     requests: BTreeMap<String, Vec<Value>>,
+    unexpected: Vec<String>,
 }
 
 /// A running fake push service: one request per connection, then close.
@@ -121,12 +122,6 @@ pub struct FakePushServer {
     /// The port it listens on.
     pub port: u16,
     state: Arc<Mutex<State>>,
-}
-
-/// A loopback port nothing listens on.
-pub async fn closed_port() -> u16 {
-    let listener: TcpListener = TcpListener::bind("127.0.0.1:0").await.expect("binds");
-    listener.local_addr().expect("address").port()
 }
 
 impl FakePushServer {
@@ -144,7 +139,8 @@ impl FakePushServer {
         Self { port, state }
     }
 
-    /// Queue `replies` for `path`, after the ones it still has.
+    /// Queue `replies` for `path`, after the ones it still has. A path with
+    /// no reply left gets an empty `201`; one never named is refused.
     pub fn push(&self, path: &str, replies: &[Value]) {
         self.state
             .lock()
@@ -180,6 +176,21 @@ impl FakePushServer {
                 .map(|(path, list)| (path, Value::Array(list)))
                 .collect(),
         )
+    }
+}
+
+/// A request nobody scripted fails the test that owns the server: it came
+/// from somewhere else, or the test forgot to say it expects it.
+impl Drop for FakePushServer {
+    fn drop(&mut self) {
+        let state = self.state.lock().unwrap_or_else(PoisonError::into_inner);
+        if !std::thread::panicking() {
+            assert!(
+                state.unexpected.is_empty(),
+                "requests to paths without a script: {:?}",
+                state.unexpected
+            );
+        }
     }
 }
 
@@ -222,6 +233,10 @@ async fn serve(stream: TcpStream, state: Arc<Mutex<State>>) {
     let path: String = target.split('?').next().unwrap_or_default().to_owned();
     let reply: Value = {
         let mut state = state.lock().unwrap_or_else(PoisonError::into_inner);
+        if !state.script.contains_key(&path) {
+            state.unexpected.push(format!("{method} {path}"));
+            return;
+        }
         state.requests.entry(path.clone()).or_default().push(json!({
             "method": method,
             "target": target,

@@ -14,6 +14,8 @@ pub struct Recorded {
     pub connections: Vec<Vec<String>>,
     /// Every `DATA` content, dot-unstuffed, CRLF kept.
     pub messages: Vec<Vec<u8>>,
+    /// Lines that are not SMTP.
+    unexpected: Vec<String>,
 }
 
 /// A running fake server.
@@ -22,12 +24,6 @@ pub struct FakeSmtp {
     pub port: u16,
     /// What it saw so far.
     pub recorded: Arc<Mutex<Recorded>>,
-}
-
-/// A port nothing listens on.
-pub async fn free_port() -> u16 {
-    let listener: TcpListener = TcpListener::bind("127.0.0.1:0").await.expect("binds");
-    listener.local_addr().expect("address").port()
 }
 
 impl FakeSmtp {
@@ -49,6 +45,20 @@ impl FakeSmtp {
             }
         });
         Self { port, recorded }
+    }
+}
+
+/// A client that does not speak SMTP is not the one under test: fail it.
+impl Drop for FakeSmtp {
+    fn drop(&mut self) {
+        if !std::thread::panicking() {
+            let recorded = self.recorded.lock().expect("lock");
+            assert!(
+                recorded.unexpected.is_empty(),
+                "commands outside the script: {:?}",
+                recorded.unexpected
+            );
+        }
     }
 }
 
@@ -173,7 +183,7 @@ async fn serve(
             reply!("221 2.0.0 Bye");
             return;
         } else {
-            log(line.clone());
+            recorded.lock().expect("lock").unexpected.push(line);
             reply!("500 5.5.2 Unknown command");
         }
     }

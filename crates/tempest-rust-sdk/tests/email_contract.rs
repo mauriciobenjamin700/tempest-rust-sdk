@@ -13,12 +13,14 @@
 
 #[path = "email/fake_smtp.rs"]
 mod fake_smtp;
+mod ports;
 
 use std::num::NonZeroUsize;
 use std::time::Duration;
 
-use fake_smtp::{FakeSmtp, decode_base64, encode_base64, free_port};
+use fake_smtp::{FakeSmtp, decode_base64, encode_base64};
 use mail_parser::{Address, MessageParser, MessagePart, MimeHeaders, PartType};
+use ports::closed_port;
 use serde_json::{Map, Value, json};
 use tempest_rust_sdk::AppError;
 use tempest_rust_sdk::alerts::AdminMailer;
@@ -102,7 +104,7 @@ async fn run(scenario: &Value) -> (Value, Vec<Vec<String>>, Vec<Vec<u8>>) {
     )
     .await;
     let port: u16 = if scenario["server"]["closed"] == true {
-        free_port().await
+        closed_port()
     } else {
         server.port
     };
