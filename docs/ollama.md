@@ -224,6 +224,10 @@ let busca: Vec<Vec<f64>> = embedder.embed_query(&["como pagar?".to_owned()], Non
 Cada requisição leva até 32 textos; o segundo argumento muda isso. `embed` não usa
 prefixo nenhum. Trocar o prefixo muda todos os vetores: refaça o índice.
 
+## Fala
+
+`OllamaSpeech` transcreve e sintetiza no mesmo daemon: veja [Fala](genai-speech.md).
+
 ## Tempo limite e novas tentativas
 
 O cliente refaz erro de conexão e status `429` e `5xx`, mas **não** refaz leitura

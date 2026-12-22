@@ -224,6 +224,11 @@ let search: Vec<Vec<f64>> = embedder.embed_query(&["how do I pay?".to_owned()], 
 Each request takes up to 32 texts; the second argument changes that. `embed` uses
 no prefix. Another prefix changes every vector: build the index again.
 
+## Speech
+
+`OllamaSpeech` transcribes and speaks on the same daemon: see
+[Speech](genai-speech.md).
+
 ## Timeouts and retries
 
 The client retries a connection error and the statuses `429` and `5xx`, but **not**

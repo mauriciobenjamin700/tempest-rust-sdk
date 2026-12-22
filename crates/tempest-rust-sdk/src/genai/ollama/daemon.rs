@@ -102,9 +102,9 @@ impl Daemon {
         Ok(self.decode(&response.content)?)
     }
 
-    fn options(body: Body) -> RequestOptions {
+    fn options(body: RequestBody) -> RequestOptions {
         RequestOptions {
-            body: Some(RequestBody::Json(Value::Object(body))),
+            body: Some(body),
             ..RequestOptions::default()
         }
     }
@@ -115,14 +115,35 @@ impl Daemon {
     }
 
     pub(super) async fn post(&self, path: &str, body: Body) -> Result<Body, GenAiError> {
-        let url: String = self.url(path);
-        self.read(self.client.post(&url, Self::options(body)).await)
+        self.read(
+            self.send(path, RequestBody::Json(Value::Object(body)))
+                .await,
+        )
+    }
+
+    /// Send `body` and read the reply, whatever its status.
+    pub(super) async fn send(
+        &self,
+        path: &str,
+        body: RequestBody,
+    ) -> Result<HttpResponse, HttpClientError> {
+        self.client.post(&self.url(path), Self::options(body)).await
     }
 
     /// Send `body` and wait for the reply to start.
-    pub(super) async fn stream(&self, path: &str, body: Body) -> Result<ByteStream, GenAiError> {
+    pub(super) async fn open(
+        &self,
+        path: &str,
+        body: RequestBody,
+    ) -> Result<ByteStream, HttpClientError> {
         self.client
             .stream_bytes(Method::POST, &self.url(path), Self::options(body))
+            .await
+    }
+
+    /// Send the JSON `body` and wait for the reply to start.
+    pub(super) async fn stream(&self, path: &str, body: Body) -> Result<ByteStream, GenAiError> {
+        self.open(path, RequestBody::Json(Value::Object(body)))
             .await
             .map_err(|error| self.failure(error))
     }

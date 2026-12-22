@@ -13,6 +13,7 @@
 //! - [`SupportsImageGeneration`], [`SupportsVisionGenerate`],
 //!   [`SpeechTranscriber`], [`SpeechSynthesizer`] and
 //!   [`SupportsWebRetrieve`]: what the ready-made tools of an agent hold.
+//! - [`StreamingSpeechSynthesizer`]: speech in pieces, for a player.
 //! - [`ModerationBackend`]: what screens a prompt or a reply.
 //!
 //! [`rag`] feeds a model with knowledge it was not trained on: chunks,
@@ -26,10 +27,11 @@
 //! The feature `genai-hosted` adds the backends of the hosted providers:
 //! `AnthropicGenerator`, `OpenAiCompatGenerator` (`OpenAI`, Gemini,
 //! DeepSeek, vLLM), `OpenAiCompatEmbedder` and `hosted_generator`, which
-//! picks one by the model id.
+//! picks one by the model id. `OpenAiCompatSpeech` transcribes and speaks
+//! over the same API.
 //!
 //! The feature `genai-ollama` adds `genai::ollama`, the backend of an
-//! Ollama daemon.
+//! Ollama daemon, speech included.
 //!
 //! What the calls cost: `AiUsageStore` keeps one row per call and answers
 //! per user, per service and per day (feature `db`), and `GenAiMetrics`
@@ -69,22 +71,30 @@ mod redis_cache;
 #[cfg(all(feature = "api", feature = "sse"))]
 mod router;
 mod schemas;
+mod speech;
+#[cfg(any(feature = "genai-hosted", feature = "genai-ollama"))]
+mod speech_http;
 mod stream;
 mod structured;
 mod tokens;
 mod tool;
 mod tracing;
+#[cfg(all(feature = "api", feature = "sse", feature = "storage"))]
+mod upload_router;
 #[cfg(feature = "db")]
 mod usage;
 
 #[cfg(feature = "genai-hosted")]
 pub use backends::{
     ANTHROPIC_PROVIDER, ANTHROPIC_STOP_REASONS, ANTHROPIC_VERSION, AnthropicGenerator,
-    AnthropicGeneratorOptions, DEFAULT_ANTHROPIC_MAX_TOKENS, GenerateWithUsageOptions,
-    HostedGenerator, HostedGeneratorOptions, OPENAI_FINISH_REASONS, OpenAiCompatEmbedder,
-    OpenAiCompatEmbedderOptions, OpenAiCompatGenerator, OpenAiCompatGeneratorOptions,
-    StructuredOutputMode, anthropic_usage, hosted_generator, to_anthropic_document,
-    to_anthropic_image, to_anthropic_messages, to_anthropic_tools,
+    AnthropicGeneratorOptions, DEFAULT_ANTHROPIC_MAX_TOKENS, DEFAULT_SPEECH_MODEL,
+    GenerateWithUsageOptions, HostedGenerator, HostedGeneratorOptions, OPENAI_FINISH_REASONS,
+    OpenAiCompatEmbedder, OpenAiCompatEmbedderOptions, OpenAiCompatGenerator,
+    OpenAiCompatGeneratorOptions, OpenAiCompatSpeech, OpenAiCompatSpeechOptions,
+    OpenAiSynthesizeOptions, OpenAiTranscribeOptions, SPEECH_RESPONSE_FORMAT, STREAM_FORMAT,
+    STREAM_RESPONSE_FORMAT, StructuredOutputMode, TRANSCRIPTION_RESPONSE_FORMAT, anthropic_usage,
+    hosted_generator, to_anthropic_document, to_anthropic_image, to_anthropic_messages,
+    to_anthropic_tools,
 };
 pub use batching::{BatchError, BatchScheduler, BatchSchedulerOptions};
 pub use completion::{
@@ -109,8 +119,9 @@ pub use hosted::{
 pub use hosted::{hosted_error, raise_for_hosted_status};
 pub use media::{
     GeneratedImage, ImageGenerationConfig, SpeechSynthesizer, SpeechTranscriber,
-    SupportsImageGeneration, SupportsVisionGenerate, SupportsWebRetrieve, SynthesizeOptions,
-    TranscribeOptions, Transcription, TranscriptionSegment, TranscriptionWord,
+    StreamingSpeechSynthesizer, SupportsImageGeneration, SupportsVisionGenerate,
+    SupportsWebRetrieve, SynthesizeOptions, SynthesizeStreamOptions, TranscribeOptions,
+    Transcription, TranscriptionSegment, TranscriptionWord,
 };
 pub use message::{ChatMessage, ChatRole, MessageContent, ToolArguments, ToolCall};
 #[cfg(feature = "prometheus")]
@@ -143,9 +154,11 @@ pub use redis_cache::{RedisGenerationCache, RedisGenerationCacheOptions};
 pub use router::{
     ChatMessageSchema, ChatRequestSchema, ChatResponseSchema, EmbedRequestSchema,
     EmbedResponseSchema, GenAiRequestLimits, GenAiRouterOptions, GenerateRequestSchema,
-    GenerateResponseSchema, RagRequestSchema, RagResponseSchema, make_genai_router,
+    GenerateResponseSchema, RagRequestSchema, RagResponseSchema, TtsRequestSchema,
+    make_genai_router,
 };
 pub use schemas::GenerationConfig;
+pub use speech::{LanguageEnum, PcmAligner};
 pub use stream::{ChatStreamEvent, GenAiStream, StreamSource};
 pub use structured::{
     GenerateStructuredListOptions, StructuredFormatError, extract_json_list, extract_json_object,

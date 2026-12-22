@@ -265,6 +265,9 @@ tabela de uso por chamada (`AiUsageStore`, `db`) e as métricas do Prometheus
 (`GenAiMetrics`, `prometheus`). O
 `AiChatPipeline` (D131) junta moderação, memória, web e ferramentas num turno de
 chat, e `make_ai_chat_router` e `make_genai_router` levam tudo ao HTTP.
+A fala por HTTP (D132) transcreve e sintetiza na API da OpenAI
+(`OpenAiCompatSpeech`) e no Ollama (`OllamaSpeech`),
+e o `make_genai_router` a publica em `/transcribe` e `/tts`.
 O `mcp` (D130, feature `mcp`) serve essas
 ferramentas e rotas escolhidas num endpoint, e traz as de outro servidor para um
 agente.

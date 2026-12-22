@@ -11,8 +11,8 @@ use crate::genai::{
     sse_data,
 };
 use crate::http_client::{
-    HttpClient, HttpClientError, HttpClientOptions, HttpResponse, LineStream, RequestBody,
-    RequestOptions,
+    ByteStream, HttpClient, HttpClientError, HttpClientOptions, HttpResponse, LineStream,
+    RequestBody, RequestOptions,
 };
 use crate::retry::RetryPolicy;
 
@@ -68,9 +68,9 @@ impl HostedHttp {
         })
     }
 
-    fn options(&self, body: Body) -> RequestOptions {
+    fn options(&self, body: RequestBody) -> RequestOptions {
         RequestOptions {
-            body: Some(RequestBody::Json(Value::Object(body))),
+            body: Some(body),
             headers: self.headers.clone(),
             ..RequestOptions::default()
         }
@@ -84,20 +84,54 @@ impl HostedHttp {
 
     fn failure(&self, error: HttpClientError) -> GenAiError {
         match error {
-            HttpClientError::Status(response) => {
-                self.masked(hosted_error(&self.provider, &response))
-            }
+            HttpClientError::Status(response) => self.refusal(&response),
             other => GenAiError::Failed(Box::new(other)),
         }
+    }
+
+    /// The name in the errors.
+    pub(super) fn provider(&self) -> &str {
+        &self.provider
+    }
+
+    /// `text` without the key.
+    pub(super) fn mask(&self, text: &str) -> String {
+        text.replace(&self.api_key, "***")
+    }
+
+    /// The typed error of a reply that is not `2xx`.
+    pub(super) fn refusal(&self, response: &HttpResponse) -> GenAiError {
+        self.masked(hosted_error(&self.provider, response))
+    }
+
+    /// Send `body` and read the answer, whatever its status.
+    pub(super) async fn send(
+        &self,
+        url: &str,
+        body: RequestBody,
+    ) -> Result<HttpResponse, GenAiError> {
+        self.client
+            .post(url, self.options(body))
+            .await
+            .map_err(|error| self.failure(error))
+    }
+
+    /// Send `body` and wait for the answer to start.
+    pub(super) async fn open(
+        &self,
+        url: &str,
+        body: RequestBody,
+    ) -> Result<ByteStream, HttpClientError> {
+        self.client
+            .stream_bytes(Method::POST, url, self.options(body))
+            .await
     }
 
     /// Send `body` and read the JSON object of the answer.
     pub(super) async fn post(&self, url: &str, body: Body) -> Result<Body, GenAiError> {
         let response: HttpResponse = self
-            .client
-            .post(url, self.options(body))
-            .await
-            .map_err(|error| self.failure(error))?;
+            .send(url, RequestBody::Json(Value::Object(body)))
+            .await?;
         raise_for_hosted_status(&self.provider, &response).map_err(|error| self.masked(error))?;
         response
             .json()
@@ -166,7 +200,12 @@ impl<R> EventStream<R> {
         let lines: LineStream = self
             .http
             .client
-            .stream(Method::POST, &self.url, self.http.options(body.clone()))
+            .stream(
+                Method::POST,
+                &self.url,
+                self.http
+                    .options(RequestBody::Json(Value::Object(body.clone()))),
+            )
             .await
             .map_err(|error| self.http.failure(error))?;
         self.lines = Some(lines);

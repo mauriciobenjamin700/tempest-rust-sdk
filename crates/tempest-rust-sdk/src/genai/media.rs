@@ -5,8 +5,10 @@
 use std::fmt;
 
 use axum::body::Bytes;
+use serde::Serialize;
 
 use super::protocols::GenAiFuture;
+use super::stream::GenAiStream;
 use crate::Schema;
 
 /// The parameters of an image. `None` is the engine's own default.
@@ -77,7 +79,7 @@ impl fmt::Debug for GeneratedImage {
 }
 
 /// A span of transcribed speech.
-#[derive(Debug, Clone, PartialEq, Default)]
+#[derive(Debug, Clone, PartialEq, Default, Serialize)]
 pub struct TranscriptionSegment {
     /// Where it starts, in seconds.
     pub start: f64,
@@ -88,7 +90,7 @@ pub struct TranscriptionSegment {
 }
 
 /// A recognized word.
-#[derive(Debug, Clone, PartialEq, Default)]
+#[derive(Debug, Clone, PartialEq, Default, Serialize)]
 pub struct TranscriptionWord {
     /// The word, its punctuation included.
     pub word: String,
@@ -101,7 +103,7 @@ pub struct TranscriptionWord {
 }
 
 /// The text of a recording.
-#[derive(Debug, Clone, PartialEq, Default)]
+#[derive(Debug, Clone, PartialEq, Default, Serialize)]
 pub struct Transcription {
     /// All of it.
     pub text: String,
@@ -127,6 +129,9 @@ pub struct TranscribeOptions {
     pub prompt: Option<String>,
     /// The sampling temperature.
     pub temperature: Option<f64>,
+    /// The name of the file, whose extension tells some servers the format.
+    /// Only the last part of a path is sent. `None` is `audio`.
+    pub filename: Option<String>,
 }
 
 /// Turns a recording into text.
@@ -156,6 +161,41 @@ pub trait SpeechSynthesizer: Send + Sync {
         text: &'a str,
         options: SynthesizeOptions,
     ) -> GenAiFuture<'a, Bytes>;
+}
+
+/// The keyword arguments of
+/// [`StreamingSpeechSynthesizer::synthesize_stream`].
+#[derive(Clone, PartialEq, Eq, Default)]
+pub struct SynthesizeStreamOptions {
+    /// The language.
+    pub language: Option<String>,
+    /// The voice.
+    pub speaker: Option<String>,
+    /// A clip to clone the voice from, an encoded file.
+    pub speaker_wav: Option<Bytes>,
+}
+
+impl fmt::Debug for SynthesizeStreamOptions {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter
+            .debug_struct("SynthesizeStreamOptions")
+            .field("language", &self.language)
+            .field("speaker", &self.speaker)
+            .field(
+                "speaker_wav_bytes",
+                &self.speaker_wav.as_ref().map(Bytes::len),
+            )
+            .finish()
+    }
+}
+
+/// Turns a text into speech while it is made.
+pub trait StreamingSpeechSynthesizer: Send + Sync {
+    /// `text` as 16-bit little-endian mono samples at 24 kHz, without a
+    /// header. Every piece holds whole samples, so a player starts on the
+    /// first one. Dropping the stream stops the synthesis.
+    fn synthesize_stream(&self, text: &str, options: SynthesizeStreamOptions)
+    -> GenAiStream<Bytes>;
 }
 
 /// Draws an image from a prompt: Python's `agents.SupportsImageGeneration`.
