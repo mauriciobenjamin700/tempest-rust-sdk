@@ -14,7 +14,7 @@ no fio: os mesmos frames JSON e os mesmos códigos de fechamento.
 
 ```toml
 [dependencies]
-tempest-rust-sdk = { version = "0.1", features = ["websocket", "auth"] }
+tempest-rust-sdk = { version = "0.2", features = ["websocket", "auth"] }
 ```
 
 ## O envelope

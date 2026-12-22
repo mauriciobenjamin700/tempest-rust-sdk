@@ -11,7 +11,7 @@ do `tempest-fastapi-sdk`:
 
 ```toml
 [dependencies]
-tempest-rust-sdk = { version = "0.1", features = ["api"] }
+tempest-rust-sdk = { version = "0.2", features = ["api"] }
 ```
 
 ## Idempotency-Key

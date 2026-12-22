@@ -9,7 +9,7 @@ com o Python v1.0.0 em `tests/google_drive_contract.rs`.
 
 ```toml
 [dependencies]
-tempest-rust-sdk = { version = "0.1.0", features = ["google-drive", "settings"] }
+tempest-rust-sdk = { version = "0.2", features = ["google-drive", "settings"] }
 ```
 
 A feature `google-drive` tem o nome do extra do Python. A troca de token é um JWT

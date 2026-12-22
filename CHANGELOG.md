@@ -5,6 +5,21 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+## [0.2.0] — 2026-12-22
+
+Base do contrato: `tempest-fastapi-sdk` v1.0.0. Fora desta versão: OpenPix e
+Mercado Pago, e o que roda modelo de IA dentro do processo (D9).
+
+**Atualizar da 0.1.0 exige mudança no código.** As quebras estão marcadas com
+**Quebra** nos itens abaixo. As que mais aparecem:
+
+- a feature `minio` virou `s3`, os tipos `*Minio*` viraram `*S3*`, e uma
+  variável `MINIO_*` ainda definida impede a carga dos settings;
+- os segredos dos settings são `SecretStr`, não `String`;
+- `StorageError::S3` saiu: use `Refused`, `Unavailable` ou `ObjectNotFound`;
+- `AdminEntity` tem métodos obrigatórios novos, e várias structs de opções
+  têm campos novos: complete o literal com `..Default::default()` onde houver.
+
 ### Alterado
 
 - O `Debug` de `AnthropicKwargs`, `OpenAiKwargs`, `OpenAiSpeechKwargs`,
@@ -732,9 +747,16 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
     endurecidos contra IPv4 abreviado, IPv4 mapeado e NAT64; redação de
     segredo não para em `]`/`}`; CSRF troca cookie vazio; Web Push
     descarta chave inutilizável (`Gone`); cotas recusam janela não finita.
+- Rust mínimo declarado: 1.94. A 0.1.0 dizia 1.88, mas as dependências já pediam
+  1.94 com banco e 1.89 sem (D133).
+- `serde` mínimo sobe para 1.0.230, porque a 1.0.229 foi retirada do crates.io.
+- O docs.rs documenta todas as features. Antes mostrava só o que não depende de
+  nenhuma.
 
 ### Corrigido
 
+- A feature `cli` compila a partir do crates.io. O pacote saía sem um arquivo do
+  `tempest new`, e o `make publish` agora compila o pacote com todas as features.
 - `#[derive(Schema)]` aceita campo chamado `errors`, `object`, `loc` ou
   `missing_input`: o nome colidia com as variáveis do código gerado e não
   compilava (`InstagramProfileSchema::errors`, D117).

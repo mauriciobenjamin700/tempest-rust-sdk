@@ -4,7 +4,7 @@ The HTTP layer sits behind the `api` feature:
 
 ```toml
 [dependencies]
-tempest-rust-sdk = { version = "0.1", features = ["api", "sqlite"] }
+tempest-rust-sdk = { version = "0.2", features = ["api", "sqlite"] }
 ```
 
 It brings what a `tempest-fastapi-sdk` FastAPI service gets from

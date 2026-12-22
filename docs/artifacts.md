@@ -7,7 +7,7 @@ enviadas, e o serviço serve uma.
 
 ```toml
 [dependencies]
-tempest-rust-sdk = { version = "0.1", features = ["sqlite"] }
+tempest-rust-sdk = { version = "0.2", features = ["sqlite"] }
 ```
 
 A tabela e o registro pedem `db`; `file_digest` está em todo build;

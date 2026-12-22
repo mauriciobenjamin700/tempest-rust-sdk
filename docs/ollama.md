@@ -7,7 +7,7 @@ em `tests/genai_ollama_contract.rs`.
 
 ```toml
 [dependencies]
-tempest-rust-sdk = { version = "0.1.0", features = ["genai-ollama"] }
+tempest-rust-sdk = { version = "0.2", features = ["genai-ollama"] }
 ```
 
 O daemon baixa, quantiza e descarrega os modelos. Aqui não há `load()`: basta o

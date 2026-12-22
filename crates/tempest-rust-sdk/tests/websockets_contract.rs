@@ -157,7 +157,7 @@ async fn serve(scenario: &Value, settings: &Value, secret: &str) -> String {
 
 async fn receive(client: &mut Client) -> Value {
     loop {
-        let message: ClientMessage = tokio::time::timeout(Duration::from_secs(120), client.next())
+        let message: ClientMessage = tokio::time::timeout(Duration::from_mins(2), client.next())
             .await
             .expect("a frame in time")
             .expect("open stream")

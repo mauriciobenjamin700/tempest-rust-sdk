@@ -6336,3 +6336,16 @@ respostas de `speech_response`, 14 cabeçalhos de WAV e 30 pedidos às duas rota
 conexão cortada, stream largado, tempo estourado, tamanho, nome de arquivo e segredo em
 erro. `genai_speech_router.rs` prova, com um corpo sem fim, que a leitura para no teto.
 `UploadTooLargeException` entrou em `exceptions`. Página nova `docs/genai-speech.md`.
+
+## D133 — Rust mínimo 1.94, o que as dependências pedem (2026-12-22)
+
+**Contexto.** O workspace declarava `rust-version = "1.88"`, mas o `uuid` 1.29 pede 1.89 e
+o `sqlx` 0.9 e o `sea-orm` 2.0 pedem 1.94. Com 1.88 nada compilava, nem a base, e a 0.1.0
+saiu assim.
+
+**Decisão.** `rust-version = "1.94"` para as duas crates. O número acompanha a maior
+exigência entre as dependências, com todas as features ligadas.
+
+**Consequências.** Quem usa um Rust mais antigo recebe do cargo a versão que falta. A
+conferência é por metadado do cargo: o gate roda no `stable`, não na 1.94. As menções a
+1.88 em decisões anteriores valem para a data delas.

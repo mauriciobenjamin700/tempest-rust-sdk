@@ -16,7 +16,7 @@ bytes no fio:
 
 ```toml
 [dependencies]
-tempest-rust-sdk = { version = "0.1", features = ["sse", "auth"] }
+tempest-rust-sdk = { version = "0.2", features = ["sse", "auth"] }
 ```
 
 ## Um frame

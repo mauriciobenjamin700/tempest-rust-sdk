@@ -6,7 +6,7 @@ refund and transfer, whatever the provider.
 
 ```toml
 [dependencies]
-tempest-rust-sdk = { version = "0.1", features = ["api"] }
+tempest-rust-sdk = { version = "0.2", features = ["api"] }
 ```
 
 The contract is in every build. Each provider comes with its own feature.

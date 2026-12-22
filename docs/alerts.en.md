@@ -22,7 +22,7 @@ and `AlertSettings` needs the `settings` feature:
 
 ```toml
 [dependencies]
-tempest-rust-sdk = { version = "0.1", features = ["api", "settings"] }
+tempest-rust-sdk = { version = "0.2", features = ["api", "settings"] }
 ```
 
 ## The mailer

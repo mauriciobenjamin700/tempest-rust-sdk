@@ -5,7 +5,7 @@ fica atrás de uma feature por driver:
 
 ```toml
 [dependencies]
-tempest-rust-sdk = { version = "0.1", features = ["sqlite"] }
+tempest-rust-sdk = { version = "0.2", features = ["sqlite"] }
 sea-orm = { version = "2.0.4", default-features = false, features = ["macros", "with-chrono", "with-json", "with-uuid"] }
 ```
 

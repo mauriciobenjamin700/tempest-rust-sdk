@@ -10,7 +10,7 @@ runs as a documentation test.
 
 ```toml
 [dependencies]
-tempest-rust-sdk = { version = "0.1", features = ["api", "sqlite"] }
+tempest-rust-sdk = { version = "0.2", features = ["api", "sqlite"] }
 axum = "0.8"
 sea-orm = { version = "2", features = ["macros"] }
 serde = { version = "1", features = ["derive"] }
@@ -18,7 +18,7 @@ uuid = { version = "1", features = ["serde", "v4"] }
 tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 
 [dev-dependencies]
-tempest-rust-sdk = { version = "0.1", features = ["api", "sqlite", "testing"] }
+tempest-rust-sdk = { version = "0.2", features = ["api", "sqlite", "testing"] }
 serde_json = "1"
 tower = { version = "0.5", features = ["util"] }
 ```

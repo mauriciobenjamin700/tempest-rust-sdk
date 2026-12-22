@@ -14,7 +14,7 @@ the wire: the same JSON frames and the same close codes.
 
 ```toml
 [dependencies]
-tempest-rust-sdk = { version = "0.1", features = ["websocket", "auth"] }
+tempest-rust-sdk = { version = "0.2", features = ["websocket", "auth"] }
 ```
 
 ## The envelope

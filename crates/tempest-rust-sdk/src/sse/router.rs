@@ -22,7 +22,7 @@ use crate::exceptions::{AppError, UnauthorizedException};
 use crate::schemas::link_headers::unquote_plus;
 
 /// How long a ticket opens a stream: Python's `DEFAULT_SSE_TICKET_TTL`.
-pub const DEFAULT_SSE_TICKET_TTL: Duration = Duration::from_secs(60);
+pub const DEFAULT_SSE_TICKET_TTL: Duration = Duration::from_mins(1);
 
 /// The ticket claim naming the broker channel it opens.
 pub const SSE_CHANNEL_CLAIM: &str = "ch";

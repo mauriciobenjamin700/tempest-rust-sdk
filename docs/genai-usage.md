@@ -11,7 +11,7 @@ Duas perguntas, duas ferramentas:
 
 ```toml
 [dependencies]
-tempest-rust-sdk = { version = "0.1.0", features = ["genai-hosted", "postgres", "prometheus"] }
+tempest-rust-sdk = { version = "0.2", features = ["genai-hosted", "postgres", "prometheus"] }
 ```
 
 `AiUsageStore` precisa da feature `db` (ligada por `postgres` e `sqlite`);

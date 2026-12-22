@@ -12,7 +12,7 @@ It is the port of `tempest_fastapi_sdk.mcp`, compared with Python v1.0.0 in
 
 ```toml
 [dependencies]
-tempest-rust-sdk = { version = "0.1.0", features = ["mcp"] }
+tempest-rust-sdk = { version = "0.2", features = ["mcp"] }
 ```
 
 ## The first server

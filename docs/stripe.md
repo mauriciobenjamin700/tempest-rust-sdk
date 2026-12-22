@@ -6,7 +6,7 @@ em qualquer moeda e webhook verificado.
 
 ```toml
 [dependencies]
-tempest-rust-sdk = { version = "0.1", features = ["http", "api"] }
+tempest-rust-sdk = { version = "0.2", features = ["http", "api"] }
 ```
 
 O cliente pede `http`; o extrator do webhook, também `api`.
