@@ -1,0 +1,459 @@
+{
+  "specs": [
+    {
+      "type": "function",
+      "function": {
+        "name": "search_names",
+        "description": "Find entries of a known list whose name matches what the user wrote, tolerating typos (and synonyms when the list is indexed by meaning). Returns one entry per line: name, value and why it matched.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "query": {
+              "type": "string",
+              "description": "The name as the user wrote it."
+            },
+            "limit": {
+              "type": "integer",
+              "description": "How many matches to return."
+            }
+          },
+          "required": [
+            "query"
+          ]
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "find_brazilian_city",
+        "description": "Find the Brazilian city (municipality) a text mentions, with its state, IBGE code and coordinates. Pass the user's sentence as it was written, or just the city name; pass 'uf' when the state is known. When several cities share the name and no state is given, all are returned and you should ask the user which one.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string",
+              "description": "The user's sentence, or the city name."
+            },
+            "uf": {
+              "type": "string",
+              "description": "Two-letter state, when known (e.g. SP)."
+            }
+          },
+          "required": [
+            "text"
+          ]
+        }
+      }
+    }
+  ],
+  "entries": [
+    [
+      "Camiseta básica de algodão",
+      "SKU-1"
+    ],
+    [
+      "Calçado esportivo",
+      "SKU-2"
+    ],
+    [
+      "Tênis de corrida",
+      "SKU-3"
+    ],
+    [
+      "Tenis de Corrida",
+      "SKU-4"
+    ],
+    [
+      "Boné",
+      "SKU-5"
+    ],
+    [
+      "Relógio de pulso",
+      "SKU-6"
+    ],
+    [
+      "Meia",
+      "SKU-7"
+    ]
+  ],
+  "names": [
+    {
+      "index": "fuzzy",
+      "arguments": {
+        "query": "tenis de corida"
+      },
+      "text": "tenis de corrida -> SKU-3 (score 0.94)\ntenis de corrida -> SKU-4 (score 0.94)"
+    },
+    {
+      "index": "fuzzy",
+      "arguments": {
+        "query": "  bone "
+      },
+      "text": "bone -> SKU-5 (score 1.00)"
+    },
+    {
+      "index": "fuzzy",
+      "arguments": {
+        "query": "camizeta basica"
+      },
+      "text": "No entry matches 'camizeta basica'."
+    },
+    {
+      "index": "fuzzy",
+      "arguments": {
+        "query": "tênis de corrida",
+        "limit": 1
+      },
+      "text": "tenis de corrida -> SKU-3 (score 1.00)"
+    },
+    {
+      "index": "fuzzy",
+      "arguments": {
+        "query": "tênis de corrida",
+        "limit": "2"
+      },
+      "text": "tenis de corrida -> SKU-3 (score 1.00)\ntenis de corrida -> SKU-4 (score 1.00)"
+    },
+    {
+      "index": "fuzzy",
+      "arguments": {
+        "query": "tênis de corrida",
+        "limit": 0
+      },
+      "text": "tenis de corrida -> SKU-3 (score 1.00)\ntenis de corrida -> SKU-4 (score 1.00)"
+    },
+    {
+      "index": "fuzzy",
+      "arguments": {
+        "query": "tênis de corrida",
+        "limit": 2.9
+      },
+      "text": "tenis de corrida -> SKU-3 (score 1.00)\ntenis de corrida -> SKU-4 (score 1.00)"
+    },
+    {
+      "index": "fuzzy",
+      "arguments": {
+        "query": "geladeira"
+      },
+      "text": "No entry matches 'geladeira'."
+    },
+    {
+      "index": "fuzzy",
+      "arguments": {
+        "query": "it's a \"fridge\"\n"
+      },
+      "text": "No entry matches 'it\\'s a \"fridge\"'."
+    },
+    {
+      "index": "fuzzy",
+      "arguments": {
+        "query": "%"
+      },
+      "text": "No entry matches '%'."
+    },
+    {
+      "index": "fuzzy",
+      "arguments": {
+        "query": 7
+      },
+      "text": "No entry matches '7'."
+    },
+    {
+      "index": "fuzzy",
+      "arguments": {
+        "query": "   "
+      },
+      "error": "'query' is required"
+    },
+    {
+      "index": "fuzzy",
+      "arguments": {},
+      "error": "'query' is required"
+    },
+    {
+      "index": "semantic",
+      "arguments": {
+        "query": "tenis de corida"
+      },
+      "text": "Tenis de Corrida -> SKU-4 (meaning 0.98)\nTênis de corrida -> SKU-3 (meaning 0.94)\nCamiseta básica de algodão -> SKU-1 (meaning 0.80)\nCalçado esportivo -> SKU-2 (meaning 0.77)\nRelógio de pulso -> SKU-6 (meaning 0.71)"
+    },
+    {
+      "index": "semantic",
+      "arguments": {
+        "query": "  bone "
+      },
+      "text": "Boné -> SKU-5 (meaning 0.83)\nRelógio de pulso -> SKU-6 (meaning 0.61)\nTenis de Corrida -> SKU-4 (meaning 0.59)\nCalçado esportivo -> SKU-2 (meaning 0.56)\nTênis de corrida -> SKU-3 (meaning 0.50)"
+    },
+    {
+      "index": "semantic",
+      "arguments": {
+        "query": "camizeta basica"
+      },
+      "text": "Camiseta básica de algodão -> SKU-1 (meaning 0.90)\nMeia -> SKU-7 (meaning 0.82)\nCalçado esportivo -> SKU-2 (meaning 0.65)\nTênis de corrida -> SKU-3 (meaning 0.64)\nTenis de Corrida -> SKU-4 (meaning 0.64)"
+    },
+    {
+      "index": "semantic",
+      "arguments": {
+        "query": "tênis de corrida",
+        "limit": 1
+      },
+      "text": "Tênis de corrida -> SKU-3 (meaning 1.00)"
+    },
+    {
+      "index": "semantic",
+      "arguments": {
+        "query": "tênis de corrida",
+        "limit": "2"
+      },
+      "text": "Tênis de corrida -> SKU-3 (meaning 1.00)\nTenis de Corrida -> SKU-4 (meaning 0.98)"
+    },
+    {
+      "index": "semantic",
+      "arguments": {
+        "query": "tênis de corrida",
+        "limit": 0
+      },
+      "text": "Tênis de corrida -> SKU-3 (meaning 1.00)\nTenis de Corrida -> SKU-4 (meaning 0.98)\nCalçado esportivo -> SKU-2 (meaning 0.77)\nCamiseta básica de algodão -> SKU-1 (meaning 0.73)\nRelógio de pulso -> SKU-6 (meaning 0.66)"
+    },
+    {
+      "index": "semantic",
+      "arguments": {
+        "query": "tênis de corrida",
+        "limit": 2.9
+      },
+      "text": "Tênis de corrida -> SKU-3 (meaning 1.00)\nTenis de Corrida -> SKU-4 (meaning 0.98)"
+    },
+    {
+      "index": "semantic",
+      "arguments": {
+        "query": "geladeira"
+      },
+      "text": "Camiseta básica de algodão -> SKU-1 (meaning 0.78)\nMeia -> SKU-7 (meaning 0.76)\nTenis de Corrida -> SKU-4 (meaning 0.75)\nTênis de corrida -> SKU-3 (meaning 0.68)\nCalçado esportivo -> SKU-2 (meaning 0.65)"
+    },
+    {
+      "index": "semantic",
+      "arguments": {
+        "query": "it's a \"fridge\"\n"
+      },
+      "text": "Tênis de corrida -> SKU-3 (meaning 0.91)\nTenis de Corrida -> SKU-4 (meaning 0.90)\nCamiseta básica de algodão -> SKU-1 (meaning 0.78)\nMeia -> SKU-7 (meaning 0.67)\nCalçado esportivo -> SKU-2 (meaning 0.67)"
+    },
+    {
+      "index": "semantic",
+      "arguments": {
+        "query": "%"
+      },
+      "text": "Camiseta básica de algodão -> SKU-1 (meaning 0.40)\nTênis de corrida -> SKU-3 (meaning 0.39)\nRelógio de pulso -> SKU-6 (meaning 0.37)\nCalçado esportivo -> SKU-2 (meaning 0.36)\nTenis de Corrida -> SKU-4 (meaning 0.36)"
+    },
+    {
+      "index": "semantic",
+      "arguments": {
+        "query": 7
+      },
+      "text": "Camiseta básica de algodão -> SKU-1 (meaning 0.40)\nTênis de corrida -> SKU-3 (meaning 0.39)\nRelógio de pulso -> SKU-6 (meaning 0.37)\nCalçado esportivo -> SKU-2 (meaning 0.36)\nTenis de Corrida -> SKU-4 (meaning 0.36)"
+    },
+    {
+      "index": "semantic",
+      "arguments": {
+        "query": "   "
+      },
+      "error": "'query' is required"
+    },
+    {
+      "index": "semantic",
+      "arguments": {},
+      "error": "'query' is required"
+    },
+    {
+      "index": "hybrid",
+      "arguments": {
+        "query": "tenis de corida"
+      },
+      "text": "Tênis de corrida -> SKU-3 (spelling 0.93, meaning 0.94)\nTenis de Corrida -> SKU-4 (spelling 0.93, meaning 0.98)\nCamiseta básica de algodão -> SKU-1 (meaning 0.80)\nCalçado esportivo -> SKU-2 (meaning 0.77)\nRelógio de pulso -> SKU-6 (meaning 0.71)"
+    },
+    {
+      "index": "hybrid",
+      "arguments": {
+        "query": "  bone "
+      },
+      "text": "Boné -> SKU-5 (spelling 1.00, meaning 0.83)\nRelógio de pulso -> SKU-6 (meaning 0.61)\nTenis de Corrida -> SKU-4 (meaning 0.59)\nCalçado esportivo -> SKU-2 (meaning 0.56)\nTênis de corrida -> SKU-3 (meaning 0.50)"
+    },
+    {
+      "index": "hybrid",
+      "arguments": {
+        "query": "camizeta basica"
+      },
+      "text": "Camiseta básica de algodão -> SKU-1 (spelling 0.94, meaning 0.90)\nMeia -> SKU-7 (meaning 0.82)\nCalçado esportivo -> SKU-2 (meaning 0.65)\nTênis de corrida -> SKU-3 (meaning 0.64)\nTenis de Corrida -> SKU-4 (meaning 0.64)"
+    },
+    {
+      "index": "hybrid",
+      "arguments": {
+        "query": "tênis de corrida",
+        "limit": 1
+      },
+      "text": "Tênis de corrida -> SKU-3 (spelling 1.00, meaning 1.00)"
+    },
+    {
+      "index": "hybrid",
+      "arguments": {
+        "query": "tênis de corrida",
+        "limit": "2"
+      },
+      "text": "Tênis de corrida -> SKU-3 (spelling 1.00, meaning 1.00)\nTenis de Corrida -> SKU-4 (spelling 1.00, meaning 0.98)"
+    },
+    {
+      "index": "hybrid",
+      "arguments": {
+        "query": "tênis de corrida",
+        "limit": 0
+      },
+      "text": "Tênis de corrida -> SKU-3 (spelling 1.00, meaning 1.00)\nTenis de Corrida -> SKU-4 (spelling 1.00, meaning 0.98)\nCalçado esportivo -> SKU-2 (meaning 0.77)\nCamiseta básica de algodão -> SKU-1 (meaning 0.73)\nRelógio de pulso -> SKU-6 (meaning 0.66)"
+    },
+    {
+      "index": "hybrid",
+      "arguments": {
+        "query": "tênis de corrida",
+        "limit": 2.9
+      },
+      "text": "Tênis de corrida -> SKU-3 (spelling 1.00, meaning 1.00)\nTenis de Corrida -> SKU-4 (spelling 1.00, meaning 0.98)"
+    },
+    {
+      "index": "hybrid",
+      "arguments": {
+        "query": "geladeira"
+      },
+      "text": "Camiseta básica de algodão -> SKU-1 (meaning 0.78)\nMeia -> SKU-7 (meaning 0.76)\nTenis de Corrida -> SKU-4 (meaning 0.75)\nTênis de corrida -> SKU-3 (meaning 0.68)\nCalçado esportivo -> SKU-2 (meaning 0.65)"
+    },
+    {
+      "index": "hybrid",
+      "arguments": {
+        "query": "it's a \"fridge\"\n"
+      },
+      "text": "Tênis de corrida -> SKU-3 (meaning 0.91)\nTenis de Corrida -> SKU-4 (meaning 0.90)\nCamiseta básica de algodão -> SKU-1 (meaning 0.78)\nMeia -> SKU-7 (meaning 0.67)\nCalçado esportivo -> SKU-2 (meaning 0.67)"
+    },
+    {
+      "index": "hybrid",
+      "arguments": {
+        "query": "%"
+      },
+      "text": "No entry matches '%'."
+    },
+    {
+      "index": "hybrid",
+      "arguments": {
+        "query": 7
+      },
+      "text": "Camiseta básica de algodão -> SKU-1 (meaning 0.40)\nTênis de corrida -> SKU-3 (meaning 0.39)\nRelógio de pulso -> SKU-6 (meaning 0.37)\nCalçado esportivo -> SKU-2 (meaning 0.36)\nTenis de Corrida -> SKU-4 (meaning 0.36)"
+    },
+    {
+      "index": "hybrid",
+      "arguments": {
+        "query": "   "
+      },
+      "error": "'query' is required"
+    },
+    {
+      "index": "hybrid",
+      "arguments": {},
+      "error": "'query' is required"
+    }
+  ],
+  "municipalities": [
+    {
+      "arguments": {
+        "text": "moro em sao jose dos campos - sp"
+      },
+      "text": "São José dos Campos/SP — IBGE 3549904, lat -23.1896, lon -45.8841 (score 1.00, state confirmed)"
+    },
+    {
+      "arguments": {
+        "text": "bom jesus"
+      },
+      "text": "Bom Jesus/PI — IBGE 2201903, lat -9.07124, lon -44.359 (score 0.90, state not given)\nBom Jesus/RN — IBGE 2401701, lat -5.98648, lon -35.5792 (score 0.90, state not given)\nBom Jesus/PB — IBGE 2502201, lat -6.81601, lon -38.6453 (score 0.90, state not given)\nBom Jesus/SC — IBGE 4202537, lat -26.7326, lon -52.3919 (score 0.90, state not given)\nBom Jesus/RS — IBGE 4302303, lat -28.6697, lon -50.4295 (score 0.90, state not given)"
+    },
+    {
+      "arguments": {
+        "text": "bom jesus",
+        "uf": "PI"
+      },
+      "text": "Bom Jesus/PI — IBGE 2201903, lat -9.07124, lon -44.359 (score 0.90, state not given)"
+    },
+    {
+      "arguments": {
+        "text": "bom jesus",
+        "uf": " pi "
+      },
+      "text": "Bom Jesus/PI — IBGE 2201903, lat -9.07124, lon -44.359 (score 0.90, state not given)"
+    },
+    {
+      "arguments": {
+        "text": "vou pra floripa semana que vem",
+        "uf": "SC"
+      },
+      "text": "Florianópolis/SC — IBGE 4205407, lat -27.5945, lon -48.5477 (score 0.90, state not given)"
+    },
+    {
+      "arguments": {
+        "text": "de Campinas para São Paulo"
+      },
+      "text": "São Paulo/SP — IBGE 3550308, lat -23.5329, lon -46.6395 (score 0.90, state not given)"
+    },
+    {
+      "arguments": {
+        "text": "sao paolo"
+      },
+      "text": "São Paulo/SP — IBGE 3550308, lat -23.5329, lon -46.6395 (score 0.80, state not given)"
+    },
+    {
+      "arguments": {
+        "text": "campinas",
+        "uf": ""
+      },
+      "text": "Campinas/SP — IBGE 3509502, lat -22.9053, lon -47.0659 (score 0.90, state not given)"
+    },
+    {
+      "arguments": {
+        "text": "campinas",
+        "uf": null
+      },
+      "text": "Campinas/SP — IBGE 3509502, lat -22.9053, lon -47.0659 (score 0.90, state not given)"
+    },
+    {
+      "arguments": {
+        "text": "campinas",
+        "uf": "XX"
+      },
+      "error": "'uf' must be a Brazilian state: 'XX'"
+    },
+    {
+      "arguments": {
+        "text": "campinas",
+        "uf": "são paulo"
+      },
+      "error": "'uf' must be a Brazilian state: 'SÃO PAULO'"
+    },
+    {
+      "arguments": {
+        "text": "campinas",
+        "uf": 3
+      },
+      "error": "'uf' must be a Brazilian state: '3'"
+    },
+    {
+      "arguments": {
+        "text": "estou feliz hoje"
+      },
+      "text": "No Brazilian municipality found in 'estou feliz hoje'."
+    },
+    {
+      "arguments": {
+        "text": "  "
+      },
+      "error": "'text' is required"
+    },
+    {
+      "arguments": {},
+      "error": "'text' is required"
+    }
+  ]
+}

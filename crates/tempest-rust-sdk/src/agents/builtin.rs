@@ -23,6 +23,9 @@ use crate::python::{is_truthy, str_value, strip};
 /// own default is higher.
 const MAX_SEARCH_RESULTS: usize = 50;
 
+/// The longest text a lookup in a list accepts, in characters.
+const MAX_LOOKUP_CHARS: usize = 2000;
+
 /// The most denoising steps, as [`ImageGenerationConfig`] accepts.
 const MAX_IMAGE_STEPS: i64 = 500;
 
@@ -35,7 +38,7 @@ fn text(arguments: &Map<String, Value>, name: &str) -> String {
 }
 
 /// A text argument that is neither absent nor empty.
-fn present(arguments: &Map<String, Value>, name: &str) -> Option<String> {
+pub(super) fn present(arguments: &Map<String, Value>, name: &str) -> Option<String> {
     arguments
         .get(name)
         .filter(|value| is_truthy(value))
@@ -46,6 +49,18 @@ fn required(arguments: &Map<String, Value>, name: &str) -> Result<String, AgentT
     let value: String = strip(&text(arguments, name)).to_owned();
     if value.is_empty() {
         return Err(AgentToolError::new(format!("'{name}' is required")));
+    }
+    Ok(value)
+}
+
+/// The text a lookup in a list starts from: [`required`], up to
+/// [`MAX_LOOKUP_CHARS`]. Its cost grows with every word.
+pub(super) fn lookup(arguments: &Map<String, Value>, name: &str) -> Result<String, AgentToolError> {
+    let value: String = required(arguments, name)?;
+    if value.chars().nth(MAX_LOOKUP_CHARS).is_some() {
+        return Err(AgentToolError::new(format!(
+            "'{name}' cannot have more than {MAX_LOOKUP_CHARS} characters"
+        )));
     }
     Ok(value)
 }
@@ -73,7 +88,7 @@ fn integer(arguments: &Map<String, Value>, name: &str) -> Result<Option<i64>, Ag
 
 /// How many results a search asks for: what the model said, from 1 to
 /// [`MAX_SEARCH_RESULTS`], or `default`.
-fn result_count(
+pub(super) fn result_count(
     arguments: &Map<String, Value>,
     name: &str,
     default: usize,

@@ -5,13 +5,15 @@ use std::marker::PhantomData;
 
 use sea_orm::sea_query::{Expr, Index, IndexCreateStatement};
 use sea_orm::{
-    ActiveModelTrait, ColumnTrait, Condition, DatabaseConnection, DbErr, QueryFilter, QueryOrder,
+    ActiveModelTrait, ColumnTrait, Condition, ConnectionTrait, DatabaseConnection,
+    DatabaseTransaction, DbBackend, DbErr, QueryFilter, QueryOrder, QuerySelect, TransactionTrait,
 };
+use uuid::Uuid;
 
 use super::super::AgentTable;
 use super::super::memory::{Fact, FactFuture, FactStore, FactStoreError};
 use crate::core::unix_time;
-use crate::db::is_integrity_error;
+use crate::db::errors::{is_integrity_error, is_transaction_conflict};
 use crate::db::model::{read_column, set_column, utc_now};
 use crate::db::repository::column_named;
 
@@ -40,6 +42,10 @@ pub fn fact_indexes<E: BaseFactModel>() -> Vec<IndexCreateStatement> {
     }
     vec![index]
 }
+
+/// How many times a write starts over: a `put` can lose the row it waited
+/// for to a `forget`.
+const WRITE_ATTEMPTS: usize = 5;
 
 /// A [`FactStore`] over a table.
 ///
@@ -111,52 +117,90 @@ impl<E: BaseFactModel> DbFactStore<E> {
         Ok(row.as_ref().map(fact_of::<E>))
     }
 
-    async fn overwrite(
-        &self,
+    /// The copies of the fact a write touches. In `PostgreSQL` they come
+    /// locked, in the order of their ids: two writers that lock them in the
+    /// order they find them deadlock. A copy inserted meanwhile is left to its
+    /// writer, as if that write came later. `SQLite` has a single writer and
+    /// needs no lock.
+    async fn copies(
+        transaction: &DatabaseTransaction,
         key: &str,
-        value: &str,
         subject: Option<&str>,
-        now: f64,
-    ) -> Result<bool, DbErr> {
-        let updated = E::update_many()
-            .col_expr(column::<E>("value")?, Expr::value(value))
-            .col_expr(column::<E>("written_at")?, Expr::value(now))
-            .col_expr(E::updated_at_column(), Expr::value(utc_now()))
-            .filter(exactly::<E>(key, subject)?)
-            .exec(&self.db)
+    ) -> Result<Condition, DbErr> {
+        let copies: Condition = exactly::<E>(key, subject)?;
+        if transaction.get_database_backend() != DbBackend::Postgres {
+            return Ok(copies);
+        }
+        let ids: Vec<Uuid> = E::find()
+            .select_only()
+            .column(E::id_column())
+            .filter(copies)
+            .order_by_asc(E::id_column())
+            .lock_exclusive()
+            .into_tuple()
+            .all(transaction)
             .await?;
+        Ok(Condition::all().add(E::id_column().is_in(ids)))
+    }
+
+    async fn overwrite(&self, fact: &Fact) -> Result<bool, DbErr> {
+        let transaction: DatabaseTransaction = self.db.begin().await?;
+        let copies: Condition =
+            Self::copies(&transaction, &fact.key, fact.subject.as_deref()).await?;
+        let updated = E::update_many()
+            .col_expr(column::<E>("value")?, Expr::value(fact.value.as_str()))
+            .col_expr(column::<E>("written_at")?, Expr::value(fact.updated_at))
+            .col_expr(E::updated_at_column(), Expr::value(utc_now()))
+            .filter(copies)
+            .exec(&transaction)
+            .await?;
+        transaction.commit().await?;
         Ok(updated.rows_affected > 0)
     }
 
     async fn write(&self, key: &str, value: &str, subject: Option<&str>) -> Result<Fact, DbErr> {
-        let now: f64 = unix_time();
-        let fact: Fact = Fact::new(key, value, subject, now);
-        if self.overwrite(key, value, subject, now).await? {
-            return Ok(fact);
+        let fact: Fact = Fact::new(key, value, subject, unix_time());
+        for _ in 1..WRITE_ATTEMPTS {
+            match self.write_once(&fact).await {
+                Err(error) if is_integrity_error(&error) || is_transaction_conflict(&error) => {}
+                Err(error) => return Err(error),
+                Ok(()) => return Ok(fact),
+            }
+        }
+        self.write_once(&fact).await?;
+        Ok(fact)
+    }
+
+    /// Update the copies of the fact or, when there is none, insert it. An
+    /// integrity error is another writer inserting it in between.
+    async fn write_once(&self, fact: &Fact) -> Result<(), DbErr> {
+        if self.overwrite(fact).await? {
+            return Ok(());
         }
         let mut row: E::ActiveModel = E::ActiveModel::default();
-        set_column::<E, _>(&mut row, "key", key);
-        set_column::<E, _>(&mut row, "value", value);
-        set_column::<E, _>(&mut row, "subject", subject.map(str::to_owned));
-        set_column::<E, _>(&mut row, "written_at", now);
-        match row.insert(&self.db).await {
-            Ok(_) => Ok(fact),
-            Err(error) if is_integrity_error(&error) => {
-                if self.overwrite(key, value, subject, now).await? {
-                    Ok(fact)
-                } else {
-                    Err(error)
-                }
-            }
-            Err(error) => Err(error),
-        }
+        set_column::<E, _>(&mut row, "key", fact.key.as_str());
+        set_column::<E, _>(&mut row, "value", fact.value.as_str());
+        set_column::<E, _>(&mut row, "subject", fact.subject.clone());
+        set_column::<E, _>(&mut row, "written_at", fact.updated_at);
+        row.insert(&self.db).await?;
+        Ok(())
     }
 
     async fn delete(&self, key: &str, subject: Option<&str>) -> Result<bool, DbErr> {
-        let deleted = E::delete_many()
-            .filter(exactly::<E>(key, subject)?)
-            .exec(&self.db)
-            .await?;
+        for _ in 1..WRITE_ATTEMPTS {
+            match self.delete_once(key, subject).await {
+                Err(error) if is_transaction_conflict(&error) => {}
+                ended => return ended,
+            }
+        }
+        self.delete_once(key, subject).await
+    }
+
+    async fn delete_once(&self, key: &str, subject: Option<&str>) -> Result<bool, DbErr> {
+        let transaction: DatabaseTransaction = self.db.begin().await?;
+        let copies: Condition = Self::copies(&transaction, key, subject).await?;
+        let deleted = E::delete_many().filter(copies).exec(&transaction).await?;
+        transaction.commit().await?;
         Ok(deleted.rows_affected > 0)
     }
 

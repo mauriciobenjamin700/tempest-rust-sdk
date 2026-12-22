@@ -16,6 +16,8 @@ use super::tools::{AgentContext, AgentTool, AgentToolError, sorted_names};
 use crate::Schema;
 use crate::core::unix_time;
 use crate::core::{BoxError, BoxFuture};
+#[cfg(feature = "db")]
+use crate::genai::rag::{MemoryHit, MemorySearch, PgChatMemory};
 use crate::genai::{GenAiFuture, ToolError};
 use crate::python::{repr_str, str_value, strip};
 
@@ -479,7 +481,7 @@ pub fn fact_tools(
 
 /// `text` on one line, so a stored value cannot open a section of its own
 /// in the system prompt.
-fn one_line(text: &str) -> String {
+pub(super) fn one_line(text: &str) -> String {
     text.chars()
         .map(|character| {
             if character.is_control() || matches!(character, '\u{2028}' | '\u{2029}') {
@@ -533,6 +535,30 @@ pub trait SupportsMemorySearch: Send + Sync {
         query: &'a str,
         top_k: usize,
     ) -> GenAiFuture<'a, Vec<String>>;
+}
+
+/// The search of `PgChatMemory` over every chat of `user_id`, with the
+/// memory's own similarity floor. No other user's rows are read.
+#[cfg(feature = "db")]
+impl SupportsMemorySearch for PgChatMemory {
+    fn search<'a>(
+        &'a self,
+        user_id: &'a str,
+        query: &'a str,
+        top_k: usize,
+    ) -> GenAiFuture<'a, Vec<String>> {
+        Box::pin(async move {
+            let hits: Vec<MemoryHit> = Self::search(
+                self,
+                MemorySearch {
+                    top_k: Some(top_k),
+                    ..MemorySearch::new(user_id, query)
+                },
+            )
+            .await?;
+            Ok(hits.into_iter().map(|hit| hit.content).collect())
+        })
+    }
 }
 
 /// The keyword arguments of [`recall_prompt`].

@@ -96,7 +96,7 @@ pub use media::{
     TranscribeOptions, Transcription, TranscriptionSegment, TranscriptionWord,
 };
 pub use message::{ChatMessage, ChatRole, MessageContent, ToolArguments, ToolCall};
-pub use moderation::{ModerationBackend, ModerationResult, RuleModerator};
+pub use moderation::{MAX_BLOCKLIST_BYTES, ModerationBackend, ModerationResult, RuleModerator};
 pub use protocols::{
     ChatBackend, ChatStreamingBackend, CompleteStructuredOptions, GenAiFuture, GenerationOptions,
     StructuredCompletionBackend, StructuredTextBackend, SupportsEmbed, SupportsGenerate,

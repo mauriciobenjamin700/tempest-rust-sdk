@@ -201,8 +201,10 @@ async fn scenario_run(scenario: &Value, script: &Arc<Script>, helper: &Arc<Scrip
                 Vec::new()
             },
             budget: budget(&scenario["budget"]),
-            moderator: blocklist
-                .map(|terms| Arc::new(RuleModerator::new(&terms)) as Arc<dyn ModerationBackend>),
+            moderator: blocklist.map(|terms| {
+                Arc::new(RuleModerator::new(&terms).expect("a block list"))
+                    as Arc<dyn ModerationBackend>
+            }),
             expose_tool_errors: flag("expose_tool_errors", false),
             parse_text_tool_calls: flag("parse_text_tool_calls", true),
             ..AgentOptions::default()
@@ -650,6 +652,7 @@ async fn moderation_matches_python() {
     for case in list(&fixtures()["moderation"]) {
         let terms: Vec<&str> = list(&case[0]).iter().map(text).collect();
         let verdict = RuleModerator::new(&terms)
+            .expect("a block list")
             .check(text(&case[1]))
             .await
             .expect("a verdict");

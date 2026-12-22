@@ -9,7 +9,8 @@ disposable PostgreSQL of ``scripts/with_pgvector.sh``
 - ``store``: per step, the rows of the table and what each search answered.
 - ``indexes``: the definitions PostgreSQL reports, and the errors of asking
   for another approximate index.
-- ``memory``: per step, the rows and what each search answered.
+- ``memory``: per step, the rows and what each search answered, and the
+  block ``recall_prompt`` writes from them.
 - ``bugs``: what v1.0.0 does where the port chose otherwise.
 
 Scores are rounded to six places: pgvector picks its distance kernel by the
@@ -27,6 +28,7 @@ from sqlalchemy.engine import make_url
 from sqlalchemy.ext.asyncio import create_async_engine
 
 from tempest_fastapi_sdk import AsyncDatabaseManager
+from tempest_fastapi_sdk.agents import recall_prompt
 from tempest_fastapi_sdk.genai.rag import Chunk, PgChatMemory, PgVectorStore
 
 DATABASE: str = "trs_genai_rag_fixture"
@@ -71,6 +73,15 @@ SEARCHES: list[dict[str, Any]] = [
     {"user_id": "ana", "query": "  "},
     {"user_id": "ana", "query": "café", "min_similarity": 0.99},
 ]
+
+RECALLS: list[tuple[str, str, int]] = [
+    ("ana", "café", 4),
+    ("ana", "gosto de café com leite", 1),
+    ("bia", "gosto de café sem açúcar", 4),
+    ("", "café", 4),
+    ("carlos", "café", 4),
+]
+"""User, query and number of hits of each ``recall_prompt``."""
 
 
 async def _rows(db: AsyncDatabaseManager, sql: str) -> list[list[Any]]:
@@ -241,6 +252,10 @@ async def _memory(db: AsyncDatabaseManager) -> dict[str, Any]:
         for hit in hits:
             hit["similarity"], hit["score"] = round(hit["similarity"], 6), round(hit["score"], 6)
         searches.append({**search, "hits": hits})
+    recalled = [
+        [user_id, asked, top_k, await recall_prompt(chat, asked, user_id=user_id, top_k=top_k)]
+        for user_id, asked, top_k in RECALLS
+    ]
     await chat.delete_for_chat(user_id="ana", chat_id="c4")
     after_chat = await rows()
     await chat.delete_for_user(user_id="ana")
@@ -248,6 +263,7 @@ async def _memory(db: AsyncDatabaseManager) -> dict[str, Any]:
     return {
         "messages": messages,
         "searches": searches,
+        "recalled": recalled,
         "after_chat": after_chat,
         "after_user": await rows(),
         "wrong_dimension": await _refused(

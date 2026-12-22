@@ -157,10 +157,48 @@ async fn main() {
 - `Skill` é uma capacidade carregada sob demanda. `discover_skills(dir)` lê os
   `*/SKILL.md` de um diretório.
 
+## Buscar numa lista
+
+O usuário escreve "camizeta basica" e o catálogo diz "Camiseta básica".
+`name_search_tool` recebe um índice de nomes e devolve ao modelo o nome, o valor e o
+motivo de cada achado.
+
+```rust
+use serde_json::{Map, json};
+use tempest_rust_sdk::agents::{
+    AgentContext, AgentTool, NameSearchToolOptions, name_search_tool,
+};
+use tempest_rust_sdk::text::FuzzyIndex;
+
+#[tokio::main(flavor = "current_thread")]
+async fn main() {
+    let products: FuzzyIndex<&str> =
+        FuzzyIndex::new([("Camiseta básica", "SKU-1"), ("Tênis de corrida", "SKU-2")]);
+    let tool: AgentTool = name_search_tool(
+        products,
+        NameSearchToolOptions {
+            name: "search_products".to_owned(),
+            description: "Busca um produto do catálogo pelo nome.".to_owned(),
+            ..NameSearchToolOptions::default()
+        },
+    );
+
+    let asked = Map::from_iter([("query".to_owned(), json!("camizeta basica"))]);
+    let found = tool.invoke(asked, AgentContext::default()).await.unwrap();
+    assert_eq!(found.text, "camiseta basica -> SKU-1 (score 0.93)");
+}
+```
+
+O índice pode ser um `FuzzyIndex` (grafia), um `SemanticNameIndex` (significado) ou
+um `HybridNameIndex` (os dois), estes do [RAG](rag.md). Com a feature `geo`,
+`municipality_search_tool` acha a cidade brasileira citada numa frase, sem rede. As
+duas aceitam até 2000 caracteres.
+
 ## Memória
 
 O bloco de anotações (`scratchpad_tools`) vive uma execução. Os fatos
-(`fact_tools`) ficam. A lembrança (`recall_prompt`) busca conversas parecidas.
+(`fact_tools`) ficam. A lembrança (`recall_prompt`) busca conversas
+parecidas: passe um `PgChatMemory`, que só lê as mensagens do usuário informado.
 
 ```rust
 use std::sync::Arc;
@@ -289,7 +327,9 @@ dizem. Trate cada um como entrada de um estranho.
 - **Tamanhos.** A saída de uma ferramenta é cortada em 100 mil caracteres, os
   arquivos de uma execução somam no máximo 64 MiB e uma busca traz até 50 itens.
 - **Moderação.** Com um `moderator`, o objetivo e cada texto do modelo passam por
-  ele antes de sair no stream ou no trace. Falhou ou demorou? Bloqueia.
+  ele antes de sair no stream ou no trace. Falhou ou demorou? Bloqueia. O
+  `RuleModerator::new(&termos)?` é a lista de bloqueio; ela pode vir do banco, e uma
+  acima de 16 MiB é um erro.
 - **Arquivos por HTTP.** Vão com `nosniff`. Um tipo que pode rodar script, como HTML
   e SVG, vira download.
 - **Fatos no prompt.** Cada um ocupa uma linha só, para um valor guardado não abrir
@@ -307,4 +347,3 @@ modelo. Ao escrever uma que abre, use o `EgressGuard` do
 - O stream termina com `AgentEvent::Finished`, que traz o `AgentRun`.
 - A tabela de execuções ganhou `run_id` e `owner`. As duas aceitam `NULL`: o SDK
   Python continua gravando na mesma tabela.
-- `search_tools` ainda não foi portado: depende da busca por nome do `genai::rag`.

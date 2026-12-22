@@ -74,6 +74,26 @@ impl<E: BaseAgentRunModel> fmt::Debug for DbAgentRunSink<E> {
     }
 }
 
+/// `text` without the NUL PostgreSQL refuses, which would leave the run out
+/// of the audit.
+fn storable(text: &str) -> String {
+    text.replace('\0', "\u{fffd}")
+}
+
+/// [`storable`] in every text of a document, keys included: `jsonb` refuses
+/// the NUL too.
+fn storable_json(value: Value) -> Value {
+    match value {
+        Value::String(text) => Value::String(storable(&text)),
+        Value::Array(items) => items.into_iter().map(storable_json).collect(),
+        Value::Object(entries) => entries
+            .into_iter()
+            .map(|(key, value)| (storable(&key), storable_json(value)))
+            .collect(),
+        other => other,
+    }
+}
+
 impl<E: BaseAgentRunModel> DbAgentRunSink<E> {
     /// A sink over the table of `E`.
     #[must_use]
@@ -84,7 +104,8 @@ impl<E: BaseAgentRunModel> DbAgentRunSink<E> {
         }
     }
 
-    /// The unsaved row of `run`: Python's `BaseAgentRunModel.from_run`.
+    /// The unsaved row of `run`: Python's `BaseAgentRunModel.from_run`. A NUL
+    /// in a text becomes `U+FFFD`: PostgreSQL would refuse the row.
     ///
     /// # Errors
     ///
@@ -97,8 +118,8 @@ impl<E: BaseAgentRunModel> DbAgentRunSink<E> {
             .collect();
         let mut row: E::ActiveModel = E::ActiveModel::default();
         set_column::<E, _>(&mut row, "agent", run.agent.as_str());
-        set_column::<E, _>(&mut row, "goal", run.goal.as_str());
-        set_column::<E, _>(&mut row, "output", run.output.as_str());
+        set_column::<E, _>(&mut row, "goal", storable(&run.goal));
+        set_column::<E, _>(&mut row, "output", storable(&run.output));
         set_column::<E, _>(&mut row, "stop_reason", run.stop_reason.value());
         set_column::<E, _>(&mut row, "seconds", run.seconds);
         set_column::<E, _>(
@@ -106,8 +127,12 @@ impl<E: BaseAgentRunModel> DbAgentRunSink<E> {
             "step_count",
             i32::try_from(run.steps.len()).unwrap_or(i32::MAX),
         );
-        set_column::<E, _>(&mut row, "steps", serde_json::to_value(&run.steps)?);
-        set_column::<E, _>(&mut row, "artifact_names", artifact_names);
+        set_column::<E, _>(
+            &mut row,
+            "steps",
+            storable_json(serde_json::to_value(&run.steps)?),
+        );
+        set_column::<E, _>(&mut row, "artifact_names", storable_json(artifact_names));
         set_column::<E, _>(&mut row, "run_id", run.run_id.as_str());
         set_column::<E, _>(&mut row, "owner", run.owner.clone());
         Ok(row)

@@ -19,6 +19,7 @@ use sea_orm::{
     ConnectionTrait, Database, DatabaseConnection, DbBackend, Statement, TransactionTrait,
 };
 use serde_json::{Value, json};
+use tempest_rust_sdk::agents::{RecallPromptOptions, recall_prompt};
 use tempest_rust_sdk::genai::GenAiError;
 use tempest_rust_sdk::genai::rag::{
     AnnIndex, Chunk, DEFAULT_VECTOR_TABLE, MemoryHit, MemoryMessage, MemorySearch, PgChatMemory,
@@ -373,6 +374,19 @@ async fn the_chat_memory_matches() {
         };
         let hits: Vec<MemoryHit> = chat.search(search).await.expect("search");
         assert_close(dump(&hits), &case["hits"], &["similarity", "score"]);
+    }
+    for case in list(&fixture["recalled"]) {
+        let recalled: String = recall_prompt(
+            &chat,
+            text(&case[1]),
+            text(&case[0]),
+            RecallPromptOptions {
+                top_k: size(&case[2]),
+                ..RecallPromptOptions::default()
+            },
+        )
+        .await;
+        assert_eq!(recalled, text(&case[3]), "{case}");
     }
     chat.delete_for_chat("ana", "c4").await.expect("delete");
     assert_eq!(memory_rows(&db).await, fixture["after_chat"]);

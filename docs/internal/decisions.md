@@ -5963,13 +5963,23 @@ ferramentas são escritos por um modelo que lê texto de terceiros.
 - **`fact_tools` recebe o `subject` por posição.** Quem chama escreve `Some(id)` ou
   `None`; esquecer não compila.
 - **Moderação em `genai/moderation.rs`**: `ModerationBackend`, `ModerationResult` e
-  `RuleModerator`. O classificador local fica fora (D9).
+  `RuleModerator`. O classificador local fica fora (D9). A lista de bloqueio é um
+  conjunto de termos normalizados, não uma regex: a alternância com *lookaround* do
+  `fancy-regex` estourava o limite de *backtracking* com 5 mil termos e uma mensagem
+  de 2 mil caracteres, e como falha bloqueia, barrava qualquer texto. `new` devolve
+  `Result`: acima de 16 MiB de termos é `GenAiError::Invalid`, sem mostrar nenhum.
+- **Busca em listas.** `name_search_tool` recebe um `NameIndex` (`Fuzzy`, `Semantic`
+  ou `Hybrid`), com `From` dos três índices. `municipality_search_tool` pede `geo` e
+  roda fora do executor. Contrato em `agents_search_contract.rs`.
+- **RAG nos agentes.** `WebSearch` implementa `SupportsWebRetrieve` (só os trechos do
+  buscador) e `PgChatMemory` implementa `SupportsMemorySearch`; o usuário é
+  argumento obrigatório e vai no `WHERE`.
 - **Imagem, fala, visão e web** entram como traits em `genai/media.rs`, com bytes,
   nunca caminho.
-- **Contrato** em `agents_contract.rs` e `agents_storage_contract.rs`. O que o Python
-  não faz está em `agents_limits.rs` e `agents_memory.rs`.
-- **Fora:** `search_tools.py`, que depende de `genai::rag::name_search`, e `metrics`
-  (`GenAIMetrics` não foi portado; o sink tem a duração).
+- **Contrato** em `agents_contract.rs` e `agents_storage_contract.rs`, as tabelas em
+  SQLite e PostgreSQL. O que o Python não faz está em `agents_limits.rs` e
+  `agents_memory.rs`.
+- **Fora:** `metrics` (`GenAIMetrics` não foi portado; o sink tem a duração).
 
 **Divergências conscientes.**
 
@@ -6006,10 +6016,19 @@ ferramentas são escritos por um modelo que lê texto de terceiros.
   11. `_mask_secrets` não mascara a senha de `redis://:senha@host`.
   12. `skill_from_markdown` corta no primeiro `---` em qualquer lugar: uma descrição
       `x --- y` perde o final, que vai para as instruções. Aqui o `---` é uma linha.
+- **Um NUL não tira a execução da auditoria.** O PostgreSQL recusa `\0` em texto e em
+  `jsonb`; basta um no objetivo ou no argumento de uma ferramenta para a linha não ser
+  gravada. O sink grava `U+FFFD` no lugar.
+- **Fato sem dono pode ter cópias**, e duas escritas que as travam em ordens
+  diferentes dão deadlock no PostgreSQL. O `DbFactStore` trava as cópias na ordem do
+  `id` e escreve só nelas; uma transação que o banco ainda assim desfizer é refeita.
 - **Tamanhos que o Python não limita:** saída de ferramenta (100 mil caracteres),
   artefatos de uma execução (64 MiB), arquivo lido por `PathRoot` (64 MiB), chave de
   fato (255) e valor de fato (4000). Os limites de saída, de artefatos e de valor de
   fato são opções.
+- **Buscas em listas:** o texto vai até 2000 caracteres e o `limit` do modelo até 50;
+  o Python não limita nenhum dos dois, e o custo da busca de municípios cresce com
+  cada palavra. Uma quebra de linha no nome ou no valor vira espaço.
 - **`PathRoot` lê os bytes** depois de resolver o caminho. O Python devolve o caminho,
   que o backend abre mais tarde.
 - `max_steps`, `max_tool_calls`, `max_rounds` e `max_runs` são `NonZeroUsize`; os
@@ -6031,6 +6050,4 @@ doc das duas línguas. Artefatos não vão para a tabela, só o nome.
 **Consequências.** `agent_runs` criada pelo Python precisa de
 `ALTER TABLE agent_runs ADD COLUMN run_id VARCHAR(64)` e
 `ADD COLUMN owner VARCHAR(255)` antes de o Rust gravar nela. O `mcp` monta as
-ferramentas dele sobre `AgentTool` e `genai::Tool`. Depois do merge com o
-`genai::rag` (D124), faltam `impl SupportsWebRetrieve for WebSearch`,
-`impl SupportsMemorySearch for PgChatMemory` e o `search_tools`.
+ferramentas dele sobre `AgentTool` e `genai::Tool`.

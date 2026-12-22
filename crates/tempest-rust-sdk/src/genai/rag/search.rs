@@ -9,7 +9,7 @@ use super::context::{ContextOptions, build_context};
 use super::error::RagError;
 use super::extract::{ContentExtractor, DEFAULT_EXTRACT_CONCURRENCY, ExtractionResult};
 use super::schemas::SearchResult;
-use crate::genai::GenAiFuture;
+use crate::genai::{GenAiFuture, SupportsWebRetrieve};
 use crate::http_client::{HttpClient, HttpClientError, HttpResponse, RequestOptions};
 use crate::python::{is_truthy, str_value};
 use crate::schemas::parse_input;
@@ -254,5 +254,23 @@ impl WebSearch {
             }
         }
         Ok(build_context(query, &results, options.context))
+    }
+}
+
+/// The snippets of the search engine, with the default
+/// [`WebRetrieveOptions`]: no page is fetched.
+impl SupportsWebRetrieve for WebSearch {
+    fn retrieve<'a>(&'a self, query: &'a str, max_results: usize) -> GenAiFuture<'a, String> {
+        Box::pin(async move {
+            Ok(Self::retrieve(
+                self,
+                query,
+                WebRetrieveOptions {
+                    max_results,
+                    ..WebRetrieveOptions::default()
+                },
+            )
+            .await?)
+        })
     }
 }

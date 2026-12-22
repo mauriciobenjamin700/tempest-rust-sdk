@@ -7,7 +7,8 @@
 //! - Tools: [`typed_tool`] from a struct of arguments, [`AgentTool`] by
 //!   hand, and the ready ones ([`save_artifact_tool`], [`retrieve_tool`],
 //!   [`web_search_tool`], [`generate_image_tool`], [`describe_image_tool`],
-//!   [`transcribe_audio_tool`], [`speak_tool`]).
+//!   [`transcribe_audio_tool`], [`speak_tool`], [`name_search_tool`] and,
+//!   with `geo`, `municipality_search_tool`).
 //! - Answers with a shape: [`run_structured`].
 //! - Loops over a whole agent: [`run_until`] and [`refine`].
 //! - Delegation: [`agent_tool`] and [`team_tools`].
@@ -31,6 +32,8 @@ mod failure;
 mod json_text;
 mod memory;
 mod multi;
+#[cfg(feature = "geo")]
+mod municipality_tool;
 mod path_root;
 mod repeat;
 #[cfg(all(feature = "api", feature = "sse"))]
@@ -39,6 +42,7 @@ mod run_loop;
 #[cfg(feature = "db")]
 mod run_table;
 mod schemas;
+mod search_tools;
 mod skills;
 mod storage;
 mod structured;
@@ -67,6 +71,8 @@ pub use memory::{
     scratchpad_tools,
 };
 pub use multi::{AgentToolOptions, DEFAULT_MAX_DEPTH, agent_tool, team_tools};
+#[cfg(feature = "geo")]
+pub use municipality_tool::{MunicipalitySearchToolOptions, municipality_search_tool};
 pub use path_root::{MAX_PATH_FILE_BYTES, PathRoot};
 pub use repeat::{
     APPROVAL_TOKEN, DEFAULT_CRITIC_PROMPT, LoopFeedback, LoopIteration, LoopResult, RefineOptions,
@@ -82,6 +88,7 @@ pub use run_table::{AgentTable, BaseAgentRunModel, DbAgentRunSink};
 pub use schemas::{
     AgentArtifact, AgentBudget, AgentRun, AgentStep, StepKindEnum, StopReasonEnum, ToolResult,
 };
+pub use search_tools::{NameIndex, NameSearchToolOptions, name_search_tool};
 pub use skills::{
     LOAD_SKILL_TOOL, Skill, SkillFileError, discover_skills, load_skill_tool, loaded_skills,
     skill_from_markdown, skills_prompt,

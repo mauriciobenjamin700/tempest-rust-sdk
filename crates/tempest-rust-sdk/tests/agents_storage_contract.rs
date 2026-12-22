@@ -3,11 +3,14 @@
 //!
 //! `tests/fixtures/agents_storage.json` is recorded by
 //! `scripts/python_agents_storage_fixtures.py`. The tests at the end cover
-//! what Python v1.0.0 does not do.
+//! what Python v1.0.0 does not do. Every test over the tables runs on `SQLite`
+//! and on the disposable PostgreSQL of `scripts/with_postgres.sh`
+//! (`TEMPEST_TEST_POSTGRES_URL`); `make test` starts it.
 #![cfg(all(
     feature = "api",
     feature = "sse",
     feature = "sqlite",
+    feature = "postgres",
     feature = "cache"
 ))]
 
@@ -24,16 +27,16 @@ use axum::http::request::Parts;
 use axum::http::{HeaderMap, Request, StatusCode};
 use fancy_regex::Regex;
 use sea_orm::entity::prelude::*;
-use sea_orm::{ConnectionTrait, DbBackend, IntoActiveModel, QueryOrder, Schema, Set};
+use sea_orm::{ConnectionTrait, Database, IntoActiveModel, QueryOrder, Schema, Set};
 use serde_json::{Value, json};
 use tempest_rust_sdk::AppError;
 use tempest_rust_sdk::agents::{
     Agent, AgentArtifact, AgentContext, AgentFactory, AgentOptions, AgentOwner, AgentRouterOptions,
-    AgentRunSink, AgentTool, AgentToolOptions, DEFAULT_FACT_PREFIX, DbAgentRunSink, DbFactStore,
-    Fact, FactStore, FactToolsOptions, InMemoryAgentRunSink, InMemoryFactStore,
-    RecallPromptOptions, RedisFactStore, SupportsMemorySearch, ToolError, ToolResult, agent_tool,
-    fact_indexes, fact_tools, facts_prompt, make_agent_router, recall_prompt, scratchpad,
-    scratchpad_tools,
+    AgentRun, AgentRunSink, AgentStep, AgentTool, AgentToolOptions, DEFAULT_FACT_PREFIX,
+    DbAgentRunSink, DbFactStore, Fact, FactStore, FactToolsOptions, InMemoryAgentRunSink,
+    InMemoryFactStore, RecallPromptOptions, RedisFactStore, StepKindEnum, SupportsMemorySearch,
+    ToolError, ToolResult, agent_tool, fact_indexes, fact_tools, facts_prompt, make_agent_router,
+    recall_prompt, scratchpad, scratchpad_tools,
 };
 use tempest_rust_sdk::api::{ExceptionHandlerOptions, register_exception_handlers};
 use tempest_rust_sdk::cache::{AsyncRedisManager, redis};
@@ -72,19 +75,48 @@ fn fixtures() -> Value {
     serde_json::from_str(include_str!("fixtures/agents_storage.json")).expect("fixture")
 }
 
-async fn database() -> DatabaseConnection {
-    let manager: AsyncDatabaseManager =
-        AsyncDatabaseManager::new("sqlite+aiosqlite:///:memory:", DatabaseOptions::default());
-    manager.connect().await.expect("connects");
-    let db: DatabaseConnection = manager.connection().expect("connection");
-    let schema: Schema = Schema::new(DbBackend::Sqlite);
+async fn create_tables(db: &DatabaseConnection) {
+    let schema: Schema = Schema::new(db.get_database_backend());
     db.execute(&schema.create_table_from_entity(fact::Entity))
         .await
         .expect("facts");
     db.execute(&schema.create_table_from_entity(run::Entity))
         .await
         .expect("runs");
-    db
+}
+
+/// The two tables on `SQLite` and in a fresh PostgreSQL database, dropped by
+/// the next test of the same `name`.
+async fn databases(name: &str) -> [DatabaseConnection; 2] {
+    let manager: AsyncDatabaseManager =
+        AsyncDatabaseManager::new("sqlite+aiosqlite:///:memory:", DatabaseOptions::default());
+    manager.connect().await.expect("connects");
+    let sqlite: DatabaseConnection = manager.connection().expect("connection");
+
+    let url: String = std::env::var("TEMPEST_TEST_POSTGRES_URL")
+        .expect("TEMPEST_TEST_POSTGRES_URL: run through make test (scripts/with_postgres.sh)");
+    let admin: DatabaseConnection = Database::connect(&url).await.expect("admin connects");
+    let database: String = format!("trs_agents_{name}");
+    for sql in [
+        format!("DROP DATABASE IF EXISTS {database} WITH (FORCE)"),
+        format!("CREATE DATABASE {database}"),
+    ] {
+        admin.execute_unprepared(&sql).await.expect("database");
+    }
+    let base: &str = url.rsplit_once('/').expect("database in URL").0;
+    let postgres: DatabaseConnection = Database::connect(format!("{base}/{database}"))
+        .await
+        .expect("connects");
+    for db in [&sqlite, &postgres] {
+        create_tables(db).await;
+    }
+    [sqlite, postgres]
+}
+
+async fn index_facts(db: &DatabaseConnection) {
+    for index in fact_indexes::<fact::Entity>() {
+        db.execute(&index).await.expect("index");
+    }
 }
 
 async fn outcome(tools: &[AgentTool], call: &Value, context: &AgentContext) -> Value {
@@ -250,32 +282,31 @@ async fn fact_stores_match_python() {
     )
     .await;
 
-    let db: DatabaseConnection = database().await;
-    for index in fact_indexes::<fact::Entity>() {
-        db.execute(&index).await.expect("index");
-    }
-    operate(
-        &DbFactStore::<fact::Entity>::new(db.clone()),
-        &expected["database"]["operations"],
-        now,
-    )
-    .await;
-    let rows: Value = fact::Entity::find()
-        .order_by_asc(fact::Column::CreatedAt)
-        .all(&db)
-        .await
-        .expect("rows")
-        .into_iter()
-        .map(|row| {
-            json!({
-                "key": row.key,
-                "value": row.value,
-                "subject": row.subject,
-                "written_at": now,
+    for db in databases("facts").await {
+        index_facts(&db).await;
+        operate(
+            &DbFactStore::<fact::Entity>::new(db.clone()),
+            &expected["database"]["operations"],
+            now,
+        )
+        .await;
+        let rows: Value = fact::Entity::find()
+            .order_by_asc(fact::Column::CreatedAt)
+            .all(&db)
+            .await
+            .expect("rows")
+            .into_iter()
+            .map(|row| {
+                json!({
+                    "key": row.key,
+                    "value": row.value,
+                    "subject": row.subject,
+                    "written_at": now,
+                })
             })
-        })
-        .collect();
-    assert_eq!(rows, expected["database"]["facts"]);
+            .collect();
+        assert_eq!(rows, expected["database"]["facts"]);
+    }
 }
 
 #[tokio::test]
@@ -344,55 +375,56 @@ fn artist(script: &Value, sink: Arc<dyn AgentRunSink>) -> Agent {
 #[tokio::test]
 async fn run_rows_match_python_and_know_their_owner() {
     let expected: Value = fixtures()["database"]["runs"].take();
-    let db: DatabaseConnection = database().await;
-    let sink: DbAgentRunSink<run::Entity> = DbAgentRunSink::new(db.clone());
-    let agent: Agent = artist(
-        &json!([
-            says(
-                "Desenhando.",
-                &[("draw", json!({})), ("echo", json!({"text": "olá"}))]
-            ),
-            says("Pronto.", &[]),
-            says("", &[]),
-        ]),
-        Arc::new(sink.clone()),
-    );
-    let first = agent
-        .run(" Desenhe. ", AgentContext::for_owner("ana"))
-        .await;
-    agent.run(" Desenhe. ", AgentContext::default()).await;
-    let rows: Vec<run::Model> = run::Entity::find()
-        .order_by_asc(run::Column::CreatedAt)
-        .all(&db)
-        .await
-        .expect("rows");
-    let shown: Value = rows
-        .iter()
-        .map(|row| {
-            json!({
-                "agent": row.agent,
-                "goal": row.goal,
-                "output": row.output,
-                "stop_reason": row.stop_reason,
-                "seconds": row.seconds,
-                "step_count": row.step_count,
-                "steps": row.steps,
-                "artifact_names": row.artifact_names,
-            })
-        })
-        .collect();
-    let shown: Value = serde_json::from_str(&still(&shown.to_string())).expect("JSON");
-    assert_eq!(shown, expected);
-    let mine: Vec<run::Model> = sink.recent_of(Some("ana"), 10).await.expect("rows");
-    assert_eq!(mine.len(), 1);
-    assert_eq!(mine[0].run_id.as_deref(), Some(first.run_id.as_str()));
-    assert_eq!(sink.recent_of(None, 10).await.expect("rows").len(), 1);
-    assert!(
-        sink.recent_of(Some("bia"), 10)
+    for db in databases("runs").await {
+        let sink: DbAgentRunSink<run::Entity> = DbAgentRunSink::new(db.clone());
+        let agent: Agent = artist(
+            &json!([
+                says(
+                    "Desenhando.",
+                    &[("draw", json!({})), ("echo", json!({"text": "olá"}))]
+                ),
+                says("Pronto.", &[]),
+                says("", &[]),
+            ]),
+            Arc::new(sink.clone()),
+        );
+        let first = agent
+            .run(" Desenhe. ", AgentContext::for_owner("ana"))
+            .await;
+        agent.run(" Desenhe. ", AgentContext::default()).await;
+        let rows: Vec<run::Model> = run::Entity::find()
+            .order_by_asc(run::Column::CreatedAt)
+            .all(&db)
             .await
-            .expect("rows")
-            .is_empty()
-    );
+            .expect("rows");
+        let shown: Value = rows
+            .iter()
+            .map(|row| {
+                json!({
+                    "agent": row.agent,
+                    "goal": row.goal,
+                    "output": row.output,
+                    "stop_reason": row.stop_reason,
+                    "seconds": row.seconds,
+                    "step_count": row.step_count,
+                    "steps": row.steps,
+                    "artifact_names": row.artifact_names,
+                })
+            })
+            .collect();
+        let shown: Value = serde_json::from_str(&still(&shown.to_string())).expect("JSON");
+        assert_eq!(shown, expected);
+        let mine: Vec<run::Model> = sink.recent_of(Some("ana"), 10).await.expect("rows");
+        assert_eq!(mine.len(), 1);
+        assert_eq!(mine[0].run_id.as_deref(), Some(first.run_id.as_str()));
+        assert_eq!(sink.recent_of(None, 10).await.expect("rows").len(), 1);
+        assert!(
+            sink.recent_of(Some("bia"), 10)
+                .await
+                .expect("rows")
+                .is_empty()
+        );
+    }
 }
 
 fn page() -> AgentTool {
@@ -548,7 +580,7 @@ async fn http_answers_match_python() {
 #[tokio::test]
 async fn a_media_type_that_is_no_header_is_a_download() {
     let store: Arc<InMemoryAgentRunSink> = Arc::new(InMemoryAgentRunSink::default());
-    let mut run = tempest_rust_sdk::agents::AgentRun::new("Draw.", "agent");
+    let mut run = AgentRun::new("Draw.", "agent");
     for (name, media_type) in [
         ("a", "image/png\r\nset-cookie: a=b"),
         ("b.svg", "image/svg+xml"),
@@ -578,47 +610,150 @@ async fn a_media_type_that_is_no_header_is_a_download() {
 /// two rows after two writes at once, and its store then raises for ever.
 #[tokio::test]
 async fn a_fact_written_twice_is_still_one_fact() {
-    let db: DatabaseConnection = database().await;
-    let store: DbFactStore<fact::Entity> = DbFactStore::new(db.clone());
-    for subject in [None, Some("ana")] {
-        store.put("plan", "pro", subject).await.expect("stored");
-        let first: fact::Model = fact::Entity::find()
-            .order_by_desc(fact::Column::CreatedAt)
-            .one(&db)
-            .await
-            .expect("reads")
-            .expect("a row");
-        let mut copy: fact::ActiveModel = first.into_active_model().reset_all();
-        copy.id = Set(Uuid::new_v4());
-        copy.value = Set("old".to_owned());
-        copy.written_at = Set(1.0);
-        copy.insert(&db).await.expect("stored");
-        let read = store.get("plan", subject).await.expect("reads");
-        assert_eq!(read.expect("a fact").value, "pro");
-        assert_eq!(store.all(subject).await.expect("reads").len(), 1);
-        store.put("plan", "free", subject).await.expect("stored");
-        let read = store.all(subject).await.expect("reads");
-        assert_eq!(read[0].value, "free");
-        assert!(store.forget("plan", subject).await.expect("deletes"));
-        assert!(store.get("plan", subject).await.expect("reads").is_none());
+    for db in databases("copies").await {
+        let store: DbFactStore<fact::Entity> = DbFactStore::new(db.clone());
+        for subject in [None, Some("ana")] {
+            store.put("plan", "pro", subject).await.expect("stored");
+            let first: fact::Model = fact::Entity::find()
+                .order_by_desc(fact::Column::CreatedAt)
+                .one(&db)
+                .await
+                .expect("reads")
+                .expect("a row");
+            let mut copy: fact::ActiveModel = first.into_active_model().reset_all();
+            copy.id = Set(Uuid::new_v4());
+            copy.value = Set("old".to_owned());
+            copy.written_at = Set(1.0);
+            copy.insert(&db).await.expect("stored");
+            let read = store.get("plan", subject).await.expect("reads");
+            assert_eq!(read.expect("a fact").value, "pro");
+            assert_eq!(store.all(subject).await.expect("reads").len(), 1);
+            store.put("plan", "free", subject).await.expect("stored");
+            let read = store.all(subject).await.expect("reads");
+            assert_eq!(read[0].value, "free");
+            assert!(store.forget("plan", subject).await.expect("deletes"));
+            assert!(store.get("plan", subject).await.expect("reads").is_none());
+        }
     }
 }
 
 #[tokio::test]
 async fn writes_at_once_leave_one_row_under_the_index() {
-    let db: DatabaseConnection = database().await;
-    for index in fact_indexes::<fact::Entity>() {
-        db.execute(&index).await.expect("index");
+    for db in databases("writes").await {
+        index_facts(&db).await;
+        let store: DbFactStore<fact::Entity> = DbFactStore::new(db.clone());
+        let writes = (0..8).map(|number| {
+            let store: DbFactStore<fact::Entity> = store.clone();
+            tokio::spawn(async move { store.put("plan", &number.to_string(), Some("ana")).await })
+        });
+        for write in writes.collect::<Vec<_>>() {
+            write.await.expect("joins").expect("stored");
+        }
+        assert_eq!(fact::Entity::find().count(&db).await.expect("counts"), 1);
     }
-    let store: DbFactStore<fact::Entity> = DbFactStore::new(db.clone());
-    let writes = (0..8).map(|number| {
-        let store: DbFactStore<fact::Entity> = store.clone();
-        tokio::spawn(async move { store.put("plan", &number.to_string(), Some("ana")).await })
-    });
-    for write in writes.collect::<Vec<_>>() {
-        write.await.expect("joins").expect("stored");
+}
+
+/// Without a subject no index stands in the way (two `NULL`s differ): the
+/// copies read as one fact, and one `forget` removes them all.
+#[tokio::test]
+async fn writes_and_deletes_at_once_never_fail() {
+    for db in databases("races").await {
+        index_facts(&db).await;
+        let store: DbFactStore<fact::Entity> = DbFactStore::new(db);
+        for subject in [None, Some("ana")] {
+            let turns = (0..60).map(|number| {
+                let store: DbFactStore<fact::Entity> = store.clone();
+                tokio::spawn(async move {
+                    if number % 3 == 0 {
+                        store.forget("plan", subject).await.map(|_| ())
+                    } else {
+                        store
+                            .put("plan", &number.to_string(), subject)
+                            .await
+                            .map(|_| ())
+                    }
+                })
+            });
+            for turn in turns.collect::<Vec<_>>() {
+                turn.await.expect("joins").expect("no failure");
+            }
+            store.put("plan", "last", subject).await.expect("stored");
+            let known: Vec<Fact> = store.all(subject).await.expect("reads");
+            assert_eq!(known.len(), 1);
+            assert_eq!(known[0].value, "last");
+            store.forget("plan", subject).await.expect("deletes");
+            assert!(store.all(subject).await.expect("reads").is_empty());
+        }
     }
-    assert_eq!(fact::Entity::find().count(&db).await.expect("counts"), 1);
+}
+
+/// Without a subject the index lets copies of a fact exist. Writers and
+/// deleters lock them in the order they find them, and each write moves a
+/// copy, so PostgreSQL has deadlocks to undo here.
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn copies_written_and_deleted_at_once_never_fail() {
+    for db in databases("copy_races").await {
+        let store: DbFactStore<fact::Entity> = DbFactStore::new(db.clone());
+        for round in 0..20 {
+            let mut turns = Vec::new();
+            for number in 0..12 {
+                fact::ActiveModel {
+                    key: Set("plan".to_owned()),
+                    value: Set("copy".to_owned()),
+                    subject: Set(None),
+                    written_at: Set(f64::from(number)),
+                    ..Default::default()
+                }
+                .insert(&db)
+                .await
+                .expect("a copy");
+            }
+            for number in 0..24 {
+                let store: DbFactStore<fact::Entity> = store.clone();
+                turns.push(tokio::spawn(async move {
+                    if number % 6 == 5 {
+                        store.forget("plan", None).await.map(|_| ())
+                    } else {
+                        store.put("plan", "new", None).await.map(|_| ())
+                    }
+                }));
+            }
+            for turn in turns {
+                let ended = turn.await.expect("joins");
+                assert!(ended.is_ok(), "round {round}: {ended:?}");
+            }
+        }
+    }
+}
+
+/// PostgreSQL refuses a NUL in a text, so one in the goal would leave the run
+/// out of the audit.
+#[tokio::test]
+async fn a_nul_does_not_keep_a_run_out_of_the_table() {
+    for db in databases("nul").await {
+        let sink: DbAgentRunSink<run::Entity> = DbAgentRunSink::new(db);
+        let mut run = AgentRun::new("Go\0.", "agent");
+        run.owner = Some("ana".to_owned());
+        run.output = "Do\0ne".to_owned();
+        run.steps = vec![AgentStep {
+            index: 0,
+            kind: StepKindEnum::Tool,
+            name: "echo".to_owned(),
+            arguments: object(&json!({"text": "a\0b"})).into_iter().collect(),
+            output: "a\0b".to_owned(),
+            artifacts: Vec::new(),
+            error: None,
+            seconds: 0.0,
+            from_text: false,
+            agent: None,
+            children: Vec::new(),
+        }];
+        run.artifacts = vec![AgentArtifact::new("a\0b", "text/plain", "x")];
+        sink.record(&run).await.expect("kept");
+        let kept: Vec<run::Model> = sink.recent_of(Some("ana"), 10).await.expect("rows");
+        assert_eq!(kept[0].goal, "Go\u{fffd}.");
+        assert_eq!(kept[0].output, "Do\u{fffd}ne");
+    }
 }
 
 #[tokio::test]

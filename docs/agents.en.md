@@ -155,6 +155,43 @@ async fn main() {
 - `Skill` is a capability loaded on demand. `discover_skills(dir)` reads the
   `*/SKILL.md` of a directory.
 
+## Search a list
+
+The user writes "runing shoes" and the catalog says "Running shoes".
+`name_search_tool` takes an index of names and gives the model the name, the value
+and the reason of every match.
+
+```rust
+use serde_json::{Map, json};
+use tempest_rust_sdk::agents::{
+    AgentContext, AgentTool, NameSearchToolOptions, name_search_tool,
+};
+use tempest_rust_sdk::text::FuzzyIndex;
+
+#[tokio::main(flavor = "current_thread")]
+async fn main() {
+    let products: FuzzyIndex<&str> =
+        FuzzyIndex::new([("Running shoes", "SKU-1"), ("Basic T-shirt", "SKU-2")]);
+    let tool: AgentTool = name_search_tool(
+        products,
+        NameSearchToolOptions {
+            name: "search_products".to_owned(),
+            description: "Finds a product of the catalog by name.".to_owned(),
+            ..NameSearchToolOptions::default()
+        },
+    );
+
+    let asked = Map::from_iter([("query".to_owned(), json!("runing shoes"))]);
+    let found = tool.invoke(asked, AgentContext::default()).await.unwrap();
+    assert_eq!(found.text, "running shoes -> SKU-1 (score 0.92)");
+}
+```
+
+The index can be a `FuzzyIndex` (spelling), a `SemanticNameIndex` (meaning) or a
+`HybridNameIndex` (both), the last two from [RAG](rag.md). With the `geo` feature,
+`municipality_search_tool` finds the Brazilian city a sentence mentions, with no
+network. Both take up to 2000 characters.
+
 ## Memory
 
 The scratchpad (`scratchpad_tools`) lives for one run. Facts (`fact_tools`) stay.
@@ -288,6 +325,8 @@ Treat each one as input from a stranger.
   run add up to 64 MiB at most and a search brings up to 50 items.
 - **Moderation.** With a `moderator`, the goal and every text of the model go through
   it before they reach the stream or the trace. It failed or took too long? Blocked.
+  `RuleModerator::new(&terms)?` is the block list; it can come from the database, and
+  one above 16 MiB is an error.
 - **Files over HTTP.** They go with `nosniff`. A type that can run a script, such as
   HTML and SVG, is a download.
 - **Facts in the prompt.** Each takes a single line, so a stored value cannot open a
@@ -305,4 +344,3 @@ write one that does, use the `EgressGuard` of the [HTTP client](http-client.md).
 - The stream ends with `AgentEvent::Finished`, which carries the `AgentRun`.
 - The table of runs gained `run_id` and `owner`. Both accept `NULL`: the Python SDK
   keeps writing to the same table.
-- `search_tools` is not ported yet: it needs the name search of `genai::rag`.

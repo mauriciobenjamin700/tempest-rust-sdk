@@ -22,6 +22,7 @@ use axum::http::Response;
 use futures_util::stream;
 use genai_rag_support::{dump, list, size, text};
 use serde_json::{Value, json};
+use tempest_rust_sdk::genai::SupportsWebRetrieve;
 use tempest_rust_sdk::genai::rag::{
     ContentExtractor, ContentExtractorOptions, ContextOptions, DEFAULT_EXTRACT_CONCURRENCY,
     ExtractionResult, REDIRECT_STATUSES, RagError, SearchResult, SearxngBackend,
@@ -470,6 +471,13 @@ async fn web_search_blocks_match() {
             },
         ),
     ];
+    let through_the_trait: String = SupportsWebRetrieve::retrieve(&web, "PIX?", 5)
+        .await
+        .expect("block");
+    assert_eq!(
+        through_the_trait.replace(&content.url, "http://pages.local"),
+        fixture["web"]["snippets"]
+    );
     for (name, options) in cases {
         let block: String = web.retrieve("PIX?", options).await.expect("block");
         assert_eq!(

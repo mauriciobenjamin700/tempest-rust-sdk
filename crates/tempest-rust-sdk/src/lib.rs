@@ -86,7 +86,8 @@
 //! pgvector behind `db`. The agent loop over those backends (typed tools,
 //! delegation, structured answers, skills, memory, ready tools) lives under
 //! `tempest_rust_sdk::agents`, always compiled, with the tables behind `db`,
-//! the Redis facts behind `cache` and the router behind `api` + `sse`.
+//! the Redis facts behind `cache`, the municipality search behind `geo` and
+//! the router behind `api` + `sse`.
 
 extern crate self as tempest_rust_sdk;
 
