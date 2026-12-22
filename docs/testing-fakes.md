@@ -27,6 +27,11 @@ feature da integração dele também está ligada:
 | `FakeRoutingBackend` | `geo` | `RoutingBackend` |
 | `FakePlacesBackend` | `geo` | `PlacesBackend`, `BoundingBoxPlacesBackend` |
 | `FakeGmapsScraperClient` | `geo`, `http` | `PlacesBackend`, ou `GmapsScraperClient` por `client()` |
+| `FakeTextBackend` | nenhuma | `TextBackend`, `ChatBackend` |
+| `FakeToolStreamingBackend` | nenhuma | `ToolCallingBackend`, `ToolStreamingBackend` |
+| `FakeStructuredBackend` | nenhuma | `StructuredTextBackend` |
+| `FakeModerationBackend` | nenhuma | `ModerationBackend` |
+| `FakeWebSearchBackend` | `http` | `WebSearchBackend` |
 
 ## Quando a aplicação recebe um trait
 
@@ -161,6 +166,46 @@ assert_eq!(storage.objects()["a.txt"], "hello");
 
 `FakeEmailUtilsOptions::template_dir` aponta para os seus templates:
 `render_template` gera o mesmo HTML de produção.
+
+## Modelos de linguagem
+
+`FakeTextBackend` responde da fila de `queue` e, vazia, ecoa o prompt
+(`"[fake] ..."`). O stream sai palavra por palavra. `FakeToolStreamingBackend`
+também sabe pedir ferramentas:
+
+```rust
+use serde_json::json;
+use tempest_rust_sdk::genai::{ChatMessage, GenAiError, GenerationOptions, TextBackend, ToolCall};
+use tempest_rust_sdk::testing::fakes::FakeToolStreamingBackend;
+
+async fn asks_for_a_tool(backend: &dyn TextBackend, question: &str) -> Result<bool, GenAiError> {
+    let Some(caller) = backend.tool_calling() else {
+        return Ok(false);
+    };
+    let reply = caller
+        .chat_with_tools(&[ChatMessage::user(question)], &[], GenerationOptions::default())
+        .await?;
+    Ok(!reply.tool_calls.is_empty())
+}
+
+# tokio::runtime::Runtime::new().unwrap().block_on(async {
+let fake = FakeToolStreamingBackend::default();
+let call = ToolCall::from_value(&json!({"function": {"name": "clock", "arguments": {}}}));
+fake.queue_tool_calls([call], "");
+fake.queue(["São 10h."]);
+
+assert!(asks_for_a_tool(&fake, "Que horas são?").await.unwrap());
+assert!(!asks_for_a_tool(&fake, "Obrigado").await.unwrap());
+assert_eq!(fake.prompts(), ["Que horas são?", "Obrigado"]);
+# });
+```
+
+`FakeStructuredBackend` devolve os structs que você enfileirou, validados pelo
+`Schema`. Não há resposta padrão: com a fila vazia, a chamada falha e diz qual
+struct faltou. Ele também tem o `generate_structured` do `OllamaGenerator`.
+`FakeModerationBackend` marca os textos com os trechos que você deu a `flag` ou
+`flag_as`, e deixa passar os outros. `FakeWebSearchBackend` devolve o que `add_results` guardou para
+aquela pergunta, e nada para as outras.
 
 ## Webhooks do WhatsApp
 

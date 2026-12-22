@@ -11,6 +11,8 @@ use super::requests::{Call, Endpoint, Engine, messages_key};
 use super::schema::require_every_property;
 use super::stream::{event_stream, text_stream};
 use super::{Body, DEFAULT_OLLAMA_URL, DEFAULT_TIMEOUT, KeepAlive, OllamaError, ThinkLevel};
+#[cfg(feature = "prometheus")]
+use crate::genai::GenAiMetrics;
 use crate::genai::{
     ChatBackend, ChatMessage, ChatStreamEvent, ChatStreamingBackend, GenAiError, GenAiFuture,
     GenAiSpan, GenAiStream, GenerationCache, GenerationConfig, GenerationOptions,
@@ -55,6 +57,10 @@ pub struct OllamaGeneratorOptions {
     /// ([`ContextExceeded`](super::OllamaErrorKind::ContextExceeded))
     /// instead of cutting it. `None` is the daemon's default, `true`.
     pub truncate: Option<bool>,
+    /// Where to record each call that is not a stream: `generate` for a
+    /// prompt, `chat` for a conversation. A reply from the cache is no call.
+    #[cfg(feature = "prometheus")]
+    pub metrics: Option<GenAiMetrics>,
 }
 
 impl OllamaGeneratorOptions {
@@ -74,6 +80,8 @@ impl OllamaGeneratorOptions {
             options: Map::new(),
             think: None,
             truncate: None,
+            #[cfg(feature = "prometheus")]
+            metrics: None,
         }
     }
 }
@@ -164,6 +172,8 @@ impl OllamaGenerator {
                 truncate: options.truncate,
                 generation_cache: options.generation_cache,
                 loaded_num_ctx: OnceLock::new(),
+                #[cfg(feature = "prometheus")]
+                metrics: options.metrics,
             }),
         })
     }

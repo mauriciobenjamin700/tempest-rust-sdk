@@ -33,11 +33,12 @@ pub(super) enum TableKind {
     ZapDelivery,
     AgentFact,
     AgentRun,
+    AiUsage,
 }
 
 impl TableKind {
     /// The `#[model]` keyword of each kind.
-    const KEYWORDS: [(&'static str, Self); 22] = [
+    const KEYWORDS: [(&'static str, Self); 23] = [
         ("audit_log", Self::AuditLog),
         ("outbox", Self::Outbox),
         ("webhook_event", Self::WebhookEvent),
@@ -60,6 +61,7 @@ impl TableKind {
         ("zap_delivery", Self::ZapDelivery),
         ("agent_fact", Self::AgentFact),
         ("agent_run", Self::AgentRun),
+        ("ai_usage", Self::AiUsage),
     ];
 
     /// The kind a `#[model]` keyword names.
@@ -206,6 +208,7 @@ pub(super) fn table_fields(
         TableKind::AgentFact | TableKind::AgentRun => {
             fields.extend(agent_fields(kind, &json)?);
         }
+        TableKind::AiUsage => fields.extend(ai_usage_fields(&uuid)?),
     }
     Ok(fields)
 }
@@ -447,6 +450,65 @@ fn agent_fields(kind: TableKind, json: &TokenStream2) -> syn::Result<Vec<Field>>
     })
 }
 
+/// The columns of `BaseAIUsageModel`.
+fn ai_usage_fields(uuid: &TokenStream2) -> syn::Result<Vec<Field>> {
+    Ok(vec![
+        field(
+            quote! { #[doc = "Who the call is billed to; `None` for system calls."] #[sea_orm(indexed, nullable)] pub subject_id: Option<#uuid> },
+        )?,
+        field(
+            quote! { #[doc = "Which capability spent it; `None` on duration-only rows."] #[sea_orm(indexed, nullable, column_type = "String(StringLen::N(64))")] pub service: Option<String> },
+        )?,
+        field(
+            quote! { #[doc = "Which model answered."] #[sea_orm(nullable, column_type = "String(StringLen::N(128))")] pub model: Option<String> },
+        )?,
+        field(quote! { #[doc = "Prompt tokens."] pub input_tokens: i32 })?,
+        field(quote! { #[doc = "Generated tokens."] pub output_tokens: i32 })?,
+        field(quote! { #[doc = "Tokens the provider bills for the call."] pub total_tokens: i32 })?,
+        field(
+            quote! { #[doc = "Wall-clock seconds, for local inference with no token bill."] #[sea_orm(nullable)] pub duration_seconds: Option<f64> },
+        )?,
+        field(
+            quote! { #[doc = "Cached-prefix slice of `input_tokens`; `None` on rows older than the column."] #[sea_orm(nullable)] pub cache_hit_tokens: Option<i32> },
+        )?,
+    ])
+}
+
+/// `impl BaseAiUsageModel for Entity`, for `#[model(ai_usage)]`.
+fn ai_usage_impl() -> TokenStream2 {
+    quote! {
+        impl ::tempest_rust_sdk::genai::BaseAiUsageModel for Entity {
+            fn subject_id_column() -> Column {
+                Column::SubjectId
+            }
+
+            fn service_column() -> Column {
+                Column::Service
+            }
+
+            fn input_tokens_column() -> Column {
+                Column::InputTokens
+            }
+
+            fn output_tokens_column() -> Column {
+                Column::OutputTokens
+            }
+
+            fn total_tokens_column() -> Column {
+                Column::TotalTokens
+            }
+
+            fn duration_seconds_column() -> Column {
+                Column::DurationSeconds
+            }
+
+            fn cache_hit_tokens_column() -> Column {
+                Column::CacheHitTokens
+            }
+        }
+    }
+}
+
 /// The marker trait `impl` of an SDK table kind.
 pub(super) fn table_impl(kind: Option<TableKind>) -> TokenStream2 {
     let path = match kind {
@@ -486,6 +548,7 @@ pub(super) fn table_impl(kind: Option<TableKind>) -> TokenStream2 {
         }
         Some(TableKind::AgentFact) => quote!(::tempest_rust_sdk::agents::BaseFactModel),
         Some(TableKind::AgentRun) => quote!(::tempest_rust_sdk::agents::BaseAgentRunModel),
+        Some(TableKind::AiUsage) => return ai_usage_impl(),
         Some(TableKind::WalletEntry) => {
             return quote! {
                 impl ::tempest_rust_sdk::wallet::BaseWalletEntryModel for Entity {

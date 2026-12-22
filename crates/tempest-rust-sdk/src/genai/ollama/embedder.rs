@@ -6,6 +6,8 @@ use serde_json::Value;
 
 use super::daemon::{Connection, Daemon};
 use super::{Body, DEFAULT_OLLAMA_URL, DEFAULT_TIMEOUT, KeepAlive, OllamaError};
+#[cfg(feature = "prometheus")]
+use crate::genai::GenAiMetrics;
 use crate::genai::{GenAiError, GenAiFuture, GenAiSpan, SupportsEmbed};
 use crate::http_client::HttpClient;
 use crate::retry::RetryPolicy;
@@ -35,6 +37,9 @@ pub struct OllamaEmbedderOptions {
     pub query_prefix: String,
     /// Put before each text of `embed_passages` (`"search_document: "`).
     pub passage_prefix: String,
+    /// Where to record each call, as `embed`.
+    #[cfg(feature = "prometheus")]
+    pub metrics: Option<GenAiMetrics>,
 }
 
 impl OllamaEmbedderOptions {
@@ -50,6 +55,8 @@ impl OllamaEmbedderOptions {
             retry_policy: None,
             query_prefix: String::new(),
             passage_prefix: String::new(),
+            #[cfg(feature = "prometheus")]
+            metrics: None,
         }
     }
 }
@@ -77,6 +84,8 @@ pub struct OllamaEmbedder {
     daemon: Daemon,
     query_prefix: String,
     passage_prefix: String,
+    #[cfg(feature = "prometheus")]
+    metrics: Option<GenAiMetrics>,
 }
 
 impl fmt::Debug for OllamaEmbedder {
@@ -125,6 +134,8 @@ impl OllamaEmbedder {
             })?,
             query_prefix: options.query_prefix,
             passage_prefix: options.passage_prefix,
+            #[cfg(feature = "prometheus")]
+            metrics: options.metrics,
         })
     }
 
@@ -132,6 +143,18 @@ impl OllamaEmbedder {
     #[must_use]
     pub fn model(&self) -> &str {
         &self.daemon.model
+    }
+
+    async fn embed_batches(
+        &self,
+        texts: &[String],
+        batch_size: usize,
+    ) -> Result<Vec<Vec<f64>>, GenAiError> {
+        let mut embedded: Vec<Vec<f64>> = Vec::with_capacity(texts.len());
+        for batch in texts.chunks(batch_size) {
+            embedded.extend(self.embed_batch(batch).await?);
+        }
+        Ok(embedded)
     }
 
     async fn embed_batch(&self, texts: &[String]) -> Result<Vec<Vec<f64>>, GenAiError> {
@@ -173,11 +196,14 @@ impl SupportsEmbed for OllamaEmbedder {
             }
             GenAiSpan::new("embed", self.model())
                 .run(async {
-                    let mut embedded: Vec<Vec<f64>> = Vec::with_capacity(texts.len());
-                    for batch in texts.chunks(batch_size) {
-                        embedded.extend(self.embed_batch(batch).await?);
+                    #[cfg(feature = "prometheus")]
+                    if let Some(metrics) = &self.metrics {
+                        return metrics
+                            .track(self.model(), "embed")
+                            .run(self.embed_batches(texts, batch_size))
+                            .await;
                     }
-                    Ok(embedded)
+                    self.embed_batches(texts, batch_size).await
                 })
                 .await
         })

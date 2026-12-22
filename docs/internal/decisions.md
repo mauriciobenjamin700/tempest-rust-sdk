@@ -5905,7 +5905,7 @@ modelo local sem inferência no processo (D9). Os contratos já estavam em `gena
   o `TokenUsage` inteiro, e um zero diria que a chamada não gastou.
 - `load`, `unload`, `is_loaded` e `aclose` somem: nada é carregado aqui e o `Drop`
   fecha. `transport` também: o teste passa um `HttpClient`.
-- `metrics` fica de fora: o `GenAIMetrics` ainda não existe aqui.
+- `metrics` chegou depois, com a D129.
 - O alvo do aviso de corte é `tempest_rust_sdk::genai::ollama`.
 
 **Mantido por paridade.** Sem `num_ctx`, a consulta ao `/api/ps` que falha se
@@ -6051,3 +6051,80 @@ doc das duas línguas. Artefatos não vão para a tabela, só o nome.
 `ALTER TABLE agent_runs ADD COLUMN run_id VARCHAR(64)` e
 `ADD COLUMN owner VARCHAR(255)` antes de o Rust gravar nela. O `mcp` monta as
 ferramentas dele sobre `AgentTool` e `genai::Tool`.
+
+## D129 — `genai`: uso, métricas e fakes (2026-12-22)
+
+**Contexto.** O `genai` do Python mede o consumo de dois jeitos: `usage.py`
+grava uma linha por chamada, para a fatura e a tela do administrador;
+`metrics.py` publica contadores no Prometheus, para a operação. Os fakes de
+texto, saída estruturada e busca web dependiam dos traits da D123 e da D124.
+
+**Decisão.**
+
+- **Tabela por `#[model(..., ai_usage)]`**, com o trait `BaseAiUsageModel` e um
+  acessor por coluna que as somas usam, como o `wallet_entry`.
+  `make_ai_usage_model` não existe: o struct do serviço é a fábrica.
+- **O alcance da leitura é um tipo.** No Python, `subject_id=None` quer dizer
+  "todo mundo", e um id que se perdeu no caminho abre o relatório de um usuário
+  para as linhas de todos. Aqui `UsageWindow` não tem `Default`: é
+  `UsageWindow::subject(id)` ou `UsageWindow::everyone()`. Toda soma parte da
+  mesma função, que aplica o filtro. `top_subjects` é a única que não recebe um
+  dono, porque compara todos.
+- **`since`** é `UsageSince::At` (instante) ou `UsageSince::Ago` (há quanto
+  tempo), com `From` dos dois tipos do `chrono`.
+- **A conta do custo é a do Python, na mesma ordem**, em `f64` e sem
+  arredondar. A fatia de `by_service` usa o `round_to` que já existia
+  (`round(x, 1)`).
+- **Agregados em `i64`**, não em `u64`: uma linha de correção negativa gravada
+  à mão é somada, como no Python.
+- **`GenAiMetrics` recebe o `CollectorRegistry`**, como as outras métricas do
+  crate; não há registro global. `status` é um enum. `track(model, op).run(...)`
+  repete a forma do `GenAiSpan`: o `async with` do Python vira um futuro
+  embrulhado, e um futuro descartado conta como `error`, como o cancelamento lá.
+- **Uma métrica nunca derruba a chamada que ela mede**: a amostra que não pôde
+  ser gravada vira log.
+- **Fakes**: seguem a D125. A falha da fila é um `GenAiError`; num stream ela é
+  o primeiro item, porque `stream()` não devolve `Result`.
+- **`FakeStructuredBackend` guarda a resposta como JSON** e a lê pelo `Schema`
+  na saída. O trait é genérico sem `'static`, então `Any` não serve, e o caminho
+  é o mesmo da resposta de um modelo. O tipo pedido é conferido pelo nome do
+  struct.
+- **O `generate_structured` do fake é um método próprio**, com a assinatura do
+  `OllamaGenerator::generate_structured`: não há trait para ele. `think` e
+  `truncate` chegam nos `overrides`, como no gerador de verdade.
+
+**Divergências conscientes.**
+
+- **Quem recebe `metrics` grava toda chamada que não é stream.** Na v1.0.0 o
+  `OpenAICompatGenerator` e o `OllamaEmbedder` aceitam `metrics=`, guardam e nunca
+  usam (a fixture prova: `hosted_generator_records` e `embedder_records` são
+  `false`), e o `OllamaGenerator` conta só `generate` e `chat`. Aqui contam também a
+  chamada com ferramentas e a saída estruturada, como `op="chat"`, e o `embed`. Os
+  nomes das operações são os do Python. Resposta que veio do cache e argumento
+  recusado antes do envio não contam.
+- **Preço `NaN` é recusado** com `AiUsageError::Invalid`. O Python só testa
+  `< 0`, que é falso para `NaN`, e todo custo sairia `NaN`.
+- **O dia é UTC também no PostgreSQL.** O Python promete "the UTC day", mas usa
+  `date(created_at)` no fuso da sessão: num servidor em `America/Sao_Paulo`,
+  uma chamada de `2026-01-11T00:00Z` cai no dia 10 (reproduzido na v1.0.0). Aqui
+  o sqlx abre toda sessão em UTC, e há um teste num banco com outro fuso.
+- `limit` de `top_subjects` é `NonZeroU64`: o `ValueError` de `limit < 1` não
+  compila.
+- Uma contagem que não cabe no `INTEGER` é recusada com `AiUsageError::Invalid`.
+  O Python grava no SQLite e estoura no PostgreSQL.
+- `queue` do `FakeStructuredBackend` recebe um struct por chamada.
+- `flag(texto, category=…)` do `FakeModerationBackend` vira `flag` e `flag_as`.
+- Ficam de fora `observe_inventory` e os medidores `*_models_loaded`,
+  `*_models_known` e `*_gpu_vram_free_bytes`, que descrevem a inferência local
+  removida pela D9.
+
+**Mantido por paridade.** Chamada sem uso, ou com `total_tokens` zero, não grava
+linha. A linha de duração tem `service` nulo e entra em `totals`, mas não nas
+outras somas. Empate em `by_service` e `top_subjects` sai na ordem do banco. O
+`chat` dos fakes guarda o prompt, mas não a conversa.
+
+**Consequências.** `genai-hosted,prometheus` entra nas combinações do
+`check_features.sh`. Contrato novo `genai_usage.json`
+(`scripts/python_genai_usage_fixtures.py`); os fakes entram em
+`testing_fakes.json` (`scripts/python_testing_fakes_genai_fixtures.py`). Página
+nova `docs/genai-usage.md`.

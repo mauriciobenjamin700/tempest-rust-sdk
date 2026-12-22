@@ -845,6 +845,14 @@ mod docs_examples {
     #[doc = include_str!("../../../docs/genai.en.md")]
     struct GenAiEnUs;
 
+    #[cfg(all(feature = "genai-hosted", feature = "sqlite", feature = "prometheus"))]
+    #[doc = include_str!("../../../docs/genai-usage.md")]
+    struct GenAiUsagePtBr;
+
+    #[cfg(all(feature = "genai-hosted", feature = "sqlite", feature = "prometheus"))]
+    #[doc = include_str!("../../../docs/genai-usage.en.md")]
+    struct GenAiUsageEnUs;
+
     #[cfg(all(feature = "http", feature = "db"))]
     #[doc = include_str!("../../../docs/rag.md")]
     struct RagPtBr;

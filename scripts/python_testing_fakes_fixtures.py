@@ -16,6 +16,7 @@ import json
 from datetime import timedelta
 from typing import Any
 
+from python_testing_fakes_genai_fixtures import record_genai_fakes
 from python_testing_fakes_geo_fixtures import record_geo_fakes
 from python_testing_fakes_support import drive, http_failure, plain
 from tempest_fastapi_sdk.exceptions import ApifyRequestException, LinkedInUnauthorizedException
@@ -671,6 +672,7 @@ async def record_all() -> dict[str, Any]:
         "email": await record_email_fake(),
         "apify": await record_apify_fake(),
         **await record_geo_fakes(),
+        **await record_genai_fakes(),
     }
 
 

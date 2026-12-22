@@ -12,6 +12,8 @@ use crate::genai::{
     CachedGenerateOptions, ChatMessage, GenAiError, GenAiSpan, GenerationCache, GenerationConfig,
     GenerationOptions, TokenUsage, ToolArguments, ToolCall, cached_generate,
 };
+#[cfg(feature = "prometheus")]
+use crate::genai::{GenAiMetrics, GenAiTrack};
 use crate::python::{dumps_ascii, is_truthy, sort_keys, str_value};
 
 /// The names of the generation parameters that Ollama spells its own way.
@@ -29,6 +31,8 @@ pub(super) struct Engine {
     pub(super) truncate: Option<bool>,
     pub(super) generation_cache: Option<Arc<dyn GenerationCache>>,
     pub(super) loaded_num_ctx: OnceLock<u64>,
+    #[cfg(feature = "prometheus")]
+    pub(super) metrics: Option<GenAiMetrics>,
 }
 
 /// The parameters of one call over the generator's defaults.
@@ -270,8 +274,27 @@ impl Engine {
         payload
     }
 
-    /// Send a request that is not streamed.
+    /// Send a request that is not streamed, and record it.
     pub(super) async fn send(&self, endpoint: Endpoint, payload: Body) -> Result<Body, GenAiError> {
+        #[cfg(feature = "prometheus")]
+        if let Some(metrics) = &self.metrics {
+            let track: GenAiTrack<'_> =
+                metrics.track(self.daemon.model.as_str(), endpoint.operation());
+            return track
+                .run(async {
+                    let reply: Body = self.exchange(endpoint, payload).await?;
+                    track.set_tokens(
+                        reply.get("prompt_eval_count").and_then(Value::as_u64),
+                        reply.get("eval_count").and_then(Value::as_u64),
+                    );
+                    Ok(reply)
+                })
+                .await;
+        }
+        self.exchange(endpoint, payload).await
+    }
+
+    async fn exchange(&self, endpoint: Endpoint, payload: Body) -> Result<Body, GenAiError> {
         let window: Option<u64> = requested_window(&payload);
         let reply: Body = self.daemon.post(endpoint.path(), payload).await?;
         self.warn_if_truncated(window, &reply).await;
