@@ -3,21 +3,24 @@
 //! JSON a body goes out as.
 
 mod field;
-#[cfg(feature = "openpix")]
+#[cfg(any(feature = "openpix", feature = "mercado-pago"))]
 mod model;
 
 use serde::{Deserialize, Deserializer, de};
 use serde_json::Value;
 
 pub(crate) use field::{Outgoing, Rule, WireBody, WireField};
-#[cfg(feature = "openpix")]
+#[cfg(any(feature = "openpix", feature = "mercado-pago"))]
 pub use model::OpenEnum;
 #[cfg(feature = "openpix")]
+pub(crate) use model::wire_union;
+#[cfg(any(feature = "openpix", feature = "mercado-pago"))]
 pub(crate) use model::{
-    FieldSpec, Model, Reader, body_of, debug_model, dump_model, member_of, model_from_input,
-    serialize_model, union_from_input, wire_model, wire_read, wire_serde, wire_setter,
-    wire_setters, wire_spec, wire_type, wire_union,
+    FieldSpec, Model, Reader, body_of, debug_model, dump_model, model_from_input, serialize_model,
+    wire_model, wire_read, wire_serde, wire_setter, wire_setters, wire_spec, wire_type,
 };
+#[cfg(any(feature = "openpix", all(feature = "mercado-pago", test)))]
+pub(crate) use model::{member_of, union_from_input};
 
 use crate::schemas::input::{FromInput, parse_input};
 use crate::schemas::{Loc, ValidateError};

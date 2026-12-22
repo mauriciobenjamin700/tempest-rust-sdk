@@ -197,8 +197,9 @@ verifier produces: an unverified body does not compile.
 - The router's percentage does not change after it is built.
 - Errors are a single `PaymentError`; the router's `KeyError` is
   `UnknownProvider` and its `TypeError` is `CannotRefund`.
-- For international cards, see the [Stripe](stripe.md) page; the OpenPix client is in
-  [OpenPix](openpix.md).
+- For international cards, see the [Stripe](stripe.md) page; the client, money
+  and webhook of OpenPix are in [OpenPix](openpix.md) and Mercado Pago's in
+  [Mercado Pago](mercado-pago.md).
 - The OpenPix and Mercado Pago adapters are not ported yet.
 
 ## Recap

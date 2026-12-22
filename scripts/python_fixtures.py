@@ -22,7 +22,7 @@ Some recorders also write data the crate embeds, all of it under
 - ``geo/data/`` and ``locations/br_locations.json``
   (``python_geo_fixtures.py``).
 - ``integrations/payment/stripe/events.rs`` (``python_stripe_fixtures.py``).
-- ``integrations/payment/openpix/schemas`` and ``client``
+- ``integrations/payment/{openpix,mercado_pago}/schemas`` and ``client``
   (``generate_payment_clients.py``), and the calls of their contract test.
 """
 
@@ -78,6 +78,7 @@ from python_bearer_fixtures import record_bearer
 from python_cache_fixtures import record_cache
 from python_checks_fixtures import record_checks
 from python_cli_fixtures import record_cli
+from python_cli_mercado_pago_fixtures import record_cli_mercado_pago
 from python_body_size_fixtures import record_body_size
 from python_core_fixtures import record_core
 from python_db_fixtures import record_db
@@ -130,6 +131,8 @@ from python_revenuecat_fixtures import record_revenuecat
 from python_openpix_fixtures import record_openpix
 from python_payment_client_fixtures import write_payment_client
 from python_payment_fixtures import record_payment
+from python_mercado_pago_fixtures import record_mercado_pago
+from python_mercado_pago_retry_fixtures import record_mercado_pago_retry
 from python_stripe_fixtures import record_stripe, write_stripe_events
 from python_geo_fixtures import record_geo, write_geo_data
 from python_geo_grid_fixtures import record_geo_grid
@@ -439,6 +442,7 @@ def main() -> None:
         ("admin.json", record_admin),
         ("admin_export.json", record_admin_export),
         ("cli.json", record_cli),
+        ("cli_mercado_pago.json", record_cli_mercado_pago),
         ("sse.json", record_sse),
         ("websockets.json", record_websockets),
         ("revenuecat.json", record_revenuecat),
@@ -452,6 +456,8 @@ def main() -> None:
         ("payment.json", record_payment),
         ("stripe.json", record_stripe),
         ("openpix.json", record_openpix),
+        ("mercado_pago.json", record_mercado_pago),
+        ("mercado_pago_retry.json", record_mercado_pago_retry),
         ("zap.json", record_zap),
         ("zap_inbox.json", record_zap_inbox),
         ("zap_stream.json", record_zap_stream),
@@ -481,6 +487,8 @@ def main() -> None:
     write_stripe_events(CRATE)
     generate_payment_client("openpix")
     write_payment_client("openpix", tests_dir)
+    generate_payment_client("mercado_pago")
+    write_payment_client("mercado_pago", tests_dir)
     (CRATE / "src" / "exceptions" / "builtin_translations.json").write_text(
         json.dumps(_BUILTIN_TRANSLATIONS, ensure_ascii=False, indent=2) + "\n"
     )

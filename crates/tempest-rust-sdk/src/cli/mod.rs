@@ -30,6 +30,8 @@ mod checks;
 mod compose;
 mod doctor;
 mod io;
+#[cfg(feature = "mercado-pago")]
+mod mercado_pago;
 mod scaffold;
 mod secrets;
 #[cfg(all(feature = "api", feature = "auth", feature = "db"))]
@@ -48,6 +50,8 @@ pub use self::compose::{
 };
 pub use self::doctor::{CheckOutcome, DOCTOR_FAIL, DOCTOR_OK, DOCTOR_SKIP, NO_SETTINGS_DETAIL};
 pub use self::io::{CliIo, read_dotenv_key};
+#[cfg(feature = "mercado-pago")]
+pub use self::mercado_pago::{DEFAULT_SECRET_ENV, DEFAULT_WEBHOOK_URL};
 pub use self::scaffold::{BASE_FEATURES, ScaffoldFile, ScaffoldOptions, scaffold_files};
 pub use self::secrets::{DEFAULT_SECRET_KEYS, OsSecretSource, PLACEHOLDER_MARKERS, SecretSource};
 #[cfg(all(feature = "api", feature = "auth", feature = "db"))]
@@ -111,6 +115,10 @@ enum Command {
     /// Generate and rotate application secrets.
     #[command(subcommand)]
     Secrets(secrets::SecretsCommand),
+    /// Simulate Mercado Pago's webhook for a local service.
+    #[cfg(feature = "mercado-pago")]
+    #[command(subcommand)]
+    MercadoPago(mercado_pago::MercadoPagoCommand),
     /// Seed and inspect users (writes through the project's user entity).
     #[cfg(all(feature = "api", feature = "auth", feature = "db"))]
     #[command(subcommand)]
@@ -293,6 +301,8 @@ impl Tempest {
             Some(Command::CheckConfig(args)) => checks::run(&args, self.settings.as_ref(), io),
             Some(Command::Doctor(args)) => doctor::run(&args, self.settings.as_ref(), io),
             Some(Command::Secrets(command)) => secrets::run(&command, self.secrets.as_ref(), io),
+            #[cfg(feature = "mercado-pago")]
+            Some(Command::MercadoPago(command)) => mercado_pago::run(&command, io),
             #[cfg(all(feature = "api", feature = "auth", feature = "db"))]
             Some(Command::User(command)) => {
                 if let Some(users) = &self.users {

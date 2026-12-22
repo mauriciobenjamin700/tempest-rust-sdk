@@ -244,9 +244,12 @@ O WebSocket do zap-api, `ZapStream` (D126), veio em seguida, com `http` +
 
 Os pagamentos ficaram para a versão 0.3.0 do crate. `integrations::payment::openpix`
 (D134), feature `openpix`: `OpenPixClient` com as 125 operações, gerado do Python,
-mais dinheiro, eventos e webhook.
+mais dinheiro, eventos e webhook. `integrations::payment::mercado_pago` (D135), feature
+`mercado-pago`: `MercadoPagoClient` com as 132 operações, do mesmo gerador, e o comando
+`tempest mercado-pago simulate-webhook`.
 
-**Falta na 0.9:** Mercado Pago e os adapters de pagamento.
+**Falta na 0.9:** os adapters de pagamento, os fakes deles e o
+`tempest mercado-pago fake-api`.
 
 **Em 22/12/2026:** os fakes de `testing` (D125) para apify, e-mail, geo, Google
 Maps, LinkedIn, push, storage, RevenueCat e zap, com `admin_login` e as

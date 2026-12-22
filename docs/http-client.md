@@ -341,8 +341,8 @@ assert!(matches!(outcome, Err(HttpClientError::BlockedDestination(_))));
   `ConnectTimeout` não é repetido nem conta, então um host que engole o SYN
   nunca abre o breaker.
 - Conexão derrubada sem resposta (`RemoteProtocolError` e afins no `httpx`,
-  `HttpClientError::Transport` aqui) não é repetida em nenhum dos dois, mas
-  no Rust conta no breaker.
+  `HttpClientError::Transport` aqui) não é repetida: o servidor pode já ter
+  processado o pedido. O Python repete. Nos dois, conta no breaker.
 - O breaker usa o host da URL já montada. No Python ele concatena
   `base_url + url`: `"health"` com base que tem porta dá `InvalidURL`, e sem
   porta a chave vira `api.x.comhealth`.

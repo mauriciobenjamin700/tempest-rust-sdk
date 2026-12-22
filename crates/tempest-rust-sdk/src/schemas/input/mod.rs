@@ -39,11 +39,11 @@ pub(crate) use timedelta::serialize_time_delta;
 pub struct InputErrors {
     items: Vec<ValidationErrorItem>,
     app: Option<Box<AppError>>,
-    #[cfg(feature = "openpix")]
+    #[cfg(any(feature = "openpix", feature = "mercado-pago"))]
     fields_set: usize,
 }
 
-#[cfg(feature = "openpix")]
+#[cfg(any(feature = "openpix", feature = "mercado-pago"))]
 impl InputErrors {
     /// Whether nothing was recorded.
     pub(crate) fn is_empty(&self) -> bool {

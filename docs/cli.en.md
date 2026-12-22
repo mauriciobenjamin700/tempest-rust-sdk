@@ -147,6 +147,12 @@ terminal it falls back to stdin with the same warning) and checked
 against the login's password policy (`AUTH_PASSWORD_*`). `deactivate`
 revokes the active refresh tokens.
 
+## Mercado Pago
+
+With `mercado-pago`, `tempest mercado-pago simulate-webhook` signs a delivery
+and posts it to the local service. See
+[Mercado Pago](mercado-pago.md#7-simulating-a-delivery).
+
 ## The service's binary
 
 The generated `src/bin/tempest.rs` is this builder. Each method wires one
@@ -204,6 +210,7 @@ assert_eq!(String::from_utf8(out).unwrap(), "hello\n");
   `openapi`, `serve`, `routes`, `shell`.
 - `user set-password`, `mfa-reset`, `--set`, `--require-mfa`,
   `--audit-model`; `generate --src` / `--standard`.
+- `mercado-pago fake-api`: waits for the simulated Orders API.
 - `--settings` / `--model` / `--import`: in Rust, the service's binary
   registers the types.
 

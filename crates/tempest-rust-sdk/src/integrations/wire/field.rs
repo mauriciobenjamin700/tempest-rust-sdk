@@ -16,7 +16,10 @@ use crate::schemas::{EmailStr, Loc, ValidateError, format_utc};
 
 /// A `ge` or `le` bound, integer or not as the document writes it.
 #[derive(Clone, Copy)]
-#[cfg_attr(not(feature = "openpix"), allow(dead_code))]
+#[cfg_attr(
+    not(any(feature = "openpix", feature = "mercado-pago")),
+    allow(dead_code)
+)]
 enum Bound {
     Int(i64),
     Float(f64),
@@ -158,7 +161,7 @@ impl Rule {
     }
 }
 
-#[cfg(feature = "openpix")]
+#[cfg(any(feature = "openpix", feature = "mercado-pago"))]
 impl Rule {
     /// These constraints and `ge`.
     pub(crate) const fn ge(mut self, bound: i64) -> Self {
@@ -190,7 +193,10 @@ pub(crate) struct Outgoing {
     pub(crate) errors: InputErrors,
     /// Whether absent fields are written as `null` (Pydantic's plain
     /// `model_dump`) or left out (what a request body does).
-    #[cfg_attr(not(feature = "openpix"), allow(dead_code))]
+    #[cfg_attr(
+        not(any(feature = "openpix", feature = "mercado-pago")),
+        allow(dead_code)
+    )]
     pub(crate) full: bool,
 }
 
@@ -227,7 +233,10 @@ pub(crate) trait WireField: Debug {
 
     /// Record the constraints of `rule` a parsed value breaks; `input` is
     /// what it was parsed from.
-    #[cfg_attr(not(feature = "openpix"), allow(dead_code))]
+    #[cfg_attr(
+        not(any(feature = "openpix", feature = "mercado-pago")),
+        allow(dead_code)
+    )]
     fn check(&self, _rule: &Rule, _loc: &[Loc], _input: &Value, _errors: &mut InputErrors) {}
 }
 

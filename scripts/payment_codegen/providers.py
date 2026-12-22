@@ -116,6 +116,111 @@ SUSPECT: re.Pattern[str] = re.compile(
 )
 """The field names somebody has to classify as secret or public."""
 
+_MERCADO_PAGO_CREDENTIALS: frozenset[str] = frozenset(
+    {
+        "*.access_token",
+        "*.refresh_token",
+        "*.client_secret",
+        "*.client_token",
+        "*.payer_token",
+        "*.type_token",
+        "*.token",
+        "*.card_token_id",
+        "*.card_token_id_secondary",
+        "*.wallet_id",
+        "*.verification_code",
+        "*.agreement_uri",
+        "*.approval_uri",
+        "*.download_url",
+        "*.ticket_url",
+        "*.coupon",
+        "*.username",
+        "CardToken.id",
+        "CreateOAuthTokenBody.code",
+        "CreateOAuthTokenBody.code_verifier",
+        "CreateWalletPayerTokenBody.code",
+        "GetWalletAgreementResponse.validation_code",
+        "WebhookSignatureHeader.v1",
+    }
+)
+"""What authorizes something, links that open without a login included."""
+
+_MERCADO_PAGO_PERSONAL: frozenset[str] = frozenset(
+    {
+        "*.card_number",
+        "*.cvv",
+        "*.expiration_month",
+        "*.expiration_year",
+        "*.expiry_month",
+        "*.expiry_year",
+        "*.first_six_digits",
+        "*.last_four_digits",
+        "*.last_four",
+        "*.cardholder_name",
+        "CardTokenRequest.security_code",
+        "CardCardholder.name",
+        "CardTokenCardholder.name",
+        "CardTokenRequestCardholder.name",
+        "UpdateCardRequestCardholder.name",
+        "*.account_number",
+        "*.routing_number",
+        "*.number",
+        "*.identification",
+        "*.phone",
+        "*.email",
+        "*.payer_email",
+        "*.secure_email",
+        "*.notification_email_list",
+        "*.first_name",
+        "*.last_name",
+        "*.surname",
+        "*.nickname",
+        "*.corporate_name",
+        "*.city_tax_id",
+        "*.state_tax_id",
+        "*.ip_address",
+        "*.address",
+        "*.receiver_address",
+        "*.street_name",
+        "*.street_number",
+        "*.zip_code",
+        "*.neighborhood",
+        "*.complement",
+        "PreferencePayer.name",
+    }
+)
+"""Card data and what identifies a person."""
+
+_MERCADO_PAGO_FREE_FORM: frozenset[str] = frozenset(
+    {
+        "*.beneficiary",
+        "*.disbursements",
+        "*.documentation",
+        "*.dte_data",
+        "*.metadata",
+        "*.payouts",
+        "*.receiver",
+        "*.shipments",
+        "*.shipping",
+        "CaptureOrderResponse.transactions",
+        "ChargebackSearchResponse.results",
+        "ClaimMessage.message",
+        "CreateAdvancedPaymentResponse.payments",
+        "CreateMerchantOrderResponse.payments",
+        "ErrorCause.data",
+        "GetAdvancedPaymentResponse.payments",
+        "GetChargebackResponse.payments",
+        "GetMerchantOrderResponse.payments",
+        "RefundOrderResponse.transactions",
+        "SearchMerchantOrdersResponse.payments",
+        "SendMessageRequest.message",
+        "UpdateAdvancedPaymentResponse.payments",
+        "ValidateWalletCouponResponse.detail",
+        "WebhookEvent.data",
+    }
+)
+"""Untyped objects and text a person wrote: nobody can say what they hold."""
+
 PROVIDERS: dict[str, Provider] = {
     "openpix": Provider(
         name="openpix",
@@ -171,27 +276,7 @@ PROVIDERS: dict[str, Provider] = {
             "users": "stores",
         },
         nested=frozenset({"account"}),
-        secrets=frozenset(
-            {
-                "*.access_token",
-                "*.refresh_token",
-                "*.client_secret",
-                "*.client_token",
-                "*.payer_token",
-                "*.type_token",
-                "*.token",
-                "*.card_token_id",
-                "*.card_token_id_secondary",
-                "*.card_number",
-                "*.cvv",
-                "CardDetails.number",
-                "CardTokenRequest.security_code",
-                "CreateOAuthTokenBody.code",
-                "CreateOAuthTokenBody.code_verifier",
-                "CreateWalletPayerTokenBody.code",
-                "GetWalletAgreementResponse.validation_code",
-            }
-        ),
+        secrets=_MERCADO_PAGO_CREDENTIALS | _MERCADO_PAGO_PERSONAL | _MERCADO_PAGO_FREE_FORM,
         public=frozenset({"*.token_type", "Card.security_code"}),
     ),
 }

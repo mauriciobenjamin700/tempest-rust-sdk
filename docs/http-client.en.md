@@ -344,8 +344,9 @@ assert!(matches!(outcome, Err(HttpClientError::BlockedDestination(_))));
   Python `ConnectTimeout` is neither retried nor counted, so a host that
   swallows the SYN never opens the breaker.
 - A connection dropped without a response (`RemoteProtocolError` and
-  friends in `httpx`, `HttpClientError::Transport` here) is retried by
-  neither, but counts against the breaker in Rust.
+  friends in `httpx`, `HttpClientError::Transport` here) is not retried: the
+  server may have processed the request already. Python retries it. Both count
+  it against the breaker.
 - The breaker keys on the host of the merged URL. Python concatenates
   `base_url + url`: `"health"` against a base with a port is an
   `InvalidURL`, and without a port the key becomes `api.x.comhealth`.

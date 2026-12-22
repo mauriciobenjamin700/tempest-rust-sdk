@@ -1,0 +1,2894 @@
+{
+  "constants": {
+    "base_url": "https://api.mercadopago.com",
+    "signature_header": "x-signature",
+    "request_id_header": "x-request-id",
+    "data_id_query": "data.id",
+    "versions": [
+      "v1"
+    ],
+    "tolerance_seconds": 300.0
+  },
+  "events": [
+    "payment",
+    "merchant_order",
+    "point_integration_wh",
+    "order",
+    "unknown"
+  ],
+  "money": {
+    "to_cents": [
+      [
+        "float",
+        19.9,
+        1990
+      ],
+      [
+        "float",
+        0.29,
+        29
+      ],
+      [
+        "float",
+        1.1,
+        110
+      ],
+      [
+        "float",
+        0.0,
+        0
+      ],
+      [
+        "float",
+        1000.0,
+        100000
+      ],
+      [
+        "float",
+        1234567.89,
+        123456789
+      ],
+      [
+        "float",
+        0.30000000000000004,
+        {
+          "error": "ValueError",
+          "message": "amount 0.30000000000000004 is not a whole number of cents; rounding it here would hide the mismatch"
+        }
+      ],
+      [
+        "float",
+        19.999,
+        {
+          "error": "ValueError",
+          "message": "amount 19.999 is not a whole number of cents; rounding it here would hide the mismatch"
+        }
+      ],
+      [
+        "float",
+        -0.01,
+        {
+          "error": "ValueError",
+          "message": "amount must not be negative: -0.01"
+        }
+      ],
+      [
+        "float",
+        -19.9,
+        {
+          "error": "ValueError",
+          "message": "amount must not be negative: -19.9"
+        }
+      ],
+      [
+        "float",
+        "nan",
+        {
+          "error": "InvalidOperation",
+          "message": "[<class 'decimal.InvalidOperation'>]"
+        }
+      ],
+      [
+        "int",
+        0,
+        0
+      ],
+      [
+        "int",
+        19,
+        1900
+      ],
+      [
+        "int",
+        -1,
+        {
+          "error": "ValueError",
+          "message": "amount must not be negative: -1"
+        }
+      ],
+      [
+        "str",
+        "19.90",
+        1990
+      ],
+      [
+        "str",
+        " 19.9 ",
+        1990
+      ],
+      [
+        "str",
+        "1e3",
+        100000
+      ],
+      [
+        "str",
+        "0.005",
+        {
+          "error": "ValueError",
+          "message": "amount '0.005' is not a whole number of cents; rounding it here would hide the mismatch"
+        }
+      ],
+      [
+        "str",
+        "-5",
+        {
+          "error": "ValueError",
+          "message": "amount must not be negative: '-5'"
+        }
+      ],
+      [
+        "str",
+        "it's",
+        {
+          "error": "InvalidOperation",
+          "message": "[<class 'decimal.ConversionSyntax'>]"
+        }
+      ],
+      [
+        "str",
+        "",
+        {
+          "error": "InvalidOperation",
+          "message": "[<class 'decimal.ConversionSyntax'>]"
+        }
+      ],
+      [
+        "str",
+        "NaN",
+        {
+          "error": "InvalidOperation",
+          "message": "[<class 'decimal.InvalidOperation'>]"
+        }
+      ],
+      [
+        "str",
+        "-0",
+        0
+      ],
+      [
+        "str",
+        "0.010",
+        1
+      ],
+      [
+        "Decimal",
+        "100.10",
+        10010
+      ],
+      [
+        "Decimal",
+        "0.001",
+        {
+          "error": "ValueError",
+          "message": "amount Decimal('0.001') is not a whole number of cents; rounding it here would hide the mismatch"
+        }
+      ],
+      [
+        "Decimal",
+        "-2.50",
+        {
+          "error": "ValueError",
+          "message": "amount must not be negative: Decimal('-2.50')"
+        }
+      ],
+      [
+        "str",
+        "92233720368547758.07",
+        9223372036854775807
+      ]
+    ],
+    "from_cents": [
+      [
+        0,
+        "0.00",
+        "0.00"
+      ],
+      [
+        5,
+        "0.05",
+        "0.05"
+      ],
+      [
+        1990,
+        "19.90",
+        "19.90"
+      ],
+      [
+        100,
+        "1.00",
+        "1.00"
+      ],
+      [
+        9223372036854775807,
+        "92233720368547758.07",
+        "92233720368547758.07"
+      ],
+      [
+        -1,
+        {
+          "error": "ValueError",
+          "message": "cents must not be negative: -1"
+        },
+        {
+          "error": "ValueError",
+          "message": "cents must not be negative: -1"
+        }
+      ]
+    ]
+  },
+  "headers": [
+    [
+      "",
+      "",
+      {},
+      "",
+      ""
+    ],
+    [
+      "ts=1,v1=ab",
+      "1",
+      {
+        "v1": "ab"
+      },
+      "ab",
+      "ab"
+    ],
+    [
+      " ts = 1 , v1 = ab ",
+      "1",
+      {
+        "v1": "ab"
+      },
+      "ab",
+      "ab"
+    ],
+    [
+      "v1=ab,ts=1",
+      "1",
+      {
+        "v1": "ab"
+      },
+      "ab",
+      "ab"
+    ],
+    [
+      "TS=1,V1=AB",
+      "1",
+      {
+        "v1": "AB"
+      },
+      "AB",
+      "AB"
+    ],
+    [
+      "ts=1,v1=ab,v2=cd",
+      "1",
+      {
+        "v1": "ab",
+        "v2": "cd"
+      },
+      "ab",
+      "cd"
+    ],
+    [
+      "ts=1",
+      "1",
+      {},
+      "",
+      ""
+    ],
+    [
+      "v1=ab",
+      "",
+      {
+        "v1": "ab"
+      },
+      "ab",
+      "ab"
+    ],
+    [
+      "ts=1,v1=ab,v1=cd",
+      "1",
+      {
+        "v1": "cd"
+      },
+      "cd",
+      "cd"
+    ],
+    [
+      "ts=1,ts=2,v1=ab",
+      "2",
+      {
+        "v1": "ab"
+      },
+      "ab",
+      "ab"
+    ],
+    [
+      "ts=1,ts=,v1=ab,v1=",
+      "1",
+      {
+        "v1": "ab"
+      },
+      "ab",
+      "ab"
+    ],
+    [
+      "ts=1;v1=ab",
+      "1;v1=ab",
+      {},
+      "",
+      ""
+    ],
+    [
+      "not-a-signature",
+      "",
+      {},
+      "",
+      ""
+    ],
+    [
+      "ts,v1",
+      "",
+      {},
+      "",
+      ""
+    ],
+    [
+      "ts=1,v=ab,v1x=cd,vv1=ef,x=1",
+      "1",
+      {},
+      "",
+      ""
+    ],
+    [
+      "ts=1,v1=a=b",
+      "1",
+      {
+        "v1": "a=b"
+      },
+      "a=b",
+      "a=b"
+    ],
+    [
+      ",,ts=1,,v1=ab,",
+      "1",
+      {
+        "v1": "ab"
+      },
+      "ab",
+      "ab"
+    ],
+    [
+      "=1,ts=2",
+      "2",
+      {},
+      "",
+      ""
+    ],
+    [
+      "ts=+1,v1=ab",
+      "+1",
+      {
+        "v1": "ab"
+      },
+      "ab",
+      "ab"
+    ],
+    [
+      "ts=1,v01=ab",
+      "1",
+      {
+        "v01": "ab"
+      },
+      "",
+      ""
+    ],
+    [
+      " ts = 1 , v1=ab",
+      "1",
+      {
+        "v1": "ab"
+      },
+      "ab",
+      "ab"
+    ],
+    [
+      "ts=1,v1=é",
+      "1",
+      {
+        "v1": "é"
+      },
+      "é",
+      "é"
+    ]
+  ],
+  "manifests": [
+    [
+      "ORD01M7B5HWREYRJCAPJ61QTF1SRW",
+      "bb56a2f1-6aae-46ac-982e-9dcd3581d08e",
+      "id:ord01m7b5hwreyrjcapj61qtf1srw;request-id:bb56a2f1-6aae-46ac-982e-9dcd3581d08e;ts:1742505638;",
+      "54934f705c21d46e3f5707b99bbac794bf1b99ae3583a6cd1b2e64c08902fc72"
+    ],
+    [
+      "123456789",
+      "bb56a2f1-6aae-46ac-982e-9dcd3581d08e",
+      "id:123456789;request-id:bb56a2f1-6aae-46ac-982e-9dcd3581d08e;ts:1742505638;",
+      "cd0ca1407c8ed3fd835fd74b24ce2c132c646adf0ca3c3876ee6cac7f0e63993"
+    ],
+    [
+      "",
+      "bb56a2f1-6aae-46ac-982e-9dcd3581d08e",
+      "request-id:bb56a2f1-6aae-46ac-982e-9dcd3581d08e;ts:1742505638;",
+      "8a22e9f8918824671718d2b233936d97cbfb32de8424a0abe2b67e65dbfab6ac"
+    ],
+    [
+      "ORD01M7B5HWREYRJCAPJ61QTF1SRW",
+      "",
+      "id:ord01m7b5hwreyrjcapj61qtf1srw;ts:1742505638;",
+      "af5c8c560e0c32d3319723efba7382b6ff409f90e7c597ae158fc8dca5aaa25d"
+    ],
+    [
+      "",
+      "",
+      "ts:1742505638;",
+      "a0adb93cf10bbe04c65eff3f854db70411d06af8ad9192d1dcbdc8ad457e3176"
+    ],
+    [
+      "  ",
+      " \t ",
+      "ts:1742505638;",
+      "a0adb93cf10bbe04c65eff3f854db70411d06af8ad9192d1dcbdc8ad457e3176"
+    ],
+    [
+      " ORD01M7B5HWREYRJCAPJ61QTF1SRW ",
+      " bb56a2f1-6aae-46ac-982e-9dcd3581d08e ",
+      "id:ord01m7b5hwreyrjcapj61qtf1srw;request-id:bb56a2f1-6aae-46ac-982e-9dcd3581d08e;ts:1742505638;",
+      "54934f705c21d46e3f5707b99bbac794bf1b99ae3583a6cd1b2e64c08902fc72"
+    ],
+    [
+      "É",
+      "é",
+      "id:é;request-id:é;ts:1742505638;",
+      "e13266c04eb822200106180dff0513ea9162e38c98c198d94b5cb0cf5cd079d7"
+    ],
+    [
+      "a;request-id:b",
+      "",
+      "id:a;request-id:b;ts:1742505638;",
+      "0e91a1edd2af62e83d7c7a62e07aaff2e10dd0040c649cc8d10a2da0cfcaee8e"
+    ],
+    [
+      " ",
+      " x ",
+      "request-id:x;ts:1742505638;",
+      "aff782432a17a15298361c2f66c0e85dd349410e03e0202abc36a9c2d21bdd80"
+    ]
+  ],
+  "verified": [
+    [
+      "mp-webhook-fixture",
+      "ts=1742505638,v1=54934f705c21d46e3f5707b99bbac794bf1b99ae3583a6cd1b2e64c08902fc72",
+      "ORD01M7B5HWREYRJCAPJ61QTF1SRW",
+      "bb56a2f1-6aae-46ac-982e-9dcd3581d08e",
+      [
+        "v1"
+      ],
+      300.0,
+      1742505638.0,
+      true
+    ],
+    [
+      "mp-webhook-fixture",
+      "ts=1742505638,v1=54934f705c21d46e3f5707b99bbac794bf1b99ae3583a6cd1b2e64c08902fc72",
+      "ord01m7b5hwreyrjcapj61qtf1srw",
+      "bb56a2f1-6aae-46ac-982e-9dcd3581d08e",
+      [
+        "v1"
+      ],
+      300.0,
+      1742505638.0,
+      true
+    ],
+    [
+      "mp-webhook-fixture",
+      "ts=1742505638,v1=54934f705c21d46e3f5707b99bbac794bf1b99ae3583a6cd1b2e64c08902fc72",
+      " ORD01M7B5HWREYRJCAPJ61QTF1SRW ",
+      " bb56a2f1-6aae-46ac-982e-9dcd3581d08e ",
+      [
+        "v1"
+      ],
+      300.0,
+      1742505638.0,
+      true
+    ],
+    [
+      "mp-webhook-fixture",
+      "ts=1742505638,v1=54934f705c21d46e3f5707b99bbac794bf1b99ae3583a6cd1b2e64c08902fc72",
+      "ORD02",
+      "bb56a2f1-6aae-46ac-982e-9dcd3581d08e",
+      [
+        "v1"
+      ],
+      300.0,
+      1742505638.0,
+      false
+    ],
+    [
+      "mp-webhook-fixture",
+      "ts=1742505638,v1=54934f705c21d46e3f5707b99bbac794bf1b99ae3583a6cd1b2e64c08902fc72",
+      "",
+      "bb56a2f1-6aae-46ac-982e-9dcd3581d08e",
+      [
+        "v1"
+      ],
+      300.0,
+      1742505638.0,
+      false
+    ],
+    [
+      "mp-webhook-fixture",
+      "ts=1742505638,v1=54934f705c21d46e3f5707b99bbac794bf1b99ae3583a6cd1b2e64c08902fc72",
+      "ORD01M7B5HWREYRJCAPJ61QTF1SRW",
+      "",
+      [
+        "v1"
+      ],
+      300.0,
+      1742505638.0,
+      false
+    ],
+    [
+      "mp-webhook-fixture",
+      "ts=1742505638,v1=54934f705c21d46e3f5707b99bbac794bf1b99ae3583a6cd1b2e64c08902fc72",
+      "ORD01M7B5HWREYRJCAPJ61QTF1SRW",
+      "BB56A2F1-6AAE-46AC-982E-9DCD3581D08E",
+      [
+        "v1"
+      ],
+      300.0,
+      1742505638.0,
+      false
+    ],
+    [
+      "mp-webhook-fixture",
+      "ts=1742505638,v1=54934f705c21d46e3f5707b99bbac794bf1b99ae3583a6cd1b2e64c08902fc72",
+      "bb56a2f1-6aae-46ac-982e-9dcd3581d08e",
+      "ORD01M7B5HWREYRJCAPJ61QTF1SRW",
+      [
+        "v1"
+      ],
+      300.0,
+      1742505638.0,
+      false
+    ],
+    [
+      "mp-webhook-fixture",
+      "ts=1742505638,v1=8a22e9f8918824671718d2b233936d97cbfb32de8424a0abe2b67e65dbfab6ac",
+      "",
+      "bb56a2f1-6aae-46ac-982e-9dcd3581d08e",
+      [
+        "v1"
+      ],
+      300.0,
+      1742505638.0,
+      true
+    ],
+    [
+      "mp-webhook-fixture",
+      "ts=1742505638,v1=8a22e9f8918824671718d2b233936d97cbfb32de8424a0abe2b67e65dbfab6ac",
+      " ",
+      "bb56a2f1-6aae-46ac-982e-9dcd3581d08e",
+      [
+        "v1"
+      ],
+      300.0,
+      1742505638.0,
+      true
+    ],
+    [
+      "mp-webhook-fixture",
+      "ts=1742505638,v1=8a22e9f8918824671718d2b233936d97cbfb32de8424a0abe2b67e65dbfab6ac",
+      "ORD01M7B5HWREYRJCAPJ61QTF1SRW",
+      "bb56a2f1-6aae-46ac-982e-9dcd3581d08e",
+      [
+        "v1"
+      ],
+      300.0,
+      1742505638.0,
+      false
+    ],
+    [
+      "mp-webhook-fixture",
+      "ts=1742505638,v1=af5c8c560e0c32d3319723efba7382b6ff409f90e7c597ae158fc8dca5aaa25d",
+      "ORD01M7B5HWREYRJCAPJ61QTF1SRW",
+      "",
+      [
+        "v1"
+      ],
+      300.0,
+      1742505638.0,
+      true
+    ],
+    [
+      "mp-webhook-fixture",
+      "ts=1742505638,v1=a0adb93cf10bbe04c65eff3f854db70411d06af8ad9192d1dcbdc8ad457e3176",
+      "",
+      "",
+      [
+        "v1"
+      ],
+      300.0,
+      1742505638.0,
+      true
+    ],
+    [
+      "mp-webhook-fixture",
+      "ts=1742505638,v1=82c7f0ea4629034ceeba2afc6590a2eb81e2a87a04efb738cee466b2dc757bf4",
+      "ORD01M7B5HWREYRJCAPJ61QTF1SRW",
+      "bb56a2f1-6aae-46ac-982e-9dcd3581d08e",
+      [
+        "v1"
+      ],
+      300.0,
+      1742505638.0,
+      false
+    ],
+    [
+      "",
+      "ts=1742505638,v1=6ed36a0262615112deb1c8b6b2efff8ccf491f2d11fad24e80b93a1024ca4e24",
+      "ORD01M7B5HWREYRJCAPJ61QTF1SRW",
+      "bb56a2f1-6aae-46ac-982e-9dcd3581d08e",
+      [
+        "v1"
+      ],
+      300.0,
+      1742505638.0,
+      false
+    ],
+    [
+      "",
+      "ts=1742505638,v1=54934f705c21d46e3f5707b99bbac794bf1b99ae3583a6cd1b2e64c08902fc72",
+      "ORD01M7B5HWREYRJCAPJ61QTF1SRW",
+      "bb56a2f1-6aae-46ac-982e-9dcd3581d08e",
+      [
+        "v1"
+      ],
+      300.0,
+      1742505638.0,
+      false
+    ],
+    [
+      "mp-webhook-fixture ",
+      "ts=1742505638,v1=54934f705c21d46e3f5707b99bbac794bf1b99ae3583a6cd1b2e64c08902fc72",
+      "ORD01M7B5HWREYRJCAPJ61QTF1SRW",
+      "bb56a2f1-6aae-46ac-982e-9dcd3581d08e",
+      [
+        "v1"
+      ],
+      300.0,
+      1742505638.0,
+      false
+    ],
+    [
+      "mp-webhook-fixture",
+      "",
+      "ORD01M7B5HWREYRJCAPJ61QTF1SRW",
+      "bb56a2f1-6aae-46ac-982e-9dcd3581d08e",
+      [
+        "v1"
+      ],
+      300.0,
+      1742505638.0,
+      false
+    ],
+    [
+      "mp-webhook-fixture",
+      " ",
+      "ORD01M7B5HWREYRJCAPJ61QTF1SRW",
+      "bb56a2f1-6aae-46ac-982e-9dcd3581d08e",
+      [
+        "v1"
+      ],
+      300.0,
+      1742505638.0,
+      false
+    ],
+    [
+      "mp-webhook-fixture",
+      "garbage",
+      "ORD01M7B5HWREYRJCAPJ61QTF1SRW",
+      "bb56a2f1-6aae-46ac-982e-9dcd3581d08e",
+      [
+        "v1"
+      ],
+      300.0,
+      1742505638.0,
+      false
+    ],
+    [
+      "mp-webhook-fixture",
+      "ts=1742505638",
+      "ORD01M7B5HWREYRJCAPJ61QTF1SRW",
+      "bb56a2f1-6aae-46ac-982e-9dcd3581d08e",
+      [
+        "v1"
+      ],
+      300.0,
+      1742505638.0,
+      false
+    ],
+    [
+      "mp-webhook-fixture",
+      "ts=1742505638,v1=",
+      "ORD01M7B5HWREYRJCAPJ61QTF1SRW",
+      "bb56a2f1-6aae-46ac-982e-9dcd3581d08e",
+      [
+        "v1"
+      ],
+      300.0,
+      1742505638.0,
+      false
+    ],
+    [
+      "mp-webhook-fixture",
+      "v1=54934f705c21d46e3f5707b99bbac794bf1b99ae3583a6cd1b2e64c08902fc72",
+      "ORD01M7B5HWREYRJCAPJ61QTF1SRW",
+      "bb56a2f1-6aae-46ac-982e-9dcd3581d08e",
+      [
+        "v1"
+      ],
+      300.0,
+      1742505638.0,
+      false
+    ],
+    [
+      "mp-webhook-fixture",
+      "ts=,v1=54934f705c21d46e3f5707b99bbac794bf1b99ae3583a6cd1b2e64c08902fc72",
+      "ORD01M7B5HWREYRJCAPJ61QTF1SRW",
+      "bb56a2f1-6aae-46ac-982e-9dcd3581d08e",
+      [
+        "v1"
+      ],
+      300.0,
+      1742505638.0,
+      false
+    ],
+    [
+      "mp-webhook-fixture",
+      "ts=1742505638;v1=54934f705c21d46e3f5707b99bbac794bf1b99ae3583a6cd1b2e64c08902fc72",
+      "ORD01M7B5HWREYRJCAPJ61QTF1SRW",
+      "bb56a2f1-6aae-46ac-982e-9dcd3581d08e",
+      [
+        "v1"
+      ],
+      300.0,
+      1742505638.0,
+      false
+    ],
+    [
+      "mp-webhook-fixture",
+      "ts=1742505638,v1=54934F705C21D46E3F5707B99BBAC794BF1B99AE3583A6CD1B2E64C08902FC72",
+      "ORD01M7B5HWREYRJCAPJ61QTF1SRW",
+      "bb56a2f1-6aae-46ac-982e-9dcd3581d08e",
+      [
+        "v1"
+      ],
+      300.0,
+      1742505638.0,
+      false
+    ],
+    [
+      "mp-webhook-fixture",
+      "ts=1742505638,v1=54934f705c21d46e3f5707b99bbac794bf1b99ae3583a6cd1b2e64c08902fc720",
+      "ORD01M7B5HWREYRJCAPJ61QTF1SRW",
+      "bb56a2f1-6aae-46ac-982e-9dcd3581d08e",
+      [
+        "v1"
+      ],
+      300.0,
+      1742505638.0,
+      false
+    ],
+    [
+      "mp-webhook-fixture",
+      "ts=1742505638,v1=54934f705c21d46e3f5707b99bbac794bf1b99ae3583a6cd1b2e64c08902fc7",
+      "ORD01M7B5HWREYRJCAPJ61QTF1SRW",
+      "bb56a2f1-6aae-46ac-982e-9dcd3581d08e",
+      [
+        "v1"
+      ],
+      300.0,
+      1742505638.0,
+      false
+    ],
+    [
+      "mp-webhook-fixture",
+      "ts=1742505638,v1=é4934f705c21d46e3f5707b99bbac794bf1b99ae3583a6cd1b2e64c08902fc72",
+      "ORD01M7B5HWREYRJCAPJ61QTF1SRW",
+      "bb56a2f1-6aae-46ac-982e-9dcd3581d08e",
+      [
+        "v1"
+      ],
+      300.0,
+      1742505638.0,
+      false
+    ],
+    [
+      "mp-webhook-fixture",
+      "ts=1742505638,v2=54934f705c21d46e3f5707b99bbac794bf1b99ae3583a6cd1b2e64c08902fc72",
+      "ORD01M7B5HWREYRJCAPJ61QTF1SRW",
+      "bb56a2f1-6aae-46ac-982e-9dcd3581d08e",
+      [
+        "v1"
+      ],
+      300.0,
+      1742505638.0,
+      false
+    ],
+    [
+      "mp-webhook-fixture",
+      "ts=1742505638,v01=54934f705c21d46e3f5707b99bbac794bf1b99ae3583a6cd1b2e64c08902fc72",
+      "ORD01M7B5HWREYRJCAPJ61QTF1SRW",
+      "bb56a2f1-6aae-46ac-982e-9dcd3581d08e",
+      [
+        "v1"
+      ],
+      300.0,
+      1742505638.0,
+      false
+    ],
+    [
+      "mp-webhook-fixture",
+      "ts=1742505638,v1=54934f705c21d46e3f5707b99bbac794bf1b99ae3583a6cd1b2e64c08902fc72,v1=0000000000000000000000000000000000000000000000000000000000000000",
+      "ORD01M7B5HWREYRJCAPJ61QTF1SRW",
+      "bb56a2f1-6aae-46ac-982e-9dcd3581d08e",
+      [
+        "v1"
+      ],
+      300.0,
+      1742505638.0,
+      false
+    ],
+    [
+      "mp-webhook-fixture",
+      "ts=1742505638,v1=0000000000000000000000000000000000000000000000000000000000000000,v1=54934f705c21d46e3f5707b99bbac794bf1b99ae3583a6cd1b2e64c08902fc72",
+      "ORD01M7B5HWREYRJCAPJ61QTF1SRW",
+      "bb56a2f1-6aae-46ac-982e-9dcd3581d08e",
+      [
+        "v1"
+      ],
+      300.0,
+      1742505638.0,
+      true
+    ],
+    [
+      "mp-webhook-fixture",
+      "ts=1742505638,v1=54934f705c21d46e3f5707b99bbac794bf1b99ae3583a6cd1b2e64c08902fc72,v2=deadbeef",
+      "ORD01M7B5HWREYRJCAPJ61QTF1SRW",
+      "bb56a2f1-6aae-46ac-982e-9dcd3581d08e",
+      [
+        "v1"
+      ],
+      300.0,
+      1742505638.0,
+      true
+    ],
+    [
+      "mp-webhook-fixture",
+      "ts=1742505639,v1=54934f705c21d46e3f5707b99bbac794bf1b99ae3583a6cd1b2e64c08902fc72",
+      "ORD01M7B5HWREYRJCAPJ61QTF1SRW",
+      "bb56a2f1-6aae-46ac-982e-9dcd3581d08e",
+      [
+        "v1"
+      ],
+      300.0,
+      1742505638.0,
+      false
+    ],
+    [
+      "mp-webhook-fixture",
+      "ts=1742505639,ts=1742505638,v1=54934f705c21d46e3f5707b99bbac794bf1b99ae3583a6cd1b2e64c08902fc72",
+      "ORD01M7B5HWREYRJCAPJ61QTF1SRW",
+      "bb56a2f1-6aae-46ac-982e-9dcd3581d08e",
+      [
+        "v1"
+      ],
+      300.0,
+      1742505638.0,
+      true
+    ],
+    [
+      "mp-webhook-fixture",
+      "ts=1742505638,ts=1742505639,v1=54934f705c21d46e3f5707b99bbac794bf1b99ae3583a6cd1b2e64c08902fc72",
+      "ORD01M7B5HWREYRJCAPJ61QTF1SRW",
+      "bb56a2f1-6aae-46ac-982e-9dcd3581d08e",
+      [
+        "v1"
+      ],
+      300.0,
+      1742505638.0,
+      false
+    ],
+    [
+      "mp-webhook-fixture",
+      "ts=1742505638,ts=,v1=54934f705c21d46e3f5707b99bbac794bf1b99ae3583a6cd1b2e64c08902fc72",
+      "ORD01M7B5HWREYRJCAPJ61QTF1SRW",
+      "bb56a2f1-6aae-46ac-982e-9dcd3581d08e",
+      [
+        "v1"
+      ],
+      300.0,
+      1742505638.0,
+      true
+    ],
+    [
+      "mp-webhook-fixture",
+      "TS=1742505638 , V1 = 54934f705c21d46e3f5707b99bbac794bf1b99ae3583a6cd1b2e64c08902fc72 ",
+      "ORD01M7B5HWREYRJCAPJ61QTF1SRW",
+      "bb56a2f1-6aae-46ac-982e-9dcd3581d08e",
+      [
+        "v1"
+      ],
+      300.0,
+      1742505638.0,
+      true
+    ],
+    [
+      "mp-webhook-fixture",
+      "ts=+1742505638,v1=54934f705c21d46e3f5707b99bbac794bf1b99ae3583a6cd1b2e64c08902fc72",
+      "ORD01M7B5HWREYRJCAPJ61QTF1SRW",
+      "bb56a2f1-6aae-46ac-982e-9dcd3581d08e",
+      [
+        "v1"
+      ],
+      300.0,
+      1742505638.0,
+      false
+    ],
+    [
+      "mp-webhook-fixture",
+      "ts=01742505638,v1=54934f705c21d46e3f5707b99bbac794bf1b99ae3583a6cd1b2e64c08902fc72",
+      "ORD01M7B5HWREYRJCAPJ61QTF1SRW",
+      "bb56a2f1-6aae-46ac-982e-9dcd3581d08e",
+      [
+        "v1"
+      ],
+      300.0,
+      1742505638.0,
+      false
+    ],
+    [
+      "mp-webhook-fixture",
+      "ts=01742505638,v1=8a073980d894d27539a4944c50b29c8ebd387f7d2b47f87728275239e82e7b23",
+      "ORD01M7B5HWREYRJCAPJ61QTF1SRW",
+      "bb56a2f1-6aae-46ac-982e-9dcd3581d08e",
+      [
+        "v1"
+      ],
+      300.0,
+      1742505638.0,
+      true
+    ],
+    [
+      "mp-webhook-fixture",
+      "ts=abc,v1=15d051c6f2f518031c83ba0e9b82f1d5d73b5bf1de71d49ce05351fa1c943c8d",
+      "ORD01M7B5HWREYRJCAPJ61QTF1SRW",
+      "bb56a2f1-6aae-46ac-982e-9dcd3581d08e",
+      [
+        "v1"
+      ],
+      300.0,
+      1742505638.0,
+      false
+    ],
+    [
+      "mp-webhook-fixture",
+      "ts=-1742505638,v1=6023841e8d89eb277ecb27759661a82b4b66264050e4aab0725497b17f3f4d3b",
+      "ORD01M7B5HWREYRJCAPJ61QTF1SRW",
+      "bb56a2f1-6aae-46ac-982e-9dcd3581d08e",
+      [
+        "v1"
+      ],
+      300.0,
+      1742505638.0,
+      false
+    ],
+    [
+      "mp-webhook-fixture",
+      "ts=1_0,v1=4233a06dc3977480de73c2321bdd074081a34fad000159500874523e0c4485cf",
+      "ORD01M7B5HWREYRJCAPJ61QTF1SRW",
+      "bb56a2f1-6aae-46ac-982e-9dcd3581d08e",
+      [
+        "v1"
+      ],
+      300.0,
+      1742505638.0,
+      false
+    ],
+    [
+      "mp-webhook-fixture",
+      "ts=1742505638.0,v1=082a1a5f9fd42081afdd07a96bf80d855bc94c9729a097d6cd33664a7b769f21",
+      "ORD01M7B5HWREYRJCAPJ61QTF1SRW",
+      "bb56a2f1-6aae-46ac-982e-9dcd3581d08e",
+      [
+        "v1"
+      ],
+      300.0,
+      1742505638.0,
+      false
+    ],
+    [
+      "mp-webhook-fixture",
+      "ts=+1742505638,v1=fe8c5f4597ec9c388afd6e483bb328836b7fe965b13339f147a22501533914d8",
+      "ORD01M7B5HWREYRJCAPJ61QTF1SRW",
+      "bb56a2f1-6aae-46ac-982e-9dcd3581d08e",
+      [
+        "v1"
+      ],
+      300.0,
+      1742505638.0,
+      false
+    ],
+    [
+      "mp-webhook-fixture",
+      "ts=0,v1=df9d91b009d40424cc77851b0abf829b9677e0200ba88477722f0fc4ed089ea1",
+      "ORD01M7B5HWREYRJCAPJ61QTF1SRW",
+      "bb56a2f1-6aae-46ac-982e-9dcd3581d08e",
+      [
+        "v1"
+      ],
+      300.0,
+      1742505638.0,
+      false
+    ],
+    [
+      "mp-webhook-fixture",
+      "ts=9999999999999999999999999999999999999999,v1=23d294a41fd69648de358771d35060e31cd9c5503c7b4198662cd5a5fd68f7a8",
+      "ORD01M7B5HWREYRJCAPJ61QTF1SRW",
+      "bb56a2f1-6aae-46ac-982e-9dcd3581d08e",
+      [
+        "v1"
+      ],
+      300.0,
+      1742505638.0,
+      false
+    ],
+    [
+      "mp-webhook-fixture",
+      "ts=1742505638123,v1=51089a8bc510a71599d76cf90a766a75d4723dd229c259cfc256ca3a9a2f6843",
+      "ORD01M7B5HWREYRJCAPJ61QTF1SRW",
+      "bb56a2f1-6aae-46ac-982e-9dcd3581d08e",
+      [
+        "v1"
+      ],
+      300.0,
+      1742505638.0,
+      true
+    ],
+    [
+      "mp-webhook-fixture",
+      "ts=1742505638000000,v1=30424248a19bd4c9b094e506f954552b570a7f6221f05a937ebdd5b0461c164c",
+      "ORD01M7B5HWREYRJCAPJ61QTF1SRW",
+      "bb56a2f1-6aae-46ac-982e-9dcd3581d08e",
+      [
+        "v1"
+      ],
+      300.0,
+      1742505638.0,
+      false
+    ],
+    [
+      "mp-webhook-fixture",
+      "ts=1742505638,v1=54934f705c21d46e3f5707b99bbac794bf1b99ae3583a6cd1b2e64c08902fc72",
+      "ORD01M7B5HWREYRJCAPJ61QTF1SRW",
+      "bb56a2f1-6aae-46ac-982e-9dcd3581d08e",
+      [
+        "v1"
+      ],
+      300.0,
+      1742505938.0,
+      true
+    ],
+    [
+      "mp-webhook-fixture",
+      "ts=1742505638,v1=54934f705c21d46e3f5707b99bbac794bf1b99ae3583a6cd1b2e64c08902fc72",
+      "ORD01M7B5HWREYRJCAPJ61QTF1SRW",
+      "bb56a2f1-6aae-46ac-982e-9dcd3581d08e",
+      [
+        "v1"
+      ],
+      300.0,
+      1742505938.5,
+      false
+    ],
+    [
+      "mp-webhook-fixture",
+      "ts=1742505638,v1=54934f705c21d46e3f5707b99bbac794bf1b99ae3583a6cd1b2e64c08902fc72",
+      "ORD01M7B5HWREYRJCAPJ61QTF1SRW",
+      "bb56a2f1-6aae-46ac-982e-9dcd3581d08e",
+      [
+        "v1"
+      ],
+      300.0,
+      1742505338.0,
+      true
+    ],
+    [
+      "mp-webhook-fixture",
+      "ts=1742505638,v1=54934f705c21d46e3f5707b99bbac794bf1b99ae3583a6cd1b2e64c08902fc72",
+      "ORD01M7B5HWREYRJCAPJ61QTF1SRW",
+      "bb56a2f1-6aae-46ac-982e-9dcd3581d08e",
+      [
+        "v1"
+      ],
+      300.0,
+      1742505337.5,
+      false
+    ],
+    [
+      "mp-webhook-fixture",
+      "ts=1742505638,v1=54934f705c21d46e3f5707b99bbac794bf1b99ae3583a6cd1b2e64c08902fc72",
+      "ORD01M7B5HWREYRJCAPJ61QTF1SRW",
+      "bb56a2f1-6aae-46ac-982e-9dcd3581d08e",
+      [
+        "v1"
+      ],
+      0.0,
+      1742505638.0,
+      true
+    ],
+    [
+      "mp-webhook-fixture",
+      "ts=1742505638,v1=54934f705c21d46e3f5707b99bbac794bf1b99ae3583a6cd1b2e64c08902fc72",
+      "ORD01M7B5HWREYRJCAPJ61QTF1SRW",
+      "bb56a2f1-6aae-46ac-982e-9dcd3581d08e",
+      [
+        "v1"
+      ],
+      0.0,
+      1742505638.5,
+      false
+    ],
+    [
+      "mp-webhook-fixture",
+      "ts=1742505638,v1=54934f705c21d46e3f5707b99bbac794bf1b99ae3583a6cd1b2e64c08902fc72",
+      "ORD01M7B5HWREYRJCAPJ61QTF1SRW",
+      "bb56a2f1-6aae-46ac-982e-9dcd3581d08e",
+      [
+        "v1"
+      ],
+      0.5,
+      1742505638.5,
+      true
+    ],
+    [
+      "mp-webhook-fixture",
+      "ts=1742505638,v1=54934f705c21d46e3f5707b99bbac794bf1b99ae3583a6cd1b2e64c08902fc72",
+      "ORD01M7B5HWREYRJCAPJ61QTF1SRW",
+      "bb56a2f1-6aae-46ac-982e-9dcd3581d08e",
+      [
+        "v1"
+      ],
+      -1.0,
+      1742505638.0,
+      false
+    ],
+    [
+      "mp-webhook-fixture",
+      "ts=1742505638,v1=54934f705c21d46e3f5707b99bbac794bf1b99ae3583a6cd1b2e64c08902fc72",
+      "ORD01M7B5HWREYRJCAPJ61QTF1SRW",
+      "bb56a2f1-6aae-46ac-982e-9dcd3581d08e",
+      [
+        "v1"
+      ],
+      null,
+      2742505638.0,
+      true
+    ],
+    [
+      "mp-webhook-fixture",
+      "ts=1742505638,v1=54934f705c21d46e3f5707b99bbac794bf1b99ae3583a6cd1b2e64c08902fc72",
+      "ORD01M7B5HWREYRJCAPJ61QTF1SRW",
+      "bb56a2f1-6aae-46ac-982e-9dcd3581d08e",
+      [
+        "v1"
+      ],
+      null,
+      742505638.0,
+      true
+    ],
+    [
+      "mp-webhook-fixture",
+      "ts=1742505638123,v1=51089a8bc510a71599d76cf90a766a75d4723dd229c259cfc256ca3a9a2f6843",
+      "ORD01M7B5HWREYRJCAPJ61QTF1SRW",
+      "bb56a2f1-6aae-46ac-982e-9dcd3581d08e",
+      [
+        "v1"
+      ],
+      300.0,
+      1742505938.0,
+      true
+    ],
+    [
+      "mp-webhook-fixture",
+      "ts=1742505638123,v1=51089a8bc510a71599d76cf90a766a75d4723dd229c259cfc256ca3a9a2f6843",
+      "ORD01M7B5HWREYRJCAPJ61QTF1SRW",
+      "bb56a2f1-6aae-46ac-982e-9dcd3581d08e",
+      [
+        "v1"
+      ],
+      300.0,
+      1742505338.0,
+      false
+    ],
+    [
+      "mp-webhook-fixture",
+      "ts=999999999999,v1=d957128ddd0cd4f8996883a2b9e97526f14c59bfc973d4b6790d8924801234a0",
+      "ORD01M7B5HWREYRJCAPJ61QTF1SRW",
+      "bb56a2f1-6aae-46ac-982e-9dcd3581d08e",
+      [
+        "v1"
+      ],
+      300.0,
+      999999999999.0,
+      true
+    ],
+    [
+      "mp-webhook-fixture",
+      "ts=1000000000000,v1=dc86b78a90326b9ab525b3015caf31a45fb6f9eadb54a084a49f72f52775fb7f",
+      "ORD01M7B5HWREYRJCAPJ61QTF1SRW",
+      "bb56a2f1-6aae-46ac-982e-9dcd3581d08e",
+      [
+        "v1"
+      ],
+      300.0,
+      1000000000.0,
+      true
+    ],
+    [
+      "mp-webhook-fixture",
+      "ts=1000000000000,v1=dc86b78a90326b9ab525b3015caf31a45fb6f9eadb54a084a49f72f52775fb7f",
+      "ORD01M7B5HWREYRJCAPJ61QTF1SRW",
+      "bb56a2f1-6aae-46ac-982e-9dcd3581d08e",
+      [
+        "v1"
+      ],
+      300.0,
+      1000000000000.0,
+      false
+    ],
+    [
+      "mp-webhook-fixture",
+      "ts=1742505638,v2=54934f705c21d46e3f5707b99bbac794bf1b99ae3583a6cd1b2e64c08902fc72",
+      "ORD01M7B5HWREYRJCAPJ61QTF1SRW",
+      "bb56a2f1-6aae-46ac-982e-9dcd3581d08e",
+      [
+        "v2",
+        "v1"
+      ],
+      300.0,
+      1742505638.0,
+      true
+    ],
+    [
+      "mp-webhook-fixture",
+      "ts=1742505638,v2=54934f705c21d46e3f5707b99bbac794bf1b99ae3583a6cd1b2e64c08902fc72",
+      "ORD01M7B5HWREYRJCAPJ61QTF1SRW",
+      "bb56a2f1-6aae-46ac-982e-9dcd3581d08e",
+      [
+        "V2"
+      ],
+      300.0,
+      1742505638.0,
+      true
+    ],
+    [
+      "mp-webhook-fixture",
+      "ts=1742505638,v1=54934f705c21d46e3f5707b99bbac794bf1b99ae3583a6cd1b2e64c08902fc72,v2=deadbeef",
+      "ORD01M7B5HWREYRJCAPJ61QTF1SRW",
+      "bb56a2f1-6aae-46ac-982e-9dcd3581d08e",
+      [
+        "v2",
+        "v1"
+      ],
+      300.0,
+      1742505638.0,
+      false
+    ],
+    [
+      "mp-webhook-fixture",
+      "ts=1742505638,v1=54934f705c21d46e3f5707b99bbac794bf1b99ae3583a6cd1b2e64c08902fc72",
+      "ORD01M7B5HWREYRJCAPJ61QTF1SRW",
+      "bb56a2f1-6aae-46ac-982e-9dcd3581d08e",
+      [
+        "v2",
+        "v1"
+      ],
+      300.0,
+      1742505638.0,
+      true
+    ],
+    [
+      "mp-webhook-fixture",
+      "ts=1742505638,v1=54934f705c21d46e3f5707b99bbac794bf1b99ae3583a6cd1b2e64c08902fc72",
+      "ORD01M7B5HWREYRJCAPJ61QTF1SRW",
+      "bb56a2f1-6aae-46ac-982e-9dcd3581d08e",
+      [
+        "v2"
+      ],
+      300.0,
+      1742505638.0,
+      false
+    ],
+    [
+      "mp-webhook-fixture",
+      "ts=1742505638,v1=54934f705c21d46e3f5707b99bbac794bf1b99ae3583a6cd1b2e64c08902fc72",
+      "ORD01M7B5HWREYRJCAPJ61QTF1SRW",
+      "bb56a2f1-6aae-46ac-982e-9dcd3581d08e",
+      [],
+      300.0,
+      1742505638.0,
+      false
+    ],
+    [
+      "mp-webhook-fixture",
+      "ts=1742505638,v1=54934f705c21d46e3f5707b99bbac794bf1b99ae3583a6cd1b2e64c08902fc72",
+      "ORD01M7B5HWREYRJCAPJ61QTF1SRW",
+      "bb56a2f1-6aae-46ac-982e-9dcd3581d08e",
+      [
+        "ts"
+      ],
+      300.0,
+      1742505638.0,
+      false
+    ],
+    [
+      "mp-webhook-fixture",
+      "ts=9999999999999999999999999999999999999999,v1=23d294a41fd69648de358771d35060e31cd9c5503c7b4198662cd5a5fd68f7a8",
+      "ORD01M7B5HWREYRJCAPJ61QTF1SRW",
+      "bb56a2f1-6aae-46ac-982e-9dcd3581d08e",
+      [
+        "v1"
+      ],
+      null,
+      1742505638.0,
+      true
+    ]
+  ],
+  "deliveries": [
+    [
+      "mp-webhook-fixture",
+      {},
+      "data.external_reference=ref-1&data.id=ORD01M7B5HWREYRJCAPJ61QTF1SRW&type=order",
+      [
+        [
+          "x-signature",
+          "ts=1742505638,v1=54934f705c21d46e3f5707b99bbac794bf1b99ae3583a6cd1b2e64c08902fc72"
+        ],
+        [
+          "x-request-id",
+          "bb56a2f1-6aae-46ac-982e-9dcd3581d08e"
+        ]
+      ],
+      "{\"action\":\"order.canceled\",\"type\":\"order\",\"data\":{\"id\":\"ORD01M7B5HWREYRJCAPJ61QTF1SRW\"}}",
+      200,
+      {
+        "topic": "order",
+        "event": "order",
+        "data_id": "ORD01M7B5HWREYRJCAPJ61QTF1SRW",
+        "payload": {
+          "action": "order.canceled",
+          "type": "order",
+          "data": {
+            "id": "ORD01M7B5HWREYRJCAPJ61QTF1SRW"
+          }
+        },
+        "body": "{\"action\":\"order.canceled\",\"type\":\"order\",\"data\":{\"id\":\"ORD01M7B5HWREYRJCAPJ61QTF1SRW\"}}"
+      }
+    ],
+    [
+      "mp-webhook-fixture",
+      {},
+      "data.external_reference=ref-1&data.id=ORD01M7B5HWREYRJCAPJ61QTF1SRW&type=order",
+      [
+        [
+          "x-signature",
+          "ts=1742505638,v1=54934f705c21d46e3f5707b99bbac794bf1b99ae3583a6cd1b2e64c08902fc72"
+        ],
+        [
+          "x-request-id",
+          "bb56a2f1-6aae-46ac-982e-9dcd3581d08e"
+        ]
+      ],
+      "{\"type\":\"payment\",\"data\":{\"id\":\"from-body\"}}",
+      200,
+      {
+        "topic": "payment",
+        "event": "payment",
+        "data_id": "ORD01M7B5HWREYRJCAPJ61QTF1SRW",
+        "payload": {
+          "type": "payment",
+          "data": {
+            "id": "from-body"
+          }
+        },
+        "body": "{\"type\":\"payment\",\"data\":{\"id\":\"from-body\"}}"
+      }
+    ],
+    [
+      "mp-webhook-fixture",
+      {},
+      "data.external_reference=ref-1&data.id=ORD01M7B5HWREYRJCAPJ61QTF1SRW&type=order",
+      [
+        [
+          "X-SIGNATURE",
+          "ts=1742505638,v1=54934f705c21d46e3f5707b99bbac794bf1b99ae3583a6cd1b2e64c08902fc72"
+        ],
+        [
+          "X-Request-Id",
+          "bb56a2f1-6aae-46ac-982e-9dcd3581d08e"
+        ]
+      ],
+      "{\"action\":\"order.canceled\",\"type\":\"order\",\"data\":{\"id\":\"ORD01M7B5HWREYRJCAPJ61QTF1SRW\"}}",
+      200,
+      {
+        "topic": "order",
+        "event": "order",
+        "data_id": "ORD01M7B5HWREYRJCAPJ61QTF1SRW",
+        "payload": {
+          "action": "order.canceled",
+          "type": "order",
+          "data": {
+            "id": "ORD01M7B5HWREYRJCAPJ61QTF1SRW"
+          }
+        },
+        "body": "{\"action\":\"order.canceled\",\"type\":\"order\",\"data\":{\"id\":\"ORD01M7B5HWREYRJCAPJ61QTF1SRW\"}}"
+      }
+    ],
+    [
+      "mp-webhook-fixture",
+      {},
+      "data.external_reference=ref-1&data.id=ORD01M7B5HWREYRJCAPJ61QTF1SRW&type=order",
+      [
+        [
+          "x-signature",
+          "ts=1742505638,v1=54934f705c21d46e3f5707b99bbac794bf1b99ae3583a6cd1b2e64c08902fc72"
+        ],
+        [
+          "x-request-id",
+          "bb56a2f1-6aae-46ac-982e-9dcd3581d08e"
+        ],
+        [
+          "x-signature",
+          "garbage"
+        ],
+        [
+          "x-request-id",
+          "other"
+        ]
+      ],
+      "{\"action\":\"order.canceled\",\"type\":\"order\",\"data\":{\"id\":\"ORD01M7B5HWREYRJCAPJ61QTF1SRW\"}}",
+      200,
+      {
+        "topic": "order",
+        "event": "order",
+        "data_id": "ORD01M7B5HWREYRJCAPJ61QTF1SRW",
+        "payload": {
+          "action": "order.canceled",
+          "type": "order",
+          "data": {
+            "id": "ORD01M7B5HWREYRJCAPJ61QTF1SRW"
+          }
+        },
+        "body": "{\"action\":\"order.canceled\",\"type\":\"order\",\"data\":{\"id\":\"ORD01M7B5HWREYRJCAPJ61QTF1SRW\"}}"
+      }
+    ],
+    [
+      "mp-webhook-fixture",
+      {},
+      "data.external_reference=ref-1&data.id=ORD01M7B5HWREYRJCAPJ61QTF1SRW&type=order",
+      [
+        [
+          "x-signature",
+          "garbage"
+        ],
+        [
+          "x-request-id",
+          "bb56a2f1-6aae-46ac-982e-9dcd3581d08e"
+        ],
+        [
+          "x-signature",
+          "ts=1742505638,v1=54934f705c21d46e3f5707b99bbac794bf1b99ae3583a6cd1b2e64c08902fc72"
+        ]
+      ],
+      "{\"action\":\"order.canceled\",\"type\":\"order\",\"data\":{\"id\":\"ORD01M7B5HWREYRJCAPJ61QTF1SRW\"}}",
+      401,
+      {
+        "detail": "Invalid Mercado Pago webhook signature",
+        "code": "UNAUTHORIZED",
+        "details": {}
+      }
+    ],
+    [
+      "mp-webhook-fixture",
+      {},
+      "data.external_reference=ref-1&data.id=ORD01M7B5HWREYRJCAPJ61QTF1SRW&type=order",
+      [
+        [
+          "x-signature",
+          "ts=1742505638,v1=54934f705c21d46e3f5707b99bbac794bf1b99ae3583a6cd1b2e64c08902fc72"
+        ],
+        [
+          "x-request-id",
+          "other"
+        ],
+        [
+          "x-request-id",
+          "bb56a2f1-6aae-46ac-982e-9dcd3581d08e"
+        ]
+      ],
+      "{\"action\":\"order.canceled\",\"type\":\"order\",\"data\":{\"id\":\"ORD01M7B5HWREYRJCAPJ61QTF1SRW\"}}",
+      401,
+      {
+        "detail": "Invalid Mercado Pago webhook signature",
+        "code": "UNAUTHORIZED",
+        "details": {}
+      }
+    ],
+    [
+      "mp-webhook-fixture",
+      {},
+      "data.id=ORD99&data.external_reference=ref-1&data.id=ORD01M7B5HWREYRJCAPJ61QTF1SRW&type=order",
+      [
+        [
+          "x-signature",
+          "ts=1742505638,v1=54934f705c21d46e3f5707b99bbac794bf1b99ae3583a6cd1b2e64c08902fc72"
+        ],
+        [
+          "x-request-id",
+          "bb56a2f1-6aae-46ac-982e-9dcd3581d08e"
+        ]
+      ],
+      "{\"action\":\"order.canceled\",\"type\":\"order\",\"data\":{\"id\":\"ORD01M7B5HWREYRJCAPJ61QTF1SRW\"}}",
+      200,
+      {
+        "topic": "order",
+        "event": "order",
+        "data_id": "ORD01M7B5HWREYRJCAPJ61QTF1SRW",
+        "payload": {
+          "action": "order.canceled",
+          "type": "order",
+          "data": {
+            "id": "ORD01M7B5HWREYRJCAPJ61QTF1SRW"
+          }
+        },
+        "body": "{\"action\":\"order.canceled\",\"type\":\"order\",\"data\":{\"id\":\"ORD01M7B5HWREYRJCAPJ61QTF1SRW\"}}"
+      }
+    ],
+    [
+      "mp-webhook-fixture",
+      {},
+      "data.external_reference=ref-1&data.id=ORD01M7B5HWREYRJCAPJ61QTF1SRW&type=order&data.id=ORD99",
+      [
+        [
+          "x-signature",
+          "ts=1742505638,v1=54934f705c21d46e3f5707b99bbac794bf1b99ae3583a6cd1b2e64c08902fc72"
+        ],
+        [
+          "x-request-id",
+          "bb56a2f1-6aae-46ac-982e-9dcd3581d08e"
+        ]
+      ],
+      "{\"action\":\"order.canceled\",\"type\":\"order\",\"data\":{\"id\":\"ORD01M7B5HWREYRJCAPJ61QTF1SRW\"}}",
+      401,
+      {
+        "detail": "Invalid Mercado Pago webhook signature",
+        "code": "UNAUTHORIZED",
+        "details": {}
+      }
+    ],
+    [
+      "mp-webhook-fixture",
+      {},
+      "data.external_reference=ref-1&data.id=ORD01M7B5HWREYRJCAPJ61QTF1SRW&type=order&data.id=",
+      [
+        [
+          "x-signature",
+          "ts=1742505638,v1=54934f705c21d46e3f5707b99bbac794bf1b99ae3583a6cd1b2e64c08902fc72"
+        ],
+        [
+          "x-request-id",
+          "bb56a2f1-6aae-46ac-982e-9dcd3581d08e"
+        ]
+      ],
+      "{\"action\":\"order.canceled\",\"type\":\"order\",\"data\":{\"id\":\"ORD01M7B5HWREYRJCAPJ61QTF1SRW\"}}",
+      401,
+      {
+        "detail": "Invalid Mercado Pago webhook signature",
+        "code": "UNAUTHORIZED",
+        "details": {}
+      }
+    ],
+    [
+      "mp-webhook-fixture",
+      {},
+      "data.id=%20ORD01M7B5HWREYRJCAPJ61QTF1SRW+&type=order",
+      [
+        [
+          "x-signature",
+          "ts=1742505638,v1=54934f705c21d46e3f5707b99bbac794bf1b99ae3583a6cd1b2e64c08902fc72"
+        ],
+        [
+          "x-request-id",
+          "bb56a2f1-6aae-46ac-982e-9dcd3581d08e"
+        ]
+      ],
+      "{\"action\":\"order.canceled\",\"type\":\"order\",\"data\":{\"id\":\"ORD01M7B5HWREYRJCAPJ61QTF1SRW\"}}",
+      200,
+      {
+        "topic": "order",
+        "event": "order",
+        "data_id": "ORD01M7B5HWREYRJCAPJ61QTF1SRW",
+        "payload": {
+          "action": "order.canceled",
+          "type": "order",
+          "data": {
+            "id": "ORD01M7B5HWREYRJCAPJ61QTF1SRW"
+          }
+        },
+        "body": "{\"action\":\"order.canceled\",\"type\":\"order\",\"data\":{\"id\":\"ORD01M7B5HWREYRJCAPJ61QTF1SRW\"}}"
+      }
+    ],
+    [
+      "mp-webhook-fixture",
+      {},
+      "data%2Eid=ORD01M7B5HWREYRJCAPJ61QTF1SRW",
+      [
+        [
+          "x-signature",
+          "ts=1742505638,v1=54934f705c21d46e3f5707b99bbac794bf1b99ae3583a6cd1b2e64c08902fc72"
+        ],
+        [
+          "x-request-id",
+          "bb56a2f1-6aae-46ac-982e-9dcd3581d08e"
+        ]
+      ],
+      "{\"action\":\"order.canceled\",\"type\":\"order\",\"data\":{\"id\":\"ORD01M7B5HWREYRJCAPJ61QTF1SRW\"}}",
+      200,
+      {
+        "topic": "order",
+        "event": "order",
+        "data_id": "ORD01M7B5HWREYRJCAPJ61QTF1SRW",
+        "payload": {
+          "action": "order.canceled",
+          "type": "order",
+          "data": {
+            "id": "ORD01M7B5HWREYRJCAPJ61QTF1SRW"
+          }
+        },
+        "body": "{\"action\":\"order.canceled\",\"type\":\"order\",\"data\":{\"id\":\"ORD01M7B5HWREYRJCAPJ61QTF1SRW\"}}"
+      }
+    ],
+    [
+      "mp-webhook-fixture",
+      {},
+      "data.id=ord01m7b5hwreyrjcapj61qtf1srw&type=order",
+      [
+        [
+          "x-signature",
+          "ts=1742505638,v1=54934f705c21d46e3f5707b99bbac794bf1b99ae3583a6cd1b2e64c08902fc72"
+        ],
+        [
+          "x-request-id",
+          "bb56a2f1-6aae-46ac-982e-9dcd3581d08e"
+        ]
+      ],
+      "{\"action\":\"order.canceled\",\"type\":\"order\",\"data\":{\"id\":\"ORD01M7B5HWREYRJCAPJ61QTF1SRW\"}}",
+      200,
+      {
+        "topic": "order",
+        "event": "order",
+        "data_id": "ord01m7b5hwreyrjcapj61qtf1srw",
+        "payload": {
+          "action": "order.canceled",
+          "type": "order",
+          "data": {
+            "id": "ORD01M7B5HWREYRJCAPJ61QTF1SRW"
+          }
+        },
+        "body": "{\"action\":\"order.canceled\",\"type\":\"order\",\"data\":{\"id\":\"ORD01M7B5HWREYRJCAPJ61QTF1SRW\"}}"
+      }
+    ],
+    [
+      "mp-webhook-fixture",
+      {},
+      "DATA.ID=ORD01M7B5HWREYRJCAPJ61QTF1SRW&type=order",
+      [
+        [
+          "x-signature",
+          "ts=1742505638,v1=54934f705c21d46e3f5707b99bbac794bf1b99ae3583a6cd1b2e64c08902fc72"
+        ],
+        [
+          "x-request-id",
+          "bb56a2f1-6aae-46ac-982e-9dcd3581d08e"
+        ]
+      ],
+      "{\"action\":\"order.canceled\",\"type\":\"order\",\"data\":{\"id\":\"ORD01M7B5HWREYRJCAPJ61QTF1SRW\"}}",
+      401,
+      {
+        "detail": "Invalid Mercado Pago webhook signature",
+        "code": "UNAUTHORIZED",
+        "details": {}
+      }
+    ],
+    [
+      "mp-webhook-fixture",
+      {},
+      "id=ORD01M7B5HWREYRJCAPJ61QTF1SRW&topic=order",
+      [
+        [
+          "x-signature",
+          "ts=1742505638,v1=54934f705c21d46e3f5707b99bbac794bf1b99ae3583a6cd1b2e64c08902fc72"
+        ],
+        [
+          "x-request-id",
+          "bb56a2f1-6aae-46ac-982e-9dcd3581d08e"
+        ]
+      ],
+      "{\"action\":\"order.canceled\",\"type\":\"order\",\"data\":{\"id\":\"ORD01M7B5HWREYRJCAPJ61QTF1SRW\"}}",
+      401,
+      {
+        "detail": "Invalid Mercado Pago webhook signature",
+        "code": "UNAUTHORIZED",
+        "details": {}
+      }
+    ],
+    [
+      "mp-webhook-fixture",
+      {},
+      "type=payment",
+      [
+        [
+          "x-signature",
+          "ts=1742505638,v1=8a22e9f8918824671718d2b233936d97cbfb32de8424a0abe2b67e65dbfab6ac"
+        ],
+        [
+          "x-request-id",
+          "bb56a2f1-6aae-46ac-982e-9dcd3581d08e"
+        ]
+      ],
+      "{\"action\":\"order.canceled\",\"type\":\"order\",\"data\":{\"id\":\"ORD01M7B5HWREYRJCAPJ61QTF1SRW\"}}",
+      200,
+      {
+        "topic": "order",
+        "event": "order",
+        "data_id": "",
+        "payload": {
+          "action": "order.canceled",
+          "type": "order",
+          "data": {
+            "id": "ORD01M7B5HWREYRJCAPJ61QTF1SRW"
+          }
+        },
+        "body": "{\"action\":\"order.canceled\",\"type\":\"order\",\"data\":{\"id\":\"ORD01M7B5HWREYRJCAPJ61QTF1SRW\"}}"
+      }
+    ],
+    [
+      "mp-webhook-fixture",
+      {},
+      "data.id&type=payment",
+      [
+        [
+          "x-signature",
+          "ts=1742505638,v1=8a22e9f8918824671718d2b233936d97cbfb32de8424a0abe2b67e65dbfab6ac"
+        ],
+        [
+          "x-request-id",
+          "bb56a2f1-6aae-46ac-982e-9dcd3581d08e"
+        ]
+      ],
+      "{\"action\":\"order.canceled\",\"type\":\"order\",\"data\":{\"id\":\"ORD01M7B5HWREYRJCAPJ61QTF1SRW\"}}",
+      200,
+      {
+        "topic": "order",
+        "event": "order",
+        "data_id": "",
+        "payload": {
+          "action": "order.canceled",
+          "type": "order",
+          "data": {
+            "id": "ORD01M7B5HWREYRJCAPJ61QTF1SRW"
+          }
+        },
+        "body": "{\"action\":\"order.canceled\",\"type\":\"order\",\"data\":{\"id\":\"ORD01M7B5HWREYRJCAPJ61QTF1SRW\"}}"
+      }
+    ],
+    [
+      "mp-webhook-fixture",
+      {},
+      "",
+      [
+        [
+          "x-signature",
+          "ts=1742505638,v1=8a22e9f8918824671718d2b233936d97cbfb32de8424a0abe2b67e65dbfab6ac"
+        ],
+        [
+          "x-request-id",
+          "bb56a2f1-6aae-46ac-982e-9dcd3581d08e"
+        ]
+      ],
+      "{}",
+      200,
+      {
+        "topic": "",
+        "event": null,
+        "data_id": "",
+        "payload": {},
+        "body": "{}"
+      }
+    ],
+    [
+      "mp-webhook-fixture",
+      {},
+      "data.external_reference=ref-1&data.id=ORD01M7B5HWREYRJCAPJ61QTF1SRW&type=order",
+      [
+        [
+          "x-request-id",
+          "bb56a2f1-6aae-46ac-982e-9dcd3581d08e"
+        ]
+      ],
+      "{\"action\":\"order.canceled\",\"type\":\"order\",\"data\":{\"id\":\"ORD01M7B5HWREYRJCAPJ61QTF1SRW\"}}",
+      401,
+      {
+        "detail": "Invalid Mercado Pago webhook signature",
+        "code": "UNAUTHORIZED",
+        "details": {}
+      }
+    ],
+    [
+      "mp-webhook-fixture",
+      {},
+      "data.external_reference=ref-1&data.id=ORD01M7B5HWREYRJCAPJ61QTF1SRW&type=order",
+      [
+        [
+          "x-signature",
+          ""
+        ]
+      ],
+      "{\"action\":\"order.canceled\",\"type\":\"order\",\"data\":{\"id\":\"ORD01M7B5HWREYRJCAPJ61QTF1SRW\"}}",
+      401,
+      {
+        "detail": "Invalid Mercado Pago webhook signature",
+        "code": "UNAUTHORIZED",
+        "details": {}
+      }
+    ],
+    [
+      "mp-webhook-fixture",
+      {},
+      "data.external_reference=ref-1&data.id=ORD01M7B5HWREYRJCAPJ61QTF1SRW&type=order",
+      [
+        [
+          "x-signature",
+          "ts=1742505638,v1=54934f705c21d46e3f5707b99bbac794bf1b99ae3583a6cd1b2e64c08902fc72"
+        ]
+      ],
+      "{\"action\":\"order.canceled\",\"type\":\"order\",\"data\":{\"id\":\"ORD01M7B5HWREYRJCAPJ61QTF1SRW\"}}",
+      401,
+      {
+        "detail": "Invalid Mercado Pago webhook signature",
+        "code": "UNAUTHORIZED",
+        "details": {}
+      }
+    ],
+    [
+      "mp-webhook-fixture",
+      {},
+      "data.external_reference=ref-1&data.id=ORD01M7B5HWREYRJCAPJ61QTF1SRW&type=order",
+      [
+        [
+          "x-signature",
+          "ts=²,v1=é"
+        ],
+        [
+          "x-request-id",
+          "bb56a2f1-6aae-46ac-982e-9dcd3581d08e"
+        ]
+      ],
+      "{\"action\":\"order.canceled\",\"type\":\"order\",\"data\":{\"id\":\"ORD01M7B5HWREYRJCAPJ61QTF1SRW\"}}",
+      401,
+      {
+        "detail": "Invalid Mercado Pago webhook signature",
+        "code": "UNAUTHORIZED",
+        "details": {}
+      }
+    ],
+    [
+      "mp-webhook-fixture",
+      {},
+      "data.external_reference=ref-1&data.id=ORD01M7B5HWREYRJCAPJ61QTF1SRW&type=order",
+      [
+        [
+          "x-signature",
+          "ts=1742505638,v1=70676ddb5331cad64bff9ac5539c4529eece463531f49905ac7f9fbe3edf5fd8"
+        ],
+        [
+          "x-request-id",
+          "é"
+        ]
+      ],
+      "{\"action\":\"order.canceled\",\"type\":\"order\",\"data\":{\"id\":\"ORD01M7B5HWREYRJCAPJ61QTF1SRW\"}}",
+      200,
+      {
+        "topic": "order",
+        "event": "order",
+        "data_id": "ORD01M7B5HWREYRJCAPJ61QTF1SRW",
+        "payload": {
+          "action": "order.canceled",
+          "type": "order",
+          "data": {
+            "id": "ORD01M7B5HWREYRJCAPJ61QTF1SRW"
+          }
+        },
+        "body": "{\"action\":\"order.canceled\",\"type\":\"order\",\"data\":{\"id\":\"ORD01M7B5HWREYRJCAPJ61QTF1SRW\"}}"
+      }
+    ],
+    [
+      "mp-webhook-fixture",
+      {},
+      "data.external_reference=ref-1&data.id=ORD01M7B5HWREYRJCAPJ61QTF1SRW&type=order",
+      [
+        [
+          "x-signature",
+          "ts=1742505338,v1=e748ebce1ce3a17bc052fb32ec1178a1426d21041a2bc8b519878541aaf28092"
+        ],
+        [
+          "x-request-id",
+          "bb56a2f1-6aae-46ac-982e-9dcd3581d08e"
+        ]
+      ],
+      "{\"action\":\"order.canceled\",\"type\":\"order\",\"data\":{\"id\":\"ORD01M7B5HWREYRJCAPJ61QTF1SRW\"}}",
+      200,
+      {
+        "topic": "order",
+        "event": "order",
+        "data_id": "ORD01M7B5HWREYRJCAPJ61QTF1SRW",
+        "payload": {
+          "action": "order.canceled",
+          "type": "order",
+          "data": {
+            "id": "ORD01M7B5HWREYRJCAPJ61QTF1SRW"
+          }
+        },
+        "body": "{\"action\":\"order.canceled\",\"type\":\"order\",\"data\":{\"id\":\"ORD01M7B5HWREYRJCAPJ61QTF1SRW\"}}"
+      }
+    ],
+    [
+      "mp-webhook-fixture",
+      {},
+      "data.external_reference=ref-1&data.id=ORD01M7B5HWREYRJCAPJ61QTF1SRW&type=order",
+      [
+        [
+          "x-signature",
+          "ts=1742505337,v1=dc545714a74e51321d91f1e0680d73f350ef51c68d97b68b9787b960028d63f0"
+        ],
+        [
+          "x-request-id",
+          "bb56a2f1-6aae-46ac-982e-9dcd3581d08e"
+        ]
+      ],
+      "{\"action\":\"order.canceled\",\"type\":\"order\",\"data\":{\"id\":\"ORD01M7B5HWREYRJCAPJ61QTF1SRW\"}}",
+      401,
+      {
+        "detail": "Invalid Mercado Pago webhook signature",
+        "code": "UNAUTHORIZED",
+        "details": {}
+      }
+    ],
+    [
+      "mp-webhook-fixture",
+      {},
+      "data.external_reference=ref-1&data.id=ORD01M7B5HWREYRJCAPJ61QTF1SRW&type=order",
+      [
+        [
+          "x-signature",
+          "ts=1742505939,v1=e9a3e063a10bae7c1e0d205b0813f6ec05d51497608ff2fecbf2ad73f2fb1981"
+        ],
+        [
+          "x-request-id",
+          "bb56a2f1-6aae-46ac-982e-9dcd3581d08e"
+        ]
+      ],
+      "{\"action\":\"order.canceled\",\"type\":\"order\",\"data\":{\"id\":\"ORD01M7B5HWREYRJCAPJ61QTF1SRW\"}}",
+      401,
+      {
+        "detail": "Invalid Mercado Pago webhook signature",
+        "code": "UNAUTHORIZED",
+        "details": {}
+      }
+    ],
+    [
+      "mp-webhook-fixture",
+      {
+        "tolerance_seconds": null
+      },
+      "data.external_reference=ref-1&data.id=ORD01M7B5HWREYRJCAPJ61QTF1SRW&type=order",
+      [
+        [
+          "x-signature",
+          "ts=1742505337,v1=dc545714a74e51321d91f1e0680d73f350ef51c68d97b68b9787b960028d63f0"
+        ],
+        [
+          "x-request-id",
+          "bb56a2f1-6aae-46ac-982e-9dcd3581d08e"
+        ]
+      ],
+      "{\"action\":\"order.canceled\",\"type\":\"order\",\"data\":{\"id\":\"ORD01M7B5HWREYRJCAPJ61QTF1SRW\"}}",
+      200,
+      {
+        "topic": "order",
+        "event": "order",
+        "data_id": "ORD01M7B5HWREYRJCAPJ61QTF1SRW",
+        "payload": {
+          "action": "order.canceled",
+          "type": "order",
+          "data": {
+            "id": "ORD01M7B5HWREYRJCAPJ61QTF1SRW"
+          }
+        },
+        "body": "{\"action\":\"order.canceled\",\"type\":\"order\",\"data\":{\"id\":\"ORD01M7B5HWREYRJCAPJ61QTF1SRW\"}}"
+      }
+    ],
+    [
+      "mp-webhook-fixture",
+      {
+        "tolerance_seconds": 0.0
+      },
+      "data.external_reference=ref-1&data.id=ORD01M7B5HWREYRJCAPJ61QTF1SRW&type=order",
+      [
+        [
+          "x-signature",
+          "ts=1742505637,v1=d2dbdd5d9ec1eb3a6b475e9f73279e713e43919ea7f4fe758a3bbbffc387c675"
+        ],
+        [
+          "x-request-id",
+          "bb56a2f1-6aae-46ac-982e-9dcd3581d08e"
+        ]
+      ],
+      "{\"action\":\"order.canceled\",\"type\":\"order\",\"data\":{\"id\":\"ORD01M7B5HWREYRJCAPJ61QTF1SRW\"}}",
+      401,
+      {
+        "detail": "Invalid Mercado Pago webhook signature",
+        "code": "UNAUTHORIZED",
+        "details": {}
+      }
+    ],
+    [
+      "mp-webhook-fixture",
+      {
+        "versions": [
+          "v2"
+        ]
+      },
+      "data.external_reference=ref-1&data.id=ORD01M7B5HWREYRJCAPJ61QTF1SRW&type=order",
+      [
+        [
+          "x-signature",
+          "ts=1742505638,v2=54934f705c21d46e3f5707b99bbac794bf1b99ae3583a6cd1b2e64c08902fc72"
+        ],
+        [
+          "x-request-id",
+          "bb56a2f1-6aae-46ac-982e-9dcd3581d08e"
+        ]
+      ],
+      "{\"action\":\"order.canceled\",\"type\":\"order\",\"data\":{\"id\":\"ORD01M7B5HWREYRJCAPJ61QTF1SRW\"}}",
+      200,
+      {
+        "topic": "order",
+        "event": "order",
+        "data_id": "ORD01M7B5HWREYRJCAPJ61QTF1SRW",
+        "payload": {
+          "action": "order.canceled",
+          "type": "order",
+          "data": {
+            "id": "ORD01M7B5HWREYRJCAPJ61QTF1SRW"
+          }
+        },
+        "body": "{\"action\":\"order.canceled\",\"type\":\"order\",\"data\":{\"id\":\"ORD01M7B5HWREYRJCAPJ61QTF1SRW\"}}"
+      }
+    ],
+    [
+      "mp-webhook-fixture",
+      {
+        "error_message": "nope"
+      },
+      "data.external_reference=ref-1&data.id=ORD01M7B5HWREYRJCAPJ61QTF1SRW&type=order",
+      [
+        [
+          "x-signature",
+          "garbage"
+        ],
+        [
+          "x-request-id",
+          "bb56a2f1-6aae-46ac-982e-9dcd3581d08e"
+        ]
+      ],
+      "{\"action\":\"order.canceled\",\"type\":\"order\",\"data\":{\"id\":\"ORD01M7B5HWREYRJCAPJ61QTF1SRW\"}}",
+      401,
+      {
+        "detail": "nope",
+        "code": "UNAUTHORIZED",
+        "details": {}
+      }
+    ],
+    [
+      "",
+      {},
+      "data.external_reference=ref-1&data.id=ORD01M7B5HWREYRJCAPJ61QTF1SRW&type=order",
+      [
+        [
+          "x-signature",
+          "ts=1742505638,v1=6ed36a0262615112deb1c8b6b2efff8ccf491f2d11fad24e80b93a1024ca4e24"
+        ],
+        [
+          "x-request-id",
+          "bb56a2f1-6aae-46ac-982e-9dcd3581d08e"
+        ]
+      ],
+      "{\"action\":\"order.canceled\",\"type\":\"order\",\"data\":{\"id\":\"ORD01M7B5HWREYRJCAPJ61QTF1SRW\"}}",
+      401,
+      {
+        "detail": "Invalid Mercado Pago webhook signature",
+        "code": "UNAUTHORIZED",
+        "details": {}
+      }
+    ],
+    [
+      "mp-webhook-fixture",
+      {},
+      "data.external_reference=ref-1&data.id=ORD01M7B5HWREYRJCAPJ61QTF1SRW&type=order",
+      [
+        [
+          "x-signature",
+          "ts=1742505638,v1=82c7f0ea4629034ceeba2afc6590a2eb81e2a87a04efb738cee466b2dc757bf4"
+        ],
+        [
+          "x-request-id",
+          "bb56a2f1-6aae-46ac-982e-9dcd3581d08e"
+        ]
+      ],
+      "{\"action\":\"order.canceled\",\"type\":\"order\",\"data\":{\"id\":\"ORD01M7B5HWREYRJCAPJ61QTF1SRW\"}}",
+      401,
+      {
+        "detail": "Invalid Mercado Pago webhook signature",
+        "code": "UNAUTHORIZED",
+        "details": {}
+      }
+    ],
+    [
+      "mp-webhook-fixture",
+      {},
+      "data.external_reference=ref-1&data.id=ORD01M7B5HWREYRJCAPJ61QTF1SRW&type=order",
+      [
+        [
+          "x-signature",
+          "ts=1742505638,v1=54934f705c21d46e3f5707b99bbac794bf1b99ae3583a6cd1b2e64c08902fc72"
+        ],
+        [
+          "x-request-id",
+          "bb56a2f1-6aae-46ac-982e-9dcd3581d08e"
+        ]
+      ],
+      "",
+      200,
+      {
+        "topic": "order",
+        "event": "order",
+        "data_id": "ORD01M7B5HWREYRJCAPJ61QTF1SRW",
+        "payload": {},
+        "body": ""
+      }
+    ],
+    [
+      "mp-webhook-fixture",
+      {},
+      "data.external_reference=ref-1&data.id=ORD01M7B5HWREYRJCAPJ61QTF1SRW&type=order",
+      [
+        [
+          "x-signature",
+          "ts=1742505638,v1=54934f705c21d46e3f5707b99bbac794bf1b99ae3583a6cd1b2e64c08902fc72"
+        ],
+        [
+          "x-request-id",
+          "bb56a2f1-6aae-46ac-982e-9dcd3581d08e"
+        ]
+      ],
+      "not json",
+      200,
+      {
+        "topic": "order",
+        "event": "order",
+        "data_id": "ORD01M7B5HWREYRJCAPJ61QTF1SRW",
+        "payload": {},
+        "body": "not json"
+      }
+    ],
+    [
+      "mp-webhook-fixture",
+      {},
+      "data.external_reference=ref-1&data.id=ORD01M7B5HWREYRJCAPJ61QTF1SRW&type=order",
+      [
+        [
+          "x-signature",
+          "ts=1742505638,v1=54934f705c21d46e3f5707b99bbac794bf1b99ae3583a6cd1b2e64c08902fc72"
+        ],
+        [
+          "x-request-id",
+          "bb56a2f1-6aae-46ac-982e-9dcd3581d08e"
+        ]
+      ],
+      "[]",
+      200,
+      {
+        "topic": "order",
+        "event": "order",
+        "data_id": "ORD01M7B5HWREYRJCAPJ61QTF1SRW",
+        "payload": {},
+        "body": "[]"
+      }
+    ],
+    [
+      "mp-webhook-fixture",
+      {},
+      "data.external_reference=ref-1&data.id=ORD01M7B5HWREYRJCAPJ61QTF1SRW&type=order",
+      [
+        [
+          "x-signature",
+          "ts=1742505638,v1=54934f705c21d46e3f5707b99bbac794bf1b99ae3583a6cd1b2e64c08902fc72"
+        ],
+        [
+          "x-request-id",
+          "bb56a2f1-6aae-46ac-982e-9dcd3581d08e"
+        ]
+      ],
+      "null",
+      200,
+      {
+        "topic": "order",
+        "event": "order",
+        "data_id": "ORD01M7B5HWREYRJCAPJ61QTF1SRW",
+        "payload": {},
+        "body": "null"
+      }
+    ],
+    [
+      "mp-webhook-fixture",
+      {},
+      "data.external_reference=ref-1&data.id=ORD01M7B5HWREYRJCAPJ61QTF1SRW&type=order",
+      [
+        [
+          "x-signature",
+          "ts=1742505638,v1=54934f705c21d46e3f5707b99bbac794bf1b99ae3583a6cd1b2e64c08902fc72"
+        ],
+        [
+          "x-request-id",
+          "bb56a2f1-6aae-46ac-982e-9dcd3581d08e"
+        ]
+      ],
+      "\"payment\"",
+      200,
+      {
+        "topic": "order",
+        "event": "order",
+        "data_id": "ORD01M7B5HWREYRJCAPJ61QTF1SRW",
+        "payload": {},
+        "body": "\"payment\""
+      }
+    ],
+    [
+      "mp-webhook-fixture",
+      {},
+      "data.external_reference=ref-1&data.id=ORD01M7B5HWREYRJCAPJ61QTF1SRW&type=order",
+      [
+        [
+          "x-signature",
+          "ts=1742505638,v1=54934f705c21d46e3f5707b99bbac794bf1b99ae3583a6cd1b2e64c08902fc72"
+        ],
+        [
+          "x-request-id",
+          "bb56a2f1-6aae-46ac-982e-9dcd3581d08e"
+        ]
+      ],
+      "{}",
+      200,
+      {
+        "topic": "order",
+        "event": "order",
+        "data_id": "ORD01M7B5HWREYRJCAPJ61QTF1SRW",
+        "payload": {},
+        "body": "{}"
+      }
+    ],
+    [
+      "mp-webhook-fixture",
+      {},
+      "data.external_reference=ref-1&data.id=ORD01M7B5HWREYRJCAPJ61QTF1SRW&type=order",
+      [
+        [
+          "x-signature",
+          "ts=1742505638,v1=54934f705c21d46e3f5707b99bbac794bf1b99ae3583a6cd1b2e64c08902fc72"
+        ],
+        [
+          "x-request-id",
+          "bb56a2f1-6aae-46ac-982e-9dcd3581d08e"
+        ]
+      ],
+      "ÿþ",
+      200,
+      {
+        "topic": "order",
+        "event": "order",
+        "data_id": "ORD01M7B5HWREYRJCAPJ61QTF1SRW",
+        "payload": {},
+        "body": "ÿþ"
+      }
+    ],
+    [
+      "mp-webhook-fixture",
+      {},
+      "data.external_reference=ref-1&data.id=ORD01M7B5HWREYRJCAPJ61QTF1SRW&type=order",
+      [
+        [
+          "x-signature",
+          "ts=1742505638,v1=54934f705c21d46e3f5707b99bbac794bf1b99ae3583a6cd1b2e64c08902fc72"
+        ],
+        [
+          "x-request-id",
+          "bb56a2f1-6aae-46ac-982e-9dcd3581d08e"
+        ]
+      ],
+      "{\"type\":\"brand_new_topic\"}",
+      200,
+      {
+        "topic": "brand_new_topic",
+        "event": "unknown",
+        "data_id": "ORD01M7B5HWREYRJCAPJ61QTF1SRW",
+        "payload": {
+          "type": "brand_new_topic"
+        },
+        "body": "{\"type\":\"brand_new_topic\"}"
+      }
+    ],
+    [
+      "mp-webhook-fixture",
+      {},
+      "data.external_reference=ref-1&data.id=ORD01M7B5HWREYRJCAPJ61QTF1SRW&type=order",
+      [
+        [
+          "x-signature",
+          "ts=1742505638,v1=54934f705c21d46e3f5707b99bbac794bf1b99ae3583a6cd1b2e64c08902fc72"
+        ],
+        [
+          "x-request-id",
+          "bb56a2f1-6aae-46ac-982e-9dcd3581d08e"
+        ]
+      ],
+      "{\"type\":\" payment \"}",
+      200,
+      {
+        "topic": "payment",
+        "event": "payment",
+        "data_id": "ORD01M7B5HWREYRJCAPJ61QTF1SRW",
+        "payload": {
+          "type": " payment "
+        },
+        "body": "{\"type\":\" payment \"}"
+      }
+    ],
+    [
+      "mp-webhook-fixture",
+      {},
+      "data.external_reference=ref-1&data.id=ORD01M7B5HWREYRJCAPJ61QTF1SRW&type=order",
+      [
+        [
+          "x-signature",
+          "ts=1742505638,v1=54934f705c21d46e3f5707b99bbac794bf1b99ae3583a6cd1b2e64c08902fc72"
+        ],
+        [
+          "x-request-id",
+          "bb56a2f1-6aae-46ac-982e-9dcd3581d08e"
+        ]
+      ],
+      "{\"type\":null}",
+      200,
+      {
+        "topic": "order",
+        "event": "order",
+        "data_id": "ORD01M7B5HWREYRJCAPJ61QTF1SRW",
+        "payload": {
+          "type": null
+        },
+        "body": "{\"type\":null}"
+      }
+    ],
+    [
+      "mp-webhook-fixture",
+      {},
+      "data.external_reference=ref-1&data.id=ORD01M7B5HWREYRJCAPJ61QTF1SRW&type=order",
+      [
+        [
+          "x-signature",
+          "ts=1742505638,v1=54934f705c21d46e3f5707b99bbac794bf1b99ae3583a6cd1b2e64c08902fc72"
+        ],
+        [
+          "x-request-id",
+          "bb56a2f1-6aae-46ac-982e-9dcd3581d08e"
+        ]
+      ],
+      "{\"type\":\"\"}",
+      200,
+      {
+        "topic": "order",
+        "event": "order",
+        "data_id": "ORD01M7B5HWREYRJCAPJ61QTF1SRW",
+        "payload": {
+          "type": ""
+        },
+        "body": "{\"type\":\"\"}"
+      }
+    ],
+    [
+      "mp-webhook-fixture",
+      {},
+      "data.external_reference=ref-1&data.id=ORD01M7B5HWREYRJCAPJ61QTF1SRW&type=order",
+      [
+        [
+          "x-signature",
+          "ts=1742505638,v1=54934f705c21d46e3f5707b99bbac794bf1b99ae3583a6cd1b2e64c08902fc72"
+        ],
+        [
+          "x-request-id",
+          "bb56a2f1-6aae-46ac-982e-9dcd3581d08e"
+        ]
+      ],
+      "{\"type\":\" \"}",
+      200,
+      {
+        "topic": "",
+        "event": null,
+        "data_id": "ORD01M7B5HWREYRJCAPJ61QTF1SRW",
+        "payload": {
+          "type": " "
+        },
+        "body": "{\"type\":\" \"}"
+      }
+    ],
+    [
+      "mp-webhook-fixture",
+      {},
+      "data.external_reference=ref-1&data.id=ORD01M7B5HWREYRJCAPJ61QTF1SRW&type=order",
+      [
+        [
+          "x-signature",
+          "ts=1742505638,v1=54934f705c21d46e3f5707b99bbac794bf1b99ae3583a6cd1b2e64c08902fc72"
+        ],
+        [
+          "x-request-id",
+          "bb56a2f1-6aae-46ac-982e-9dcd3581d08e"
+        ]
+      ],
+      "{\"type\":0}",
+      200,
+      {
+        "topic": "order",
+        "event": "order",
+        "data_id": "ORD01M7B5HWREYRJCAPJ61QTF1SRW",
+        "payload": {
+          "type": 0
+        },
+        "body": "{\"type\":0}"
+      }
+    ],
+    [
+      "mp-webhook-fixture",
+      {},
+      "data.external_reference=ref-1&data.id=ORD01M7B5HWREYRJCAPJ61QTF1SRW&type=order",
+      [
+        [
+          "x-signature",
+          "ts=1742505638,v1=54934f705c21d46e3f5707b99bbac794bf1b99ae3583a6cd1b2e64c08902fc72"
+        ],
+        [
+          "x-request-id",
+          "bb56a2f1-6aae-46ac-982e-9dcd3581d08e"
+        ]
+      ],
+      "{\"type\":5}",
+      200,
+      {
+        "topic": "5",
+        "event": "unknown",
+        "data_id": "ORD01M7B5HWREYRJCAPJ61QTF1SRW",
+        "payload": {
+          "type": 5
+        },
+        "body": "{\"type\":5}"
+      }
+    ],
+    [
+      "mp-webhook-fixture",
+      {},
+      "data.external_reference=ref-1&data.id=ORD01M7B5HWREYRJCAPJ61QTF1SRW&type=order",
+      [
+        [
+          "x-signature",
+          "ts=1742505638,v1=54934f705c21d46e3f5707b99bbac794bf1b99ae3583a6cd1b2e64c08902fc72"
+        ],
+        [
+          "x-request-id",
+          "bb56a2f1-6aae-46ac-982e-9dcd3581d08e"
+        ]
+      ],
+      "{\"type\":true}",
+      200,
+      {
+        "topic": "True",
+        "event": "unknown",
+        "data_id": "ORD01M7B5HWREYRJCAPJ61QTF1SRW",
+        "payload": {
+          "type": true
+        },
+        "body": "{\"type\":true}"
+      }
+    ],
+    [
+      "mp-webhook-fixture",
+      {},
+      "data.external_reference=ref-1&data.id=ORD01M7B5HWREYRJCAPJ61QTF1SRW&type=order",
+      [
+        [
+          "x-signature",
+          "ts=1742505638,v1=54934f705c21d46e3f5707b99bbac794bf1b99ae3583a6cd1b2e64c08902fc72"
+        ],
+        [
+          "x-request-id",
+          "bb56a2f1-6aae-46ac-982e-9dcd3581d08e"
+        ]
+      ],
+      "{\"type\":[\"payment\"]}",
+      200,
+      {
+        "topic": "['payment']",
+        "event": "unknown",
+        "data_id": "ORD01M7B5HWREYRJCAPJ61QTF1SRW",
+        "payload": {
+          "type": [
+            "payment"
+          ]
+        },
+        "body": "{\"type\":[\"payment\"]}"
+      }
+    ],
+    [
+      "mp-webhook-fixture",
+      {},
+      "data.external_reference=ref-1&data.id=ORD01M7B5HWREYRJCAPJ61QTF1SRW&type=order",
+      [
+        [
+          "x-signature",
+          "ts=1742505638,v1=54934f705c21d46e3f5707b99bbac794bf1b99ae3583a6cd1b2e64c08902fc72"
+        ],
+        [
+          "x-request-id",
+          "bb56a2f1-6aae-46ac-982e-9dcd3581d08e"
+        ]
+      ],
+      "{\"type\":\"unknown\"}",
+      200,
+      {
+        "topic": "unknown",
+        "event": "unknown",
+        "data_id": "ORD01M7B5HWREYRJCAPJ61QTF1SRW",
+        "payload": {
+          "type": "unknown"
+        },
+        "body": "{\"type\":\"unknown\"}"
+      }
+    ],
+    [
+      "mp-webhook-fixture",
+      {},
+      "data.external_reference=ref-1&data.id=ORD01M7B5HWREYRJCAPJ61QTF1SRW&type=order",
+      [
+        [
+          "x-signature",
+          "ts=1742505638,v1=54934f705c21d46e3f5707b99bbac794bf1b99ae3583a6cd1b2e64c08902fc72"
+        ],
+        [
+          "x-request-id",
+          "bb56a2f1-6aae-46ac-982e-9dcd3581d08e"
+        ]
+      ],
+      "{\"type\":\"PAYMENT\"}",
+      200,
+      {
+        "topic": "PAYMENT",
+        "event": "unknown",
+        "data_id": "ORD01M7B5HWREYRJCAPJ61QTF1SRW",
+        "payload": {
+          "type": "PAYMENT"
+        },
+        "body": "{\"type\":\"PAYMENT\"}"
+      }
+    ],
+    [
+      "mp-webhook-fixture",
+      {},
+      "data.external_reference=ref-1&data.id=ORD01M7B5HWREYRJCAPJ61QTF1SRW&type=order",
+      [
+        [
+          "x-signature",
+          "ts=1742505638,v1=54934f705c21d46e3f5707b99bbac794bf1b99ae3583a6cd1b2e64c08902fc72"
+        ],
+        [
+          "x-request-id",
+          "bb56a2f1-6aae-46ac-982e-9dcd3581d08e"
+        ]
+      ],
+      "{\"type\":\"point_integration_wh\"}",
+      200,
+      {
+        "topic": "point_integration_wh",
+        "event": "point_integration_wh",
+        "data_id": "ORD01M7B5HWREYRJCAPJ61QTF1SRW",
+        "payload": {
+          "type": "point_integration_wh"
+        },
+        "body": "{\"type\":\"point_integration_wh\"}"
+      }
+    ],
+    [
+      "mp-webhook-fixture",
+      {},
+      "data.external_reference=ref-1&data.id=ORD01M7B5HWREYRJCAPJ61QTF1SRW&type=order",
+      [
+        [
+          "x-signature",
+          "ts=1742505638,v1=54934f705c21d46e3f5707b99bbac794bf1b99ae3583a6cd1b2e64c08902fc72"
+        ],
+        [
+          "x-request-id",
+          "bb56a2f1-6aae-46ac-982e-9dcd3581d08e"
+        ]
+      ],
+      "{\"type\":\"merchant_order\",\"type\":\"payment\"}",
+      200,
+      {
+        "topic": "payment",
+        "event": "payment",
+        "data_id": "ORD01M7B5HWREYRJCAPJ61QTF1SRW",
+        "payload": {
+          "type": "payment"
+        },
+        "body": "{\"type\":\"merchant_order\",\"type\":\"payment\"}"
+      }
+    ],
+    [
+      "mp-webhook-fixture",
+      {},
+      "data.id=ORD01M7B5HWREYRJCAPJ61QTF1SRW&type=payment&type=brand",
+      [
+        [
+          "x-signature",
+          "ts=1742505638,v1=54934f705c21d46e3f5707b99bbac794bf1b99ae3583a6cd1b2e64c08902fc72"
+        ],
+        [
+          "x-request-id",
+          "bb56a2f1-6aae-46ac-982e-9dcd3581d08e"
+        ]
+      ],
+      "{}",
+      200,
+      {
+        "topic": "brand",
+        "event": "unknown",
+        "data_id": "ORD01M7B5HWREYRJCAPJ61QTF1SRW",
+        "payload": {},
+        "body": "{}"
+      }
+    ]
+  ],
+  "differs": {
+    "captured": [
+      [
+        "mp-webhook-fixture",
+        {},
+        "data.id=ord01m7b5hwreyrjcapj61qtf1srw;request-id:bb56a2f1-6aae-46ac-982e-9dcd3581d08e",
+        [
+          [
+            "x-signature",
+            "ts=1742505638,v1=54934f705c21d46e3f5707b99bbac794bf1b99ae3583a6cd1b2e64c08902fc72"
+          ]
+        ],
+        "{}",
+        200,
+        {
+          "topic": "",
+          "event": null,
+          "data_id": "ord01m7b5hwreyrjcapj61qtf1srw;request-id:bb56a2f1-6aae-46ac-982e-9dcd3581d08e",
+          "payload": {},
+          "body": "{}"
+        }
+      ],
+      [
+        "mp-webhook-fixture",
+        {},
+        "data.id=ORD01%E2%84%AA",
+        [
+          [
+            "x-signature",
+            "ts=1742505638,v1=15f273adfb9e2fe1e99c3eea8097f43150310ca774a789bbb4a0d65fb750dd8c"
+          ],
+          [
+            "x-request-id",
+            "bb56a2f1-6aae-46ac-982e-9dcd3581d08e"
+          ]
+        ],
+        "{}",
+        200,
+        {
+          "topic": "",
+          "event": null,
+          "data_id": "ORD01K",
+          "payload": {},
+          "body": "{}"
+        }
+      ]
+    ],
+    "kelvin_manifest": "id:ord01k;ts:1;",
+    "verified": [
+      [
+        "  ",
+        "ts=1742505638,v1=b07b922c8043f2d7be20c321698a5053c6b91da3599c219528591b467ae78d0f",
+        true
+      ],
+      [
+        "mp-webhook-fixture",
+        "ts=²,v1=3b4cc13d53dd1ff9f93fbc4cf17d0b187885dddadb968f579138bcb2a65f2260",
+        "ValueError"
+      ],
+      [
+        "mp-webhook-fixture",
+        "ts=١,v1=250a84e3bbc43ff7569062435f83bf5229c47d01355c4070b35c85094d2593de",
+        false
+      ],
+      [
+        "mp-webhook-fixture",
+        "ts=9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999,v1=e4cc247f5c4acfbe85e9fc5b202e9a54e37d13c88cd807b4d127013aeebdb37c",
+        "OverflowError"
+      ],
+      [
+        "mp-webhook-fixture",
+        "ts=99999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999,v1=528c3890c95f236225542e55ce0c8dc3c319847684fdcf5be26c2a169935c8dc",
+        "ValueError"
+      ]
+    ],
+    "bodies": [
+      [
+        "mp-webhook-fixture",
+        {},
+        "data.id=ORD01M7B5HWREYRJCAPJ61QTF1SRW&type=order",
+        [
+          [
+            "x-signature",
+            "ts=1742505638,v1=54934f705c21d46e3f5707b99bbac794bf1b99ae3583a6cd1b2e64c08902fc72"
+          ],
+          [
+            "x-request-id",
+            "bb56a2f1-6aae-46ac-982e-9dcd3581d08e"
+          ]
+        ],
+        "ï»¿{\"type\":\"payment\"}",
+        200,
+        {
+          "topic": "payment",
+          "event": "payment",
+          "data_id": "ORD01M7B5HWREYRJCAPJ61QTF1SRW",
+          "payload": 1,
+          "body": "ï»¿{\"type\":\"payment\"}"
+        }
+      ],
+      [
+        "mp-webhook-fixture",
+        {},
+        "data.id=ORD01M7B5HWREYRJCAPJ61QTF1SRW&type=order",
+        [
+          [
+            "x-signature",
+            "ts=1742505638,v1=54934f705c21d46e3f5707b99bbac794bf1b99ae3583a6cd1b2e64c08902fc72"
+          ],
+          [
+            "x-request-id",
+            "bb56a2f1-6aae-46ac-982e-9dcd3581d08e"
+          ]
+        ],
+        "{\u0000\"\u0000t\u0000y\u0000p\u0000e\u0000\"\u0000:\u0000\"\u0000p\u0000a\u0000y\u0000m\u0000e\u0000n\u0000t\u0000\"\u0000}\u0000",
+        200,
+        {
+          "topic": "payment",
+          "event": "payment",
+          "data_id": "ORD01M7B5HWREYRJCAPJ61QTF1SRW",
+          "payload": 1,
+          "body": "{\u0000\"\u0000t\u0000y\u0000p\u0000e\u0000\"\u0000:\u0000\"\u0000p\u0000a\u0000y\u0000m\u0000e\u0000n\u0000t\u0000\"\u0000}\u0000"
+        }
+      ],
+      [
+        "mp-webhook-fixture",
+        {},
+        "data.id=ORD01M7B5HWREYRJCAPJ61QTF1SRW&type=order",
+        [
+          [
+            "x-signature",
+            "ts=1742505638,v1=54934f705c21d46e3f5707b99bbac794bf1b99ae3583a6cd1b2e64c08902fc72"
+          ],
+          [
+            "x-request-id",
+            "bb56a2f1-6aae-46ac-982e-9dcd3581d08e"
+          ]
+        ],
+        "{\"type\":\"payment\",\"x\":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]}",
+        200,
+        {
+          "topic": "payment",
+          "event": "payment",
+          "data_id": "ORD01M7B5HWREYRJCAPJ61QTF1SRW",
+          "payload": 2,
+          "body": "{\"type\":\"payment\",\"x\":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]}"
+        }
+      ]
+    ],
+    "amounts": [
+      [
+        "1_000",
+        100000
+      ],
+      [
+        "0.0000000000000000000000000000001",
+        {
+          "error": "ValueError",
+          "message": "amount '0.0000000000000000000000000000001' is not a whole number of cents; rounding it here would hide the mismatch"
+        }
+      ],
+      [
+        "19.900000000000000000000000000000001",
+        1990
+      ],
+      [
+        "1e30",
+        100000000000000000000000000000000
+      ]
+    ]
+  }
+}
