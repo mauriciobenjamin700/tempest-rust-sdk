@@ -40,7 +40,6 @@ use uuid::Uuid;
 
 use super::events::RevenueCatEventTypeEnum;
 use super::schemas::RevenueCatWebhook;
-use crate::core::unix_time;
 #[cfg(all(feature = "api", feature = "db"))]
 use crate::core::{BoxError, BoxFuture};
 #[cfg(feature = "api")]
@@ -50,12 +49,12 @@ use crate::db::{BaseWebhookEventModel, WebhookInbox};
 use crate::exceptions::ValidationException;
 #[cfg(feature = "api")]
 use crate::exceptions::{AppError, UnauthorizedException, missing_extension};
+use crate::integrations::timestamped;
+pub use crate::integrations::timestamped::VerifySignatureOptions;
 #[cfg(feature = "api")]
 use crate::python::latin1;
 use crate::python::{compare_digest, is_python_whitespace, strip};
-use crate::webhooks::{
-    WebhookConfigError, WebhookSignatureVerifier, WebhookSignatureVerifierOptions,
-};
+use crate::webhooks::WebhookConfigError;
 
 /// `provider` value the router records events under in the inbox.
 pub const REVENUECAT_PROVIDER: &str = "revenuecat";
@@ -67,7 +66,7 @@ pub const REVENUECAT_AUTHORIZATION_HEADER: &str = "Authorization";
 pub const REVENUECAT_SIGNATURE_HEADER: &str = "X-RevenueCat-Webhook-Signature";
 
 /// Accepted distance between `t` and now, in seconds (`RevenueCat`'s 5 minutes).
-pub const DEFAULT_SIGNATURE_TOLERANCE_SECONDS: u64 = 300;
+pub const DEFAULT_SIGNATURE_TOLERANCE_SECONDS: u64 = timestamped::TOLERANCE_SECONDS;
 
 /// Default `detail` of the `401 UNAUTHORIZED` response when credentials fail.
 #[cfg(feature = "api")]
@@ -112,45 +111,14 @@ pub fn verify_authorization(header: &str, secret: &str) -> bool {
     compare_digest(without_bearer(header).as_bytes(), expected.as_bytes())
 }
 
-/// Parse a decimal integer as Python's `int(text)` does for a header field.
-fn parse_python_i64(value: &str) -> Option<i64> {
-    let trimmed: &str = strip(value);
-    let (sign, rest): (&str, &str) = match trimmed.as_bytes().first() {
-        Some(b'+') => ("", &trimmed[1..]),
-        Some(b'-') => ("-", &trimmed[1..]),
-        _ => ("", trimmed),
-    };
-    if rest.is_empty()
-        || rest.starts_with('_')
-        || rest.ends_with('_')
-        || rest.contains("__")
-        || !rest
-            .bytes()
-            .all(|byte| byte.is_ascii_digit() || byte == b'_')
-    {
-        return None;
-    }
-    let normalized: String = format!("{sign}{}", rest.replace('_', ""));
-    normalized.parse::<i64>().ok()
-}
-
 /// Split `X-RevenueCat-Webhook-Signature` into its timestamp and `v1` values.
 ///
 /// Returns `(timestamp, signatures)`: `t` as an integer (`None` when absent
 /// or not an integer) and every non-empty `v1` value in header order.
 #[must_use]
 pub fn parse_signature_header(header: &str) -> (Option<i64>, Vec<String>) {
-    let mut timestamp: Option<i64> = None;
-    let mut signatures: Vec<String> = Vec::new();
-    for part in header.split(',') {
-        let trimmed: &str = strip(part);
-        let (key, value): (&str, &str) = trimmed.split_once('=').unwrap_or((trimmed, ""));
-        if key == "t" {
-            timestamp = parse_python_i64(value);
-        } else if key == "v1" && !value.is_empty() {
-            signatures.push(value.to_owned());
-        }
-    }
+    let (timestamp, mut signatures): (Option<i64>, Vec<String>) = timestamped::parse_header(header);
+    signatures.retain(|signature| !signature.is_empty());
     (timestamp, signatures)
 }
 
@@ -160,35 +128,13 @@ pub fn parse_signature_header(header: &str) -> (Option<i64>, Vec<String>) {
 /// # Errors
 ///
 /// [`WebhookConfigError`] when `secret` is empty or whitespace-only, matching
-/// [`WebhookSignatureVerifier::new`].
+/// [`WebhookSignatureVerifier::new`](crate::webhooks::WebhookSignatureVerifier::new).
 pub fn sign_payload(
     body: &[u8],
     secret: &str,
     timestamp: i64,
 ) -> Result<String, WebhookConfigError> {
-    let verifier: WebhookSignatureVerifier =
-        WebhookSignatureVerifier::new(secret, WebhookSignatureVerifierOptions::default())?;
-    let mut signed: Vec<u8> = format!("{timestamp}.").into_bytes();
-    signed.extend_from_slice(body);
-    Ok(format!("t={timestamp},v1={}", verifier.expected(&signed)))
-}
-
-/// Options for [`verify_signature`].
-#[derive(Debug, Clone, Copy, PartialEq)]
-pub struct VerifySignatureOptions {
-    /// Maximum `|now - t|` in seconds. `0` disables the replay window.
-    pub tolerance_seconds: u64,
-    /// Current epoch seconds; `None` reads the wall clock ([`unix_time`]).
-    pub now: Option<f64>,
-}
-
-impl Default for VerifySignatureOptions {
-    fn default() -> Self {
-        Self {
-            tolerance_seconds: DEFAULT_SIGNATURE_TOLERANCE_SECONDS,
-            now: None,
-        }
-    }
+    timestamped::sign(body, secret, timestamp)
 }
 
 /// Check an HMAC-signed `RevenueCat` delivery against `body` (raw bytes).
@@ -203,43 +149,7 @@ pub fn verify_signature(
     secret: &str,
     options: VerifySignatureOptions,
 ) -> bool {
-    if strip(secret).is_empty() {
-        return false;
-    }
-    let (timestamp, signatures): (Option<i64>, Vec<String>) = parse_signature_header(header);
-    let Some(timestamp) = timestamp else {
-        return false;
-    };
-    if signatures.is_empty() {
-        return false;
-    }
-    if options.tolerance_seconds > 0 {
-        let current: f64 = options.now.unwrap_or_else(unix_time);
-        #[expect(
-            clippy::cast_precision_loss,
-            reason = "timestamps and tolerance windows fit well within f64 mantissa precision"
-        )]
-        let distance: f64 = (current - timestamp as f64).abs();
-        #[expect(
-            clippy::cast_precision_loss,
-            reason = "a tolerance window of more than 2^53 seconds is not a window"
-        )]
-        let limit: f64 = options.tolerance_seconds as f64;
-        if !distance.is_finite() || distance > limit {
-            return false;
-        }
-    }
-    let Ok(verifier) =
-        WebhookSignatureVerifier::new(secret, WebhookSignatureVerifierOptions::default())
-    else {
-        return false;
-    };
-    let mut signed: Vec<u8> = format!("{timestamp}.").into_bytes();
-    signed.extend_from_slice(body);
-    let expected: String = verifier.expected(&signed);
-    signatures
-        .iter()
-        .any(|candidate| compare_digest(expected.as_bytes(), candidate.as_bytes()))
+    timestamped::verify(body, parse_signature_header(header), secret, options)
 }
 
 /// Decode an authenticated body into [`RevenueCatWebhook`].

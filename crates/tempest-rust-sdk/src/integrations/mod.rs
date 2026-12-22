@@ -1,9 +1,8 @@
 //! Third-party integrations: the port of `tempest_fastapi_sdk.integrations`.
 //!
 //! Each provider arrives behind the feature of its Python extra; the
-//! contracts the SDK's own modules call (the payout half of
-//! `integrations.payment.base`, which the wallet withdraws through) are
-//! always compiled.
+//! canonical payment contract, whose payout half the wallet withdraws
+//! through, is always compiled.
 
 pub mod payment;
 #[cfg(all(feature = "geo", feature = "http"))]
@@ -16,3 +15,5 @@ pub mod social;
 pub mod storage;
 #[cfg(feature = "http")]
 pub mod subscriptions;
+#[cfg(feature = "http")]
+mod timestamped;

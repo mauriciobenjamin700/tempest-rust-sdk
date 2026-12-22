@@ -34,6 +34,7 @@
 mod breaker;
 pub(crate) mod egress;
 mod encode;
+mod form;
 mod stream;
 
 use std::fmt;
@@ -53,6 +54,7 @@ pub use egress::{
     is_public_address, is_public_ip, system_resolver,
 };
 pub use encode::FilePart;
+pub use form::form_encode;
 pub use reqwest;
 pub use stream::{ByteStream, LineStream};
 

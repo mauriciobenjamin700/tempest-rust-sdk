@@ -105,6 +105,9 @@ uploads into a Google Drive folder (`GoogleDriveUploadStorage`) behind the
 `google-drive` feature,
 Apify actor runs and Instagram profiles (`ApifyClient`,
 `InstagramApifyScraper`) and LinkedIn posts (`LinkedInClient`) behind `http`,
+the provider-neutral payment contract (`PixProvider`, `CardProvider`,
+`PixProviderRouter`, `confirm_pix_payment`), always compiled, and Stripe
+(`StripeClient`, `StripeWebhookEvent`) behind `http`,
 webhook signatures (`WebhookSignatureVerifier`, the `VerifiedWebhook`
 extractor with `api`, the signed `WebhookSender` with `http`),
 feature flags (`FeatureFlags` over memory, environment, Redis and layered

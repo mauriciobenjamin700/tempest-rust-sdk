@@ -11,6 +11,7 @@ mod constraints;
 mod datetime;
 mod email;
 mod scalars;
+mod timedelta;
 
 use serde_json::{Map, Value};
 
@@ -26,6 +27,7 @@ pub use constraints::{
 #[cfg(feature = "geo")]
 pub(crate) use datetime::AwareDatetime;
 pub use email::EmailStr;
+pub(crate) use timedelta::serialize_time_delta;
 
 /// What parsing found wrong so far.
 ///

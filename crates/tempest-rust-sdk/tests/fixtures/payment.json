@@ -1,0 +1,4953 @@
+{
+  "enums": {
+    "PaymentStatusEnum": [
+      "pending",
+      "authorized",
+      "paid",
+      "expired",
+      "cancelled",
+      "refunded",
+      "charged_back",
+      "in_analysis",
+      "failed",
+      "unknown"
+    ],
+    "PixEventTypeEnum": [
+      "charge_created",
+      "charge_paid",
+      "charge_expired",
+      "charge_cancelled",
+      "charge_refunded",
+      "unknown"
+    ],
+    "PixRefundStatusEnum": [
+      "pending",
+      "completed",
+      "failed",
+      "unknown"
+    ],
+    "PayoutStatusEnum": [
+      "confirmed",
+      "pending"
+    ],
+    "PixConfirmationOutcomeEnum": [
+      "paid",
+      "reference_mismatch",
+      "not_paid",
+      "amount_mismatch"
+    ]
+  },
+  "exceptions": [
+    {
+      "status": 409,
+      "code": "PIX_REFUND_EXCEEDS_BALANCE",
+      "message": "The refund exceeds what is left of the charge",
+      "details": {
+        "charge_id": "ch_1",
+        "requested_cents": null,
+        "refundable_cents": 0
+      },
+      "example": {
+        "charge_id": "ORD01JABCDEF",
+        "requested_cents": 2000,
+        "refundable_cents": 1500
+      }
+    },
+    {
+      "status": 409,
+      "code": "PIX_REFUND_EXCEEDS_BALANCE",
+      "message": "The refund exceeds what is left of the charge",
+      "details": {
+        "charge_id": "ch_1",
+        "requested_cents": 20,
+        "refundable_cents": 10
+      },
+      "example": {
+        "charge_id": "ORD01JABCDEF",
+        "requested_cents": 2000,
+        "refundable_cents": 1500
+      }
+    },
+    {
+      "status": 409,
+      "code": "PIX_REFUND_REFERENCE_CONFLICT",
+      "message": "The refund reference was already used for another amount",
+      "details": {
+        "charge_id": "ch_1",
+        "refund_reference": "r-1"
+      },
+      "example": {
+        "charge_id": "ORD01JABCDEF",
+        "refund_reference": "ticket-42-refund"
+      }
+    }
+  ],
+  "bodies": [
+    [
+      "PixPayer",
+      {},
+      {
+        "name": null,
+        "tax_id": null,
+        "email": null,
+        "phone": null
+      }
+    ],
+    [
+      "PixPayer",
+      {
+        "name": " Ana ",
+        "tax_id": "123.456.789-09",
+        "email": "a@b.co",
+        "phone": null,
+        "other": 1
+      },
+      {
+        "name": "Ana",
+        "tax_id": "123.456.789-09",
+        "email": "a@b.co",
+        "phone": null
+      }
+    ],
+    [
+      "PixChargeRequest",
+      {
+        "amount_cents": 1990,
+        "reference": " order-1042 "
+      },
+      {
+        "amount_cents": 1990,
+        "reference": "order-1042",
+        "description": null,
+        "expires_in": null,
+        "payer": null
+      }
+    ],
+    [
+      "PixChargeRequest",
+      {
+        "amount_cents": 1990,
+        "reference": " order-1042 ",
+        "description": "x",
+        "payer": {
+          "name": "Ana"
+        },
+        "expires_in": "PT30M"
+      },
+      {
+        "amount_cents": 1990,
+        "reference": "order-1042",
+        "description": "x",
+        "expires_in": "PT30M",
+        "payer": {
+          "name": "Ana",
+          "tax_id": null,
+          "email": null,
+          "phone": null
+        }
+      }
+    ],
+    [
+      "PixChargeRequest",
+      {
+        "amount_cents": 0,
+        "reference": "  "
+      },
+      {
+        "errors": [
+          {
+            "type": "greater_than",
+            "loc": [
+              "amount_cents"
+            ],
+            "msg": "Input should be greater than 0",
+            "input": 0,
+            "ctx": {
+              "gt": 0
+            }
+          },
+          {
+            "type": "string_too_short",
+            "loc": [
+              "reference"
+            ],
+            "msg": "String should have at least 1 character",
+            "input": "  ",
+            "ctx": {
+              "min_length": 1
+            }
+          }
+        ]
+      }
+    ],
+    [
+      "PixChargeRequest",
+      {
+        "amount_cents": -1,
+        "reference": null
+      },
+      {
+        "errors": [
+          {
+            "type": "greater_than",
+            "loc": [
+              "amount_cents"
+            ],
+            "msg": "Input should be greater than 0",
+            "input": -1,
+            "ctx": {
+              "gt": 0
+            }
+          },
+          {
+            "type": "string_type",
+            "loc": [
+              "reference"
+            ],
+            "msg": "Input should be a valid string",
+            "input": null
+          }
+        ]
+      }
+    ],
+    [
+      "PixChargeRequest",
+      {
+        "amount_cents": 19.9,
+        "reference": "a"
+      },
+      {
+        "errors": [
+          {
+            "type": "int_from_float",
+            "loc": [
+              "amount_cents"
+            ],
+            "msg": "Input should be a valid integer, got a number with a fractional part",
+            "input": 19.9
+          }
+        ]
+      }
+    ],
+    [
+      "PixChargeRequest",
+      {},
+      {
+        "errors": [
+          {
+            "type": "missing",
+            "loc": [
+              "amount_cents"
+            ],
+            "msg": "Field required",
+            "input": {}
+          },
+          {
+            "type": "missing",
+            "loc": [
+              "reference"
+            ],
+            "msg": "Field required",
+            "input": {}
+          }
+        ]
+      }
+    ],
+    [
+      "PixChargeRequest",
+      [],
+      {
+        "errors": [
+          {
+            "type": "model_attributes_type",
+            "loc": [],
+            "msg": "Input should be a valid dictionary or object to extract fields from",
+            "input": []
+          }
+        ]
+      }
+    ],
+    [
+      "PixChargeRequest",
+      {
+        "amount_cents": 1,
+        "reference": "a",
+        "expires_in": "00:30:00"
+      },
+      {
+        "amount_cents": 1,
+        "reference": "a",
+        "description": null,
+        "expires_in": "PT30M",
+        "payer": null
+      }
+    ],
+    [
+      "PixChargeRequest",
+      {
+        "amount_cents": 1,
+        "reference": "a",
+        "expires_in": 1800
+      },
+      {
+        "amount_cents": 1,
+        "reference": "a",
+        "description": null,
+        "expires_in": "PT30M",
+        "payer": null
+      }
+    ],
+    [
+      "PixChargeRequest",
+      {
+        "amount_cents": 1,
+        "reference": "a",
+        "expires_in": 1.5
+      },
+      {
+        "amount_cents": 1,
+        "reference": "a",
+        "description": null,
+        "expires_in": "PT1.5S",
+        "payer": null
+      }
+    ],
+    [
+      "PixChargeRequest",
+      {
+        "amount_cents": 1,
+        "reference": "a",
+        "expires_in": 0.1234567
+      },
+      {
+        "amount_cents": 1,
+        "reference": "a",
+        "description": null,
+        "expires_in": "PT0.123457S",
+        "payer": null
+      }
+    ],
+    [
+      "PixChargeRequest",
+      {
+        "amount_cents": 1,
+        "reference": "a",
+        "expires_in": 0
+      },
+      {
+        "amount_cents": 1,
+        "reference": "a",
+        "description": null,
+        "expires_in": "PT0S",
+        "payer": null
+      }
+    ],
+    [
+      "PixChargeRequest",
+      {
+        "amount_cents": 1,
+        "reference": "a",
+        "expires_in": -5
+      },
+      {
+        "amount_cents": 1,
+        "reference": "a",
+        "description": null,
+        "expires_in": "-PT5S",
+        "payer": null
+      }
+    ],
+    [
+      "PixChargeRequest",
+      {
+        "amount_cents": 1,
+        "reference": "a",
+        "expires_in": true
+      },
+      {
+        "amount_cents": 1,
+        "reference": "a",
+        "description": null,
+        "expires_in": "PT1S",
+        "payer": null
+      }
+    ],
+    [
+      "PixChargeRequest",
+      {
+        "amount_cents": 1,
+        "reference": "a",
+        "expires_in": "-P1DT2H"
+      },
+      {
+        "amount_cents": 1,
+        "reference": "a",
+        "description": null,
+        "expires_in": "-P1DT2H",
+        "payer": null
+      }
+    ],
+    [
+      "PixChargeRequest",
+      {
+        "amount_cents": 1,
+        "reference": "a",
+        "expires_in": "P400D"
+      },
+      {
+        "amount_cents": 1,
+        "reference": "a",
+        "description": null,
+        "expires_in": "P1Y35D",
+        "payer": null
+      }
+    ],
+    [
+      "PixChargeRequest",
+      {
+        "amount_cents": 1,
+        "reference": "a",
+        "expires_in": "1 day, 02:03:04.5"
+      },
+      {
+        "amount_cents": 1,
+        "reference": "a",
+        "description": null,
+        "expires_in": "P1DT2H3M4.5S",
+        "payer": null
+      }
+    ],
+    [
+      "PixChargeRequest",
+      {
+        "amount_cents": 1,
+        "reference": "a",
+        "expires_in": "PT0.000001S"
+      },
+      {
+        "amount_cents": 1,
+        "reference": "a",
+        "description": null,
+        "expires_in": "PT0.000001S",
+        "payer": null
+      }
+    ],
+    [
+      "PixChargeRequest",
+      {
+        "amount_cents": 1,
+        "reference": "a",
+        "expires_in": null
+      },
+      {
+        "amount_cents": 1,
+        "reference": "a",
+        "description": null,
+        "expires_in": null,
+        "payer": null
+      }
+    ],
+    [
+      "PixChargeRequest",
+      {
+        "amount_cents": 1,
+        "reference": "a",
+        "expires_in": "x"
+      },
+      {
+        "errors": [
+          {
+            "type": "time_delta_parsing",
+            "loc": [
+              "expires_in"
+            ],
+            "msg": "Input should be a valid timedelta, invalid digit in duration",
+            "input": "x",
+            "ctx": {
+              "error": "invalid digit in duration"
+            }
+          }
+        ]
+      }
+    ],
+    [
+      "PixChargeRequest",
+      {
+        "amount_cents": 1,
+        "reference": "a",
+        "expires_in": ""
+      },
+      {
+        "errors": [
+          {
+            "type": "time_delta_parsing",
+            "loc": [
+              "expires_in"
+            ],
+            "msg": "Input should be a valid timedelta, input is too short",
+            "input": "",
+            "ctx": {
+              "error": "input is too short"
+            }
+          }
+        ]
+      }
+    ],
+    [
+      "PixChargeRequest",
+      {
+        "amount_cents": 1,
+        "reference": "a",
+        "expires_in": "1800"
+      },
+      {
+        "errors": [
+          {
+            "type": "time_delta_parsing",
+            "loc": [
+              "expires_in"
+            ],
+            "msg": "Input should be a valid timedelta, \"day\" identifier in duration not correctly formatted",
+            "input": "1800",
+            "ctx": {
+              "error": "\"day\" identifier in duration not correctly formatted"
+            }
+          }
+        ]
+      }
+    ],
+    [
+      "PixChargeRequest",
+      {
+        "amount_cents": 1,
+        "reference": "a",
+        "expires_in": []
+      },
+      {
+        "errors": [
+          {
+            "type": "time_delta_type",
+            "loc": [
+              "expires_in"
+            ],
+            "msg": "Input should be a valid timedelta",
+            "input": []
+          }
+        ]
+      }
+    ],
+    [
+      "PixChargeRequest",
+      {
+        "amount_cents": 1,
+        "reference": "a",
+        "expires_in": {}
+      },
+      {
+        "errors": [
+          {
+            "type": "time_delta_type",
+            "loc": [
+              "expires_in"
+            ],
+            "msg": "Input should be a valid timedelta",
+            "input": {}
+          }
+        ]
+      }
+    ],
+    [
+      "PixChargeRequest",
+      {
+        "amount_cents": 1,
+        "reference": "a",
+        "expires_in": "30 minutes"
+      },
+      {
+        "errors": [
+          {
+            "type": "time_delta_parsing",
+            "loc": [
+              "expires_in"
+            ],
+            "msg": "Input should be a valid timedelta, invalid character in hour",
+            "input": "30 minutes",
+            "ctx": {
+              "error": "invalid character in hour"
+            }
+          }
+        ]
+      }
+    ],
+    [
+      "PixCharge",
+      {
+        "provider": "openpix",
+        "provider_charge_id": " ch_1 ",
+        "reference": "order-1",
+        "amount_cents": 1990,
+        "status": "paid",
+        "provider_status": "COMPLETED"
+      },
+      {
+        "provider": "openpix",
+        "provider_charge_id": "ch_1",
+        "reference": "order-1",
+        "amount_cents": 1990,
+        "currency": "BRL",
+        "status": "paid",
+        "provider_status": "COMPLETED",
+        "br_code": null,
+        "qr_code_base64": null,
+        "qr_code_image_url": null,
+        "end_to_end_id": null,
+        "expires_at": null,
+        "paid_at": null,
+        "raw": {}
+      }
+    ],
+    [
+      "PixCharge",
+      {
+        "provider": "openpix",
+        "provider_charge_id": " ch_1 ",
+        "reference": "order-1",
+        "amount_cents": 1990,
+        "status": "paid",
+        "provider_status": "COMPLETED",
+        "currency": "USD",
+        "br_code": "000201",
+        "qr_code_base64": "aGk=",
+        "qr_code_image_url": "https://qr.example.com/1.png",
+        "end_to_end_id": "E1",
+        "expires_at": "2026-01-02T03:04:05.678Z",
+        "paid_at": "2026-01-02T03:04:05Z",
+        "raw": {
+          "paymentLinkUrl": " https://x ",
+          "nested": {
+            "value": 1.5
+          }
+        }
+      },
+      {
+        "provider": "openpix",
+        "provider_charge_id": "ch_1",
+        "reference": "order-1",
+        "amount_cents": 1990,
+        "currency": "USD",
+        "status": "paid",
+        "provider_status": "COMPLETED",
+        "br_code": "000201",
+        "qr_code_base64": "aGk=",
+        "qr_code_image_url": "https://qr.example.com/1.png",
+        "end_to_end_id": "E1",
+        "expires_at": "2026-01-02T03:04:05.678000Z",
+        "paid_at": "2026-01-02T03:04:05Z",
+        "raw": {
+          "paymentLinkUrl": " https://x ",
+          "nested": {
+            "value": 1.5
+          }
+        }
+      }
+    ],
+    [
+      "PixCharge",
+      {
+        "provider": "openpix",
+        "provider_charge_id": " ch_1 ",
+        "reference": "order-1",
+        "amount_cents": 1990,
+        "status": "COMPLETED",
+        "provider_status": "COMPLETED"
+      },
+      {
+        "errors": [
+          {
+            "type": "enum",
+            "loc": [
+              "status"
+            ],
+            "msg": "Input should be 'pending', 'authorized', 'paid', 'expired', 'cancelled', 'refunded', 'charged_back', 'in_analysis', 'failed' or 'unknown'",
+            "input": "COMPLETED",
+            "ctx": {
+              "expected": "'pending', 'authorized', 'paid', 'expired', 'cancelled', 'refunded', 'charged_back', 'in_analysis', 'failed' or 'unknown'"
+            }
+          }
+        ]
+      }
+    ],
+    [
+      "PixCharge",
+      {
+        "status": null
+      },
+      {
+        "errors": [
+          {
+            "type": "missing",
+            "loc": [
+              "provider"
+            ],
+            "msg": "Field required",
+            "input": {
+              "status": null
+            }
+          },
+          {
+            "type": "missing",
+            "loc": [
+              "provider_charge_id"
+            ],
+            "msg": "Field required",
+            "input": {
+              "status": null
+            }
+          },
+          {
+            "type": "missing",
+            "loc": [
+              "reference"
+            ],
+            "msg": "Field required",
+            "input": {
+              "status": null
+            }
+          },
+          {
+            "type": "missing",
+            "loc": [
+              "amount_cents"
+            ],
+            "msg": "Field required",
+            "input": {
+              "status": null
+            }
+          },
+          {
+            "type": "enum",
+            "loc": [
+              "status"
+            ],
+            "msg": "Input should be 'pending', 'authorized', 'paid', 'expired', 'cancelled', 'refunded', 'charged_back', 'in_analysis', 'failed' or 'unknown'",
+            "input": null,
+            "ctx": {
+              "expected": "'pending', 'authorized', 'paid', 'expired', 'cancelled', 'refunded', 'charged_back', 'in_analysis', 'failed' or 'unknown'"
+            }
+          },
+          {
+            "type": "missing",
+            "loc": [
+              "provider_status"
+            ],
+            "msg": "Field required",
+            "input": {
+              "status": null
+            }
+          }
+        ]
+      }
+    ],
+    [
+      "PixRefund",
+      {
+        "provider": "openpix",
+        "provider_charge_id": "ch_1",
+        "refund_reference": "r-1",
+        "amount_cents": 40,
+        "refunded_cents": 90,
+        "status": "pending",
+        "provider_status": "IN_PROCESSING"
+      },
+      {
+        "provider": "openpix",
+        "provider_charge_id": "ch_1",
+        "refund_reference": "r-1",
+        "provider_refund_id": null,
+        "amount_cents": 40,
+        "refunded_cents": 90,
+        "status": "pending",
+        "provider_status": "IN_PROCESSING",
+        "end_to_end_id": null,
+        "raw": {}
+      }
+    ],
+    [
+      "PixRefund",
+      {
+        "provider": "openpix",
+        "provider_charge_id": "ch_1",
+        "refund_reference": "r-1",
+        "amount_cents": 40,
+        "refunded_cents": 90,
+        "status": "pending",
+        "provider_status": "IN_PROCESSING",
+        "provider_refund_id": "rf_1",
+        "end_to_end_id": "D1",
+        "raw": {
+          "a": 1
+        }
+      },
+      {
+        "provider": "openpix",
+        "provider_charge_id": "ch_1",
+        "refund_reference": "r-1",
+        "provider_refund_id": "rf_1",
+        "amount_cents": 40,
+        "refunded_cents": 90,
+        "status": "pending",
+        "provider_status": "IN_PROCESSING",
+        "end_to_end_id": "D1",
+        "raw": {
+          "a": 1
+        }
+      }
+    ],
+    [
+      "PixRefund",
+      {
+        "provider": "openpix",
+        "provider_charge_id": "ch_1",
+        "refund_reference": "r-1",
+        "amount_cents": 40,
+        "refunded_cents": "x",
+        "status": "CONFIRMED",
+        "provider_status": "IN_PROCESSING"
+      },
+      {
+        "errors": [
+          {
+            "type": "int_parsing",
+            "loc": [
+              "refunded_cents"
+            ],
+            "msg": "Input should be a valid integer, unable to parse string as an integer",
+            "input": "x"
+          },
+          {
+            "type": "enum",
+            "loc": [
+              "status"
+            ],
+            "msg": "Input should be 'pending', 'completed', 'failed' or 'unknown'",
+            "input": "CONFIRMED",
+            "ctx": {
+              "expected": "'pending', 'completed', 'failed' or 'unknown'"
+            }
+          }
+        ]
+      }
+    ],
+    [
+      "CardChargeRequest",
+      {
+        "amount_cents": 1990,
+        "reference": " order-1042 ",
+        "card_token": "tok_test",
+        "payment_method_id": "visa"
+      },
+      {
+        "amount_cents": 1990,
+        "reference": "order-1042",
+        "card_token": "tok_test",
+        "payment_method_id": "visa",
+        "installments": 1,
+        "capture": true,
+        "description": null,
+        "payer": null
+      }
+    ],
+    [
+      "CardChargeRequest",
+      {
+        "amount_cents": 1990,
+        "reference": " order-1042 ",
+        "card_token": "tok_test",
+        "payment_method_id": "visa",
+        "installments": 3,
+        "capture": false,
+        "payer": {
+          "email": "a@b.co"
+        }
+      },
+      {
+        "amount_cents": 1990,
+        "reference": "order-1042",
+        "card_token": "tok_test",
+        "payment_method_id": "visa",
+        "installments": 3,
+        "capture": false,
+        "description": null,
+        "payer": {
+          "name": null,
+          "tax_id": null,
+          "email": "a@b.co",
+          "phone": null
+        }
+      }
+    ],
+    [
+      "CardChargeRequest",
+      {
+        "amount_cents": 0,
+        "reference": "",
+        "card_token": " ",
+        "payment_method_id": "",
+        "installments": 0
+      },
+      {
+        "errors": [
+          {
+            "type": "greater_than",
+            "loc": [
+              "amount_cents"
+            ],
+            "msg": "Input should be greater than 0",
+            "input": 0,
+            "ctx": {
+              "gt": 0
+            }
+          },
+          {
+            "type": "string_too_short",
+            "loc": [
+              "reference"
+            ],
+            "msg": "String should have at least 1 character",
+            "input": "",
+            "ctx": {
+              "min_length": 1
+            }
+          },
+          {
+            "type": "string_too_short",
+            "loc": [
+              "card_token"
+            ],
+            "msg": "String should have at least 1 character",
+            "input": " ",
+            "ctx": {
+              "min_length": 1
+            }
+          },
+          {
+            "type": "string_too_short",
+            "loc": [
+              "payment_method_id"
+            ],
+            "msg": "String should have at least 1 character",
+            "input": "",
+            "ctx": {
+              "min_length": 1
+            }
+          },
+          {
+            "type": "greater_than_equal",
+            "loc": [
+              "installments"
+            ],
+            "msg": "Input should be greater than or equal to 1",
+            "input": 0,
+            "ctx": {
+              "ge": 1
+            }
+          }
+        ]
+      }
+    ],
+    [
+      "CardCharge",
+      {
+        "provider": "openpix",
+        "provider_charge_id": " ch_1 ",
+        "reference": "order-1",
+        "amount_cents": 1990,
+        "status": "paid",
+        "provider_status": "COMPLETED"
+      },
+      {
+        "provider": "openpix",
+        "provider_charge_id": "ch_1",
+        "reference": "order-1",
+        "amount_cents": 1990,
+        "refunded_cents": 0,
+        "currency": "BRL",
+        "status": "paid",
+        "provider_status": "COMPLETED",
+        "status_detail": null,
+        "payment_method_id": null,
+        "installments": null,
+        "installment_amount_cents": null,
+        "payer_total_cents": null,
+        "raw": {}
+      }
+    ],
+    [
+      "CardCharge",
+      {
+        "provider": "openpix",
+        "provider_charge_id": " ch_1 ",
+        "reference": "order-1",
+        "amount_cents": 1990,
+        "status": "failed",
+        "provider_status": "COMPLETED",
+        "refunded_cents": 10,
+        "status_detail": "rejected_by_issuer",
+        "payment_method_id": "master",
+        "installments": 3,
+        "installment_amount_cents": 700,
+        "payer_total_cents": 2100
+      },
+      {
+        "provider": "openpix",
+        "provider_charge_id": "ch_1",
+        "reference": "order-1",
+        "amount_cents": 1990,
+        "refunded_cents": 10,
+        "currency": "BRL",
+        "status": "failed",
+        "provider_status": "COMPLETED",
+        "status_detail": "rejected_by_issuer",
+        "payment_method_id": "master",
+        "installments": 3,
+        "installment_amount_cents": 700,
+        "payer_total_cents": 2100,
+        "raw": {}
+      }
+    ],
+    [
+      "PayoutRequest",
+      {
+        "amount_cents": 500,
+        "pix_key": " ana@example.com ",
+        "pix_key_type": "email",
+        "correlation_id": "w-1"
+      },
+      {
+        "amount_cents": 500,
+        "pix_key": "ana@example.com",
+        "pix_key_type": "email",
+        "correlation_id": "w-1",
+        "comment": null,
+        "payee_id": null
+      }
+    ],
+    [
+      "PayoutRequest",
+      {
+        "amount_cents": 0,
+        "pix_key": "",
+        "pix_key_type": "iban",
+        "correlation_id": ""
+      },
+      {
+        "errors": [
+          {
+            "type": "greater_than",
+            "loc": [
+              "amount_cents"
+            ],
+            "msg": "Input should be greater than 0",
+            "input": 0,
+            "ctx": {
+              "gt": 0
+            }
+          },
+          {
+            "type": "string_too_short",
+            "loc": [
+              "pix_key"
+            ],
+            "msg": "String should have at least 1 character",
+            "input": "",
+            "ctx": {
+              "min_length": 1
+            }
+          },
+          {
+            "type": "enum",
+            "loc": [
+              "pix_key_type"
+            ],
+            "msg": "Input should be 'cpf', 'cnpj', 'email', 'phone' or 'random'",
+            "input": "iban",
+            "ctx": {
+              "expected": "'cpf', 'cnpj', 'email', 'phone' or 'random'"
+            }
+          },
+          {
+            "type": "string_too_short",
+            "loc": [
+              "correlation_id"
+            ],
+            "msg": "String should have at least 1 character",
+            "input": "",
+            "ctx": {
+              "min_length": 1
+            }
+          }
+        ]
+      }
+    ],
+    [
+      "PayoutResult",
+      {
+        "correlation_id": "w-1",
+        "status": "pending",
+        "provider": "openpix"
+      },
+      {
+        "correlation_id": "w-1",
+        "status": "pending",
+        "provider": "openpix",
+        "provider_status": null
+      }
+    ],
+    [
+      "PayoutResult",
+      {
+        "correlation_id": "w-1",
+        "status": "refused",
+        "provider": "openpix",
+        "provider_status": "DENIED"
+      },
+      {
+        "errors": [
+          {
+            "type": "enum",
+            "loc": [
+              "status"
+            ],
+            "msg": "Input should be 'confirmed' or 'pending'",
+            "input": "refused",
+            "ctx": {
+              "expected": "'confirmed' or 'pending'"
+            }
+          }
+        ]
+      }
+    ]
+  ],
+  "event": {
+    "provider": "legacy",
+    "type": "unknown",
+    "provider_event_name": "legacy.event",
+    "charge": null,
+    "raw": {
+      "a": 1
+    }
+  },
+  "rollouts": [
+    [
+      {
+        "primary": "stripe"
+      },
+      "primary provider 'stripe' is not registered"
+    ],
+    [
+      {
+        "primary": "openpix",
+        "candidate": "it's",
+        "candidate_percent": 10
+      },
+      "candidate provider \"it's\" is not registered"
+    ],
+    [
+      {
+        "primary": "openpix",
+        "candidate": "legacy",
+        "candidate_percent": 101
+      },
+      "candidate_percent must be between 0 and 100: 101"
+    ],
+    [
+      {
+        "primary": "openpix",
+        "candidate_percent": 10
+      },
+      "candidate_percent is set but no candidate is named"
+    ],
+    [
+      {
+        "primary": "openpix"
+      },
+      null
+    ],
+    [
+      {
+        "primary": "openpix",
+        "candidate": "legacy",
+        "candidate_percent": 100
+      },
+      null
+    ]
+  ],
+  "bucket_count": 100,
+  "buckets": [
+    [
+      "order-0",
+      15
+    ],
+    [
+      "order-1",
+      96
+    ],
+    [
+      "order-2",
+      63
+    ],
+    [
+      "order-3",
+      51
+    ],
+    [
+      "order-4",
+      98
+    ],
+    [
+      "order-5",
+      57
+    ],
+    [
+      "order-6",
+      98
+    ],
+    [
+      "order-7",
+      83
+    ],
+    [
+      "order-8",
+      88
+    ],
+    [
+      "order-9",
+      45
+    ],
+    [
+      "order-10",
+      57
+    ],
+    [
+      "order-11",
+      19
+    ],
+    [
+      "order-12",
+      17
+    ],
+    [
+      "order-13",
+      5
+    ],
+    [
+      "order-14",
+      6
+    ],
+    [
+      "order-15",
+      13
+    ],
+    [
+      "order-16",
+      14
+    ],
+    [
+      "order-17",
+      88
+    ],
+    [
+      "order-18",
+      21
+    ],
+    [
+      "order-19",
+      6
+    ],
+    [
+      "order-20",
+      58
+    ],
+    [
+      "order-21",
+      26
+    ],
+    [
+      "order-22",
+      40
+    ],
+    [
+      "order-23",
+      73
+    ],
+    [
+      "order-24",
+      93
+    ],
+    [
+      "order-25",
+      39
+    ],
+    [
+      "order-26",
+      28
+    ],
+    [
+      "order-27",
+      96
+    ],
+    [
+      "order-28",
+      60
+    ],
+    [
+      "order-29",
+      47
+    ],
+    [
+      "order-30",
+      44
+    ],
+    [
+      "order-31",
+      32
+    ],
+    [
+      "order-32",
+      26
+    ],
+    [
+      "order-33",
+      78
+    ],
+    [
+      "order-34",
+      47
+    ],
+    [
+      "order-35",
+      14
+    ],
+    [
+      "order-36",
+      89
+    ],
+    [
+      "order-37",
+      36
+    ],
+    [
+      "order-38",
+      53
+    ],
+    [
+      "order-39",
+      75
+    ],
+    [
+      "order-40",
+      92
+    ],
+    [
+      "order-41",
+      13
+    ],
+    [
+      "order-42",
+      3
+    ],
+    [
+      "order-43",
+      70
+    ],
+    [
+      "order-44",
+      68
+    ],
+    [
+      "order-45",
+      41
+    ],
+    [
+      "order-46",
+      69
+    ],
+    [
+      "order-47",
+      22
+    ],
+    [
+      "order-48",
+      69
+    ],
+    [
+      "order-49",
+      56
+    ],
+    [
+      "order-50",
+      14
+    ],
+    [
+      "order-51",
+      47
+    ],
+    [
+      "order-52",
+      33
+    ],
+    [
+      "order-53",
+      82
+    ],
+    [
+      "order-54",
+      87
+    ],
+    [
+      "order-55",
+      44
+    ],
+    [
+      "order-56",
+      45
+    ],
+    [
+      "order-57",
+      86
+    ],
+    [
+      "order-58",
+      6
+    ],
+    [
+      "order-59",
+      46
+    ],
+    [
+      "order-60",
+      43
+    ],
+    [
+      "order-61",
+      7
+    ],
+    [
+      "order-62",
+      84
+    ],
+    [
+      "order-63",
+      39
+    ],
+    [
+      "order-64",
+      2
+    ],
+    [
+      "order-65",
+      69
+    ],
+    [
+      "order-66",
+      37
+    ],
+    [
+      "order-67",
+      35
+    ],
+    [
+      "order-68",
+      28
+    ],
+    [
+      "order-69",
+      45
+    ],
+    [
+      "order-70",
+      22
+    ],
+    [
+      "order-71",
+      55
+    ],
+    [
+      "order-72",
+      16
+    ],
+    [
+      "order-73",
+      75
+    ],
+    [
+      "order-74",
+      73
+    ],
+    [
+      "order-75",
+      93
+    ],
+    [
+      "order-76",
+      89
+    ],
+    [
+      "order-77",
+      93
+    ],
+    [
+      "order-78",
+      95
+    ],
+    [
+      "order-79",
+      34
+    ],
+    [
+      "order-80",
+      4
+    ],
+    [
+      "order-81",
+      66
+    ],
+    [
+      "order-82",
+      85
+    ],
+    [
+      "order-83",
+      1
+    ],
+    [
+      "order-84",
+      23
+    ],
+    [
+      "order-85",
+      8
+    ],
+    [
+      "order-86",
+      42
+    ],
+    [
+      "order-87",
+      92
+    ],
+    [
+      "order-88",
+      46
+    ],
+    [
+      "order-89",
+      95
+    ],
+    [
+      "order-90",
+      37
+    ],
+    [
+      "order-91",
+      31
+    ],
+    [
+      "order-92",
+      65
+    ],
+    [
+      "order-93",
+      41
+    ],
+    [
+      "order-94",
+      65
+    ],
+    [
+      "order-95",
+      77
+    ],
+    [
+      "order-96",
+      92
+    ],
+    [
+      "order-97",
+      27
+    ],
+    [
+      "order-98",
+      64
+    ],
+    [
+      "order-99",
+      68
+    ],
+    [
+      "order-100",
+      77
+    ],
+    [
+      "order-101",
+      97
+    ],
+    [
+      "order-102",
+      73
+    ],
+    [
+      "order-103",
+      60
+    ],
+    [
+      "order-104",
+      3
+    ],
+    [
+      "order-105",
+      64
+    ],
+    [
+      "order-106",
+      33
+    ],
+    [
+      "order-107",
+      34
+    ],
+    [
+      "order-108",
+      65
+    ],
+    [
+      "order-109",
+      22
+    ],
+    [
+      "order-110",
+      79
+    ],
+    [
+      "order-111",
+      2
+    ],
+    [
+      "order-112",
+      72
+    ],
+    [
+      "order-113",
+      38
+    ],
+    [
+      "order-114",
+      53
+    ],
+    [
+      "order-115",
+      20
+    ],
+    [
+      "order-116",
+      81
+    ],
+    [
+      "order-117",
+      22
+    ],
+    [
+      "order-118",
+      25
+    ],
+    [
+      "order-119",
+      52
+    ],
+    [
+      "order-120",
+      27
+    ],
+    [
+      "order-121",
+      48
+    ],
+    [
+      "order-122",
+      21
+    ],
+    [
+      "order-123",
+      3
+    ],
+    [
+      "order-124",
+      9
+    ],
+    [
+      "order-125",
+      53
+    ],
+    [
+      "order-126",
+      20
+    ],
+    [
+      "order-127",
+      55
+    ],
+    [
+      "order-128",
+      11
+    ],
+    [
+      "order-129",
+      64
+    ],
+    [
+      "order-130",
+      27
+    ],
+    [
+      "order-131",
+      62
+    ],
+    [
+      "order-132",
+      86
+    ],
+    [
+      "order-133",
+      11
+    ],
+    [
+      "order-134",
+      53
+    ],
+    [
+      "order-135",
+      86
+    ],
+    [
+      "order-136",
+      2
+    ],
+    [
+      "order-137",
+      37
+    ],
+    [
+      "order-138",
+      39
+    ],
+    [
+      "order-139",
+      17
+    ],
+    [
+      "order-140",
+      11
+    ],
+    [
+      "order-141",
+      92
+    ],
+    [
+      "order-142",
+      49
+    ],
+    [
+      "order-143",
+      7
+    ],
+    [
+      "order-144",
+      67
+    ],
+    [
+      "order-145",
+      68
+    ],
+    [
+      "order-146",
+      66
+    ],
+    [
+      "order-147",
+      17
+    ],
+    [
+      "order-148",
+      32
+    ],
+    [
+      "order-149",
+      37
+    ],
+    [
+      "order-150",
+      99
+    ],
+    [
+      "order-151",
+      26
+    ],
+    [
+      "order-152",
+      4
+    ],
+    [
+      "order-153",
+      8
+    ],
+    [
+      "order-154",
+      15
+    ],
+    [
+      "order-155",
+      59
+    ],
+    [
+      "order-156",
+      28
+    ],
+    [
+      "order-157",
+      59
+    ],
+    [
+      "order-158",
+      18
+    ],
+    [
+      "order-159",
+      29
+    ],
+    [
+      "order-160",
+      61
+    ],
+    [
+      "order-161",
+      7
+    ],
+    [
+      "order-162",
+      82
+    ],
+    [
+      "order-163",
+      64
+    ],
+    [
+      "order-164",
+      37
+    ],
+    [
+      "order-165",
+      19
+    ],
+    [
+      "order-166",
+      0
+    ],
+    [
+      "order-167",
+      32
+    ],
+    [
+      "order-168",
+      93
+    ],
+    [
+      "order-169",
+      79
+    ],
+    [
+      "order-170",
+      56
+    ],
+    [
+      "order-171",
+      59
+    ],
+    [
+      "order-172",
+      97
+    ],
+    [
+      "order-173",
+      22
+    ],
+    [
+      "order-174",
+      78
+    ],
+    [
+      "order-175",
+      63
+    ],
+    [
+      "order-176",
+      41
+    ],
+    [
+      "order-177",
+      96
+    ],
+    [
+      "order-178",
+      19
+    ],
+    [
+      "order-179",
+      89
+    ],
+    [
+      "order-180",
+      35
+    ],
+    [
+      "order-181",
+      36
+    ],
+    [
+      "order-182",
+      49
+    ],
+    [
+      "order-183",
+      14
+    ],
+    [
+      "order-184",
+      31
+    ],
+    [
+      "order-185",
+      53
+    ],
+    [
+      "order-186",
+      76
+    ],
+    [
+      "order-187",
+      84
+    ],
+    [
+      "order-188",
+      62
+    ],
+    [
+      "order-189",
+      58
+    ],
+    [
+      "order-190",
+      62
+    ],
+    [
+      "order-191",
+      5
+    ],
+    [
+      "order-192",
+      99
+    ],
+    [
+      "order-193",
+      46
+    ],
+    [
+      "order-194",
+      62
+    ],
+    [
+      "order-195",
+      76
+    ],
+    [
+      "order-196",
+      12
+    ],
+    [
+      "order-197",
+      47
+    ],
+    [
+      "order-198",
+      60
+    ],
+    [
+      "order-199",
+      57
+    ],
+    [
+      "order-200",
+      43
+    ],
+    [
+      "order-201",
+      13
+    ],
+    [
+      "order-202",
+      44
+    ],
+    [
+      "order-203",
+      30
+    ],
+    [
+      "order-204",
+      39
+    ],
+    [
+      "order-205",
+      48
+    ],
+    [
+      "order-206",
+      53
+    ],
+    [
+      "order-207",
+      64
+    ],
+    [
+      "order-208",
+      4
+    ],
+    [
+      "order-209",
+      55
+    ],
+    [
+      "order-210",
+      44
+    ],
+    [
+      "order-211",
+      41
+    ],
+    [
+      "order-212",
+      7
+    ],
+    [
+      "order-213",
+      93
+    ],
+    [
+      "order-214",
+      84
+    ],
+    [
+      "order-215",
+      65
+    ],
+    [
+      "order-216",
+      27
+    ],
+    [
+      "order-217",
+      73
+    ],
+    [
+      "order-218",
+      34
+    ],
+    [
+      "order-219",
+      60
+    ],
+    [
+      "order-220",
+      84
+    ],
+    [
+      "order-221",
+      86
+    ],
+    [
+      "order-222",
+      55
+    ],
+    [
+      "order-223",
+      10
+    ],
+    [
+      "order-224",
+      51
+    ],
+    [
+      "order-225",
+      5
+    ],
+    [
+      "order-226",
+      92
+    ],
+    [
+      "order-227",
+      42
+    ],
+    [
+      "order-228",
+      91
+    ],
+    [
+      "order-229",
+      79
+    ],
+    [
+      "order-230",
+      30
+    ],
+    [
+      "order-231",
+      18
+    ],
+    [
+      "order-232",
+      14
+    ],
+    [
+      "order-233",
+      99
+    ],
+    [
+      "order-234",
+      93
+    ],
+    [
+      "order-235",
+      80
+    ],
+    [
+      "order-236",
+      14
+    ],
+    [
+      "order-237",
+      75
+    ],
+    [
+      "order-238",
+      84
+    ],
+    [
+      "order-239",
+      71
+    ],
+    [
+      "order-240",
+      88
+    ],
+    [
+      "order-241",
+      57
+    ],
+    [
+      "order-242",
+      0
+    ],
+    [
+      "order-243",
+      48
+    ],
+    [
+      "order-244",
+      93
+    ],
+    [
+      "order-245",
+      8
+    ],
+    [
+      "order-246",
+      97
+    ],
+    [
+      "order-247",
+      67
+    ],
+    [
+      "order-248",
+      22
+    ],
+    [
+      "order-249",
+      35
+    ],
+    [
+      "order-250",
+      42
+    ],
+    [
+      "order-251",
+      29
+    ],
+    [
+      "order-252",
+      51
+    ],
+    [
+      "order-253",
+      48
+    ],
+    [
+      "order-254",
+      7
+    ],
+    [
+      "order-255",
+      71
+    ],
+    [
+      "order-256",
+      10
+    ],
+    [
+      "order-257",
+      4
+    ],
+    [
+      "order-258",
+      8
+    ],
+    [
+      "order-259",
+      31
+    ],
+    [
+      "order-260",
+      32
+    ],
+    [
+      "order-261",
+      63
+    ],
+    [
+      "order-262",
+      55
+    ],
+    [
+      "order-263",
+      92
+    ],
+    [
+      "order-264",
+      38
+    ],
+    [
+      "order-265",
+      99
+    ],
+    [
+      "order-266",
+      78
+    ],
+    [
+      "order-267",
+      8
+    ],
+    [
+      "order-268",
+      93
+    ],
+    [
+      "order-269",
+      25
+    ],
+    [
+      "order-270",
+      12
+    ],
+    [
+      "order-271",
+      10
+    ],
+    [
+      "order-272",
+      41
+    ],
+    [
+      "order-273",
+      91
+    ],
+    [
+      "order-274",
+      65
+    ],
+    [
+      "order-275",
+      74
+    ],
+    [
+      "order-276",
+      37
+    ],
+    [
+      "order-277",
+      87
+    ],
+    [
+      "order-278",
+      0
+    ],
+    [
+      "order-279",
+      12
+    ],
+    [
+      "order-280",
+      86
+    ],
+    [
+      "order-281",
+      37
+    ],
+    [
+      "order-282",
+      14
+    ],
+    [
+      "order-283",
+      46
+    ],
+    [
+      "order-284",
+      60
+    ],
+    [
+      "order-285",
+      24
+    ],
+    [
+      "order-286",
+      20
+    ],
+    [
+      "order-287",
+      89
+    ],
+    [
+      "order-288",
+      41
+    ],
+    [
+      "order-289",
+      62
+    ],
+    [
+      "order-290",
+      23
+    ],
+    [
+      "order-291",
+      7
+    ],
+    [
+      "order-292",
+      95
+    ],
+    [
+      "order-293",
+      1
+    ],
+    [
+      "order-294",
+      99
+    ],
+    [
+      "order-295",
+      94
+    ],
+    [
+      "order-296",
+      63
+    ],
+    [
+      "order-297",
+      34
+    ],
+    [
+      "order-298",
+      59
+    ],
+    [
+      "order-299",
+      95
+    ],
+    [
+      "",
+      52
+    ],
+    [
+      "pedido-ção",
+      95
+    ],
+    [
+      "order-1042",
+      67
+    ]
+  ],
+  "routes": {
+    "0": [
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix"
+    ],
+    "1": [
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "legacy",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "legacy",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "legacy",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix"
+    ],
+    "10": [
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "legacy",
+      "legacy",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "legacy",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "legacy",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "legacy",
+      "openpix",
+      "openpix",
+      "legacy",
+      "openpix",
+      "openpix",
+      "legacy",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "legacy",
+      "openpix",
+      "openpix",
+      "legacy",
+      "openpix",
+      "legacy",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "legacy",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "legacy",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "legacy",
+      "legacy",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "legacy",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "legacy",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "legacy",
+      "legacy",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "legacy",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "legacy",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "legacy",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "legacy",
+      "openpix",
+      "openpix",
+      "openpix",
+      "legacy",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "legacy",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "legacy",
+      "openpix",
+      "openpix",
+      "legacy",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "legacy",
+      "openpix",
+      "openpix",
+      "legacy",
+      "legacy",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "legacy",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "legacy",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "legacy",
+      "openpix",
+      "legacy",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix"
+    ],
+    "50": [
+      "legacy",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "legacy",
+      "openpix",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "openpix",
+      "legacy",
+      "legacy",
+      "openpix",
+      "legacy",
+      "legacy",
+      "openpix",
+      "openpix",
+      "legacy",
+      "legacy",
+      "openpix",
+      "openpix",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "openpix",
+      "legacy",
+      "legacy",
+      "openpix",
+      "legacy",
+      "openpix",
+      "openpix",
+      "openpix",
+      "legacy",
+      "legacy",
+      "openpix",
+      "openpix",
+      "legacy",
+      "openpix",
+      "legacy",
+      "openpix",
+      "openpix",
+      "legacy",
+      "legacy",
+      "legacy",
+      "openpix",
+      "openpix",
+      "legacy",
+      "legacy",
+      "openpix",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "openpix",
+      "legacy",
+      "legacy",
+      "openpix",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "openpix",
+      "legacy",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "legacy",
+      "legacy",
+      "openpix",
+      "openpix",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "openpix",
+      "legacy",
+      "openpix",
+      "legacy",
+      "legacy",
+      "openpix",
+      "legacy",
+      "openpix",
+      "openpix",
+      "openpix",
+      "legacy",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "legacy",
+      "openpix",
+      "legacy",
+      "legacy",
+      "openpix",
+      "legacy",
+      "openpix",
+      "legacy",
+      "openpix",
+      "legacy",
+      "openpix",
+      "legacy",
+      "openpix",
+      "legacy",
+      "legacy",
+      "openpix",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "openpix",
+      "legacy",
+      "openpix",
+      "legacy",
+      "openpix",
+      "legacy",
+      "openpix",
+      "openpix",
+      "legacy",
+      "openpix",
+      "openpix",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "openpix",
+      "legacy",
+      "legacy",
+      "openpix",
+      "openpix",
+      "openpix",
+      "legacy",
+      "legacy",
+      "legacy",
+      "openpix",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "openpix",
+      "legacy",
+      "openpix",
+      "legacy",
+      "legacy",
+      "openpix",
+      "legacy",
+      "openpix",
+      "openpix",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "legacy",
+      "openpix",
+      "openpix",
+      "legacy",
+      "openpix",
+      "legacy",
+      "openpix",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "legacy",
+      "openpix",
+      "legacy",
+      "openpix",
+      "openpix",
+      "legacy",
+      "legacy",
+      "openpix",
+      "openpix",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "openpix",
+      "openpix",
+      "legacy",
+      "openpix",
+      "legacy",
+      "legacy",
+      "legacy",
+      "openpix",
+      "openpix",
+      "openpix",
+      "legacy",
+      "openpix",
+      "legacy",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "legacy",
+      "openpix",
+      "legacy",
+      "openpix",
+      "legacy",
+      "openpix",
+      "openpix",
+      "legacy",
+      "legacy",
+      "legacy",
+      "openpix",
+      "openpix",
+      "openpix",
+      "legacy",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix",
+      "legacy",
+      "legacy",
+      "openpix",
+      "legacy",
+      "openpix",
+      "openpix",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "openpix",
+      "legacy",
+      "legacy",
+      "openpix",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "openpix",
+      "openpix",
+      "openpix",
+      "legacy",
+      "openpix",
+      "openpix",
+      "legacy",
+      "openpix",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "openpix",
+      "openpix",
+      "openpix",
+      "legacy",
+      "openpix",
+      "legacy",
+      "legacy",
+      "openpix",
+      "legacy",
+      "legacy",
+      "legacy",
+      "openpix",
+      "legacy",
+      "legacy",
+      "openpix",
+      "legacy",
+      "openpix",
+      "legacy",
+      "legacy",
+      "openpix",
+      "legacy",
+      "openpix",
+      "openpix",
+      "openpix",
+      "legacy",
+      "openpix",
+      "openpix",
+      "openpix",
+      "openpix"
+    ],
+    "99": [
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "openpix",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "openpix",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "openpix",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "openpix",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "openpix",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy"
+    ],
+    "100": [
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy",
+      "legacy"
+    ]
+  },
+  "calls": [
+    [
+      [
+        "create_pix_charge",
+        "order-1"
+      ],
+      {
+        "ok": {
+          "provider": "openpix",
+          "provider_charge_id": "c-1",
+          "reference": "order-1",
+          "amount_cents": 100,
+          "currency": "BRL",
+          "status": "pending",
+          "provider_status": "PENDING",
+          "br_code": null,
+          "qr_code_base64": null,
+          "qr_code_image_url": null,
+          "end_to_end_id": null,
+          "expires_at": null,
+          "paid_at": null,
+          "raw": {}
+        }
+      },
+      {
+        "openpix": [
+          [
+            "create_pix_charge",
+            "order-1"
+          ]
+        ],
+        "legacy": []
+      }
+    ],
+    [
+      [
+        "create_pix_charge",
+        "order-2"
+      ],
+      {
+        "ok": {
+          "provider": "openpix",
+          "provider_charge_id": "c-1",
+          "reference": "order-1",
+          "amount_cents": 100,
+          "currency": "BRL",
+          "status": "pending",
+          "provider_status": "PENDING",
+          "br_code": null,
+          "qr_code_base64": null,
+          "qr_code_image_url": null,
+          "end_to_end_id": null,
+          "expires_at": null,
+          "paid_at": null,
+          "raw": {}
+        }
+      },
+      {
+        "openpix": [
+          [
+            "create_pix_charge",
+            "order-2"
+          ]
+        ],
+        "legacy": []
+      }
+    ],
+    [
+      [
+        "get_pix_charge",
+        "legacy",
+        "c-9"
+      ],
+      {
+        "ok": {
+          "provider": "legacy",
+          "provider_charge_id": "c-9",
+          "reference": "order-1",
+          "amount_cents": 100,
+          "currency": "BRL",
+          "status": "paid",
+          "provider_status": "PAID",
+          "br_code": null,
+          "qr_code_base64": null,
+          "qr_code_image_url": null,
+          "end_to_end_id": null,
+          "expires_at": null,
+          "paid_at": null,
+          "raw": {}
+        }
+      },
+      {
+        "openpix": [],
+        "legacy": [
+          [
+            "get_pix_charge",
+            "c-9"
+          ]
+        ]
+      }
+    ],
+    [
+      [
+        "get_pix_charge",
+        "stripe",
+        "c-9"
+      ],
+      {
+        "KeyError": "no provider registered as 'stripe'; keep a provider registered while it still has open charges"
+      },
+      {
+        "openpix": [],
+        "legacy": []
+      }
+    ],
+    [
+      [
+        "cancel_pix_charge",
+        "openpix",
+        "c-9"
+      ],
+      {
+        "ok": {
+          "provider": "openpix",
+          "provider_charge_id": "c-9",
+          "reference": "order-1",
+          "amount_cents": 100,
+          "currency": "BRL",
+          "status": "cancelled",
+          "provider_status": "CANCELLED",
+          "br_code": null,
+          "qr_code_base64": null,
+          "qr_code_image_url": null,
+          "end_to_end_id": null,
+          "expires_at": null,
+          "paid_at": null,
+          "raw": {}
+        }
+      },
+      {
+        "openpix": [
+          [
+            "cancel_pix_charge",
+            "c-9"
+          ]
+        ],
+        "legacy": []
+      }
+    ],
+    [
+      [
+        "refund_pix_charge",
+        "openpix",
+        "c-1",
+        40,
+        "r-1"
+      ],
+      {
+        "ok": {
+          "provider": "openpix",
+          "provider_charge_id": "c-1",
+          "refund_reference": "r-1",
+          "provider_refund_id": null,
+          "amount_cents": 40,
+          "refunded_cents": 40,
+          "status": "completed",
+          "provider_status": "CONFIRMED",
+          "end_to_end_id": null,
+          "raw": {}
+        }
+      },
+      {
+        "openpix": [
+          [
+            "refund_pix_charge",
+            "c-1",
+            40,
+            "r-1"
+          ]
+        ],
+        "legacy": []
+      }
+    ],
+    [
+      [
+        "refund_pix_charge",
+        "openpix",
+        "c-1",
+        null,
+        "r-2"
+      ],
+      {
+        "ok": {
+          "provider": "openpix",
+          "provider_charge_id": "c-1",
+          "refund_reference": "r-2",
+          "provider_refund_id": null,
+          "amount_cents": 100,
+          "refunded_cents": 100,
+          "status": "completed",
+          "provider_status": "CONFIRMED",
+          "end_to_end_id": null,
+          "raw": {}
+        }
+      },
+      {
+        "openpix": [
+          [
+            "refund_pix_charge",
+            "c-1",
+            null,
+            "r-2"
+          ]
+        ],
+        "legacy": []
+      }
+    ],
+    [
+      [
+        "refund_pix_charge",
+        "openpix",
+        "c-1",
+        500,
+        "r-3"
+      ],
+      {
+        "app": {
+          "status": 409,
+          "code": "PIX_REFUND_EXCEEDS_BALANCE",
+          "message": "The refund exceeds what is left of the charge",
+          "details": {
+            "charge_id": "c-1",
+            "requested_cents": 500,
+            "refundable_cents": 100
+          },
+          "example": {
+            "charge_id": "ORD01JABCDEF",
+            "requested_cents": 2000,
+            "refundable_cents": 1500
+          }
+        }
+      },
+      {
+        "openpix": [
+          [
+            "refund_pix_charge",
+            "c-1",
+            500,
+            "r-3"
+          ]
+        ],
+        "legacy": []
+      }
+    ],
+    [
+      [
+        "refund_pix_charge",
+        "legacy",
+        "c-1",
+        40,
+        "r-4"
+      ],
+      {
+        "TypeError": "provider 'legacy' cannot refund: it has no refund_pix_charge, get_refunded_cents (PixRefundProvider)"
+      },
+      {
+        "openpix": [],
+        "legacy": []
+      }
+    ],
+    [
+      [
+        "refund_pix_charge",
+        "stripe",
+        "c-1",
+        40,
+        "r-5"
+      ],
+      {
+        "KeyError": "no provider registered as 'stripe'; keep a provider registered while it still has open charges"
+      },
+      {
+        "openpix": [],
+        "legacy": []
+      }
+    ],
+    [
+      [
+        "get_refunded_cents",
+        "openpix",
+        "c-1"
+      ],
+      {
+        "ok": 40
+      },
+      {
+        "openpix": [
+          [
+            "get_refunded_cents",
+            "c-1"
+          ]
+        ],
+        "legacy": []
+      }
+    ],
+    [
+      [
+        "get_refunded_cents",
+        "legacy",
+        "c-1"
+      ],
+      {
+        "TypeError": "provider 'legacy' cannot refund: it has no refund_pix_charge, get_refunded_cents (PixRefundProvider)"
+      },
+      {
+        "openpix": [],
+        "legacy": []
+      }
+    ]
+  ],
+  "confirmations": [
+    [
+      "pending",
+      "order-1",
+      100,
+      {
+        "outcome": "not_paid",
+        "charge": {
+          "provider": "openpix",
+          "provider_charge_id": "c-1",
+          "reference": "order-1",
+          "amount_cents": 100,
+          "currency": "BRL",
+          "status": "pending",
+          "provider_status": "PENDING",
+          "br_code": null,
+          "qr_code_base64": null,
+          "qr_code_image_url": null,
+          "end_to_end_id": null,
+          "expires_at": null,
+          "paid_at": "2026-01-02T00:00:00Z",
+          "raw": {}
+        },
+        "expected_reference": "order-1",
+        "expected_amount_cents": 100
+      },
+      false
+    ],
+    [
+      "authorized",
+      "order-1",
+      100,
+      {
+        "outcome": "not_paid",
+        "charge": {
+          "provider": "openpix",
+          "provider_charge_id": "c-1",
+          "reference": "order-1",
+          "amount_cents": 100,
+          "currency": "BRL",
+          "status": "authorized",
+          "provider_status": "AUTHORIZED",
+          "br_code": null,
+          "qr_code_base64": null,
+          "qr_code_image_url": null,
+          "end_to_end_id": null,
+          "expires_at": null,
+          "paid_at": "2026-01-02T00:00:00Z",
+          "raw": {}
+        },
+        "expected_reference": "order-1",
+        "expected_amount_cents": 100
+      },
+      false
+    ],
+    [
+      "paid",
+      "order-1",
+      100,
+      {
+        "outcome": "paid",
+        "charge": {
+          "provider": "openpix",
+          "provider_charge_id": "c-1",
+          "reference": "order-1",
+          "amount_cents": 100,
+          "currency": "BRL",
+          "status": "paid",
+          "provider_status": "PAID",
+          "br_code": null,
+          "qr_code_base64": null,
+          "qr_code_image_url": null,
+          "end_to_end_id": null,
+          "expires_at": null,
+          "paid_at": "2026-01-02T00:00:00Z",
+          "raw": {}
+        },
+        "expected_reference": "order-1",
+        "expected_amount_cents": 100
+      },
+      true
+    ],
+    [
+      "expired",
+      "order-1",
+      100,
+      {
+        "outcome": "not_paid",
+        "charge": {
+          "provider": "openpix",
+          "provider_charge_id": "c-1",
+          "reference": "order-1",
+          "amount_cents": 100,
+          "currency": "BRL",
+          "status": "expired",
+          "provider_status": "EXPIRED",
+          "br_code": null,
+          "qr_code_base64": null,
+          "qr_code_image_url": null,
+          "end_to_end_id": null,
+          "expires_at": null,
+          "paid_at": "2026-01-02T00:00:00Z",
+          "raw": {}
+        },
+        "expected_reference": "order-1",
+        "expected_amount_cents": 100
+      },
+      false
+    ],
+    [
+      "cancelled",
+      "order-1",
+      100,
+      {
+        "outcome": "not_paid",
+        "charge": {
+          "provider": "openpix",
+          "provider_charge_id": "c-1",
+          "reference": "order-1",
+          "amount_cents": 100,
+          "currency": "BRL",
+          "status": "cancelled",
+          "provider_status": "CANCELLED",
+          "br_code": null,
+          "qr_code_base64": null,
+          "qr_code_image_url": null,
+          "end_to_end_id": null,
+          "expires_at": null,
+          "paid_at": "2026-01-02T00:00:00Z",
+          "raw": {}
+        },
+        "expected_reference": "order-1",
+        "expected_amount_cents": 100
+      },
+      false
+    ],
+    [
+      "refunded",
+      "order-1",
+      100,
+      {
+        "outcome": "not_paid",
+        "charge": {
+          "provider": "openpix",
+          "provider_charge_id": "c-1",
+          "reference": "order-1",
+          "amount_cents": 100,
+          "currency": "BRL",
+          "status": "refunded",
+          "provider_status": "REFUNDED",
+          "br_code": null,
+          "qr_code_base64": null,
+          "qr_code_image_url": null,
+          "end_to_end_id": null,
+          "expires_at": null,
+          "paid_at": "2026-01-02T00:00:00Z",
+          "raw": {}
+        },
+        "expected_reference": "order-1",
+        "expected_amount_cents": 100
+      },
+      false
+    ],
+    [
+      "charged_back",
+      "order-1",
+      100,
+      {
+        "outcome": "not_paid",
+        "charge": {
+          "provider": "openpix",
+          "provider_charge_id": "c-1",
+          "reference": "order-1",
+          "amount_cents": 100,
+          "currency": "BRL",
+          "status": "charged_back",
+          "provider_status": "CHARGED_BACK",
+          "br_code": null,
+          "qr_code_base64": null,
+          "qr_code_image_url": null,
+          "end_to_end_id": null,
+          "expires_at": null,
+          "paid_at": "2026-01-02T00:00:00Z",
+          "raw": {}
+        },
+        "expected_reference": "order-1",
+        "expected_amount_cents": 100
+      },
+      false
+    ],
+    [
+      "in_analysis",
+      "order-1",
+      100,
+      {
+        "outcome": "not_paid",
+        "charge": {
+          "provider": "openpix",
+          "provider_charge_id": "c-1",
+          "reference": "order-1",
+          "amount_cents": 100,
+          "currency": "BRL",
+          "status": "in_analysis",
+          "provider_status": "IN_ANALYSIS",
+          "br_code": null,
+          "qr_code_base64": null,
+          "qr_code_image_url": null,
+          "end_to_end_id": null,
+          "expires_at": null,
+          "paid_at": "2026-01-02T00:00:00Z",
+          "raw": {}
+        },
+        "expected_reference": "order-1",
+        "expected_amount_cents": 100
+      },
+      false
+    ],
+    [
+      "failed",
+      "order-1",
+      100,
+      {
+        "outcome": "not_paid",
+        "charge": {
+          "provider": "openpix",
+          "provider_charge_id": "c-1",
+          "reference": "order-1",
+          "amount_cents": 100,
+          "currency": "BRL",
+          "status": "failed",
+          "provider_status": "FAILED",
+          "br_code": null,
+          "qr_code_base64": null,
+          "qr_code_image_url": null,
+          "end_to_end_id": null,
+          "expires_at": null,
+          "paid_at": "2026-01-02T00:00:00Z",
+          "raw": {}
+        },
+        "expected_reference": "order-1",
+        "expected_amount_cents": 100
+      },
+      false
+    ],
+    [
+      "unknown",
+      "order-1",
+      100,
+      {
+        "outcome": "not_paid",
+        "charge": {
+          "provider": "openpix",
+          "provider_charge_id": "c-1",
+          "reference": "order-1",
+          "amount_cents": 100,
+          "currency": "BRL",
+          "status": "unknown",
+          "provider_status": "UNKNOWN",
+          "br_code": null,
+          "qr_code_base64": null,
+          "qr_code_image_url": null,
+          "end_to_end_id": null,
+          "expires_at": null,
+          "paid_at": "2026-01-02T00:00:00Z",
+          "raw": {}
+        },
+        "expected_reference": "order-1",
+        "expected_amount_cents": 100
+      },
+      false
+    ],
+    [
+      "paid",
+      "order-1",
+      99,
+      {
+        "outcome": "amount_mismatch",
+        "charge": {
+          "provider": "openpix",
+          "provider_charge_id": "c-1",
+          "reference": "order-1",
+          "amount_cents": 100,
+          "currency": "BRL",
+          "status": "paid",
+          "provider_status": "PAID",
+          "br_code": null,
+          "qr_code_base64": null,
+          "qr_code_image_url": null,
+          "end_to_end_id": null,
+          "expires_at": null,
+          "paid_at": "2026-01-02T00:00:00Z",
+          "raw": {}
+        },
+        "expected_reference": "order-1",
+        "expected_amount_cents": 99
+      },
+      false
+    ],
+    [
+      "pending",
+      "order-1",
+      99,
+      {
+        "outcome": "not_paid",
+        "charge": {
+          "provider": "openpix",
+          "provider_charge_id": "c-1",
+          "reference": "order-1",
+          "amount_cents": 100,
+          "currency": "BRL",
+          "status": "pending",
+          "provider_status": "PENDING",
+          "br_code": null,
+          "qr_code_base64": null,
+          "qr_code_image_url": null,
+          "end_to_end_id": null,
+          "expires_at": null,
+          "paid_at": "2026-01-02T00:00:00Z",
+          "raw": {}
+        },
+        "expected_reference": "order-1",
+        "expected_amount_cents": 99
+      },
+      false
+    ],
+    [
+      "paid",
+      "order-2",
+      100,
+      {
+        "outcome": "reference_mismatch",
+        "charge": {
+          "provider": "openpix",
+          "provider_charge_id": "c-1",
+          "reference": "order-1",
+          "amount_cents": 100,
+          "currency": "BRL",
+          "status": "paid",
+          "provider_status": "PAID",
+          "br_code": null,
+          "qr_code_base64": null,
+          "qr_code_image_url": null,
+          "end_to_end_id": null,
+          "expires_at": null,
+          "paid_at": "2026-01-02T00:00:00Z",
+          "raw": {}
+        },
+        "expected_reference": "order-2",
+        "expected_amount_cents": 100
+      },
+      false
+    ],
+    [
+      "pending",
+      "order-2",
+      99,
+      {
+        "outcome": "reference_mismatch",
+        "charge": {
+          "provider": "openpix",
+          "provider_charge_id": "c-1",
+          "reference": "order-1",
+          "amount_cents": 100,
+          "currency": "BRL",
+          "status": "pending",
+          "provider_status": "PENDING",
+          "br_code": null,
+          "qr_code_base64": null,
+          "qr_code_image_url": null,
+          "end_to_end_id": null,
+          "expires_at": null,
+          "paid_at": "2026-01-02T00:00:00Z",
+          "raw": {}
+        },
+        "expected_reference": "order-2",
+        "expected_amount_cents": 99
+      },
+      false
+    ],
+    [
+      "paid",
+      " order-1 ",
+      100,
+      {
+        "outcome": "reference_mismatch",
+        "charge": {
+          "provider": "openpix",
+          "provider_charge_id": "c-1",
+          "reference": "order-1",
+          "amount_cents": 100,
+          "currency": "BRL",
+          "status": "paid",
+          "provider_status": "PAID",
+          "br_code": null,
+          "qr_code_base64": null,
+          "qr_code_image_url": null,
+          "end_to_end_id": null,
+          "expires_at": null,
+          "paid_at": "2026-01-02T00:00:00Z",
+          "raw": {}
+        },
+        "expected_reference": "order-1",
+        "expected_amount_cents": 100
+      },
+      false
+    ]
+  ]
+}

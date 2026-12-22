@@ -54,7 +54,6 @@ mod br_map;
 mod cache;
 #[cfg(feature = "db")]
 mod db;
-mod decimal;
 mod distance;
 mod enums;
 mod estimate;
@@ -96,6 +95,7 @@ mod trip_index;
 mod trip_intent;
 pub mod trip_vocabulary;
 
+pub use crate::decimal::{Decimal as GridDecimal, ParseDecimalError as ParseGridDecimalError};
 pub use br::{
     CEP_PATTERN, CepToCoordinateOptions, ResolveBrCoordinateOptions, UF_CENTROIDS,
     cep_to_coordinate, extract_cep, resolve_br_coordinate, uf_centroid,
@@ -118,7 +118,6 @@ pub use db::{
     PaginateNearbyOptions, PostGisNearbyOptions, PostGisRepositoryMixin, geo_point_index,
     haversine_distance_sql,
 };
-pub use decimal::{GridDecimal, ParseGridDecimalError};
 pub use distance::{EARTH_RADIUS_KM, haversine_km};
 pub use enums::{TravelModeEnum, TripRoleEnum};
 pub use estimate::{

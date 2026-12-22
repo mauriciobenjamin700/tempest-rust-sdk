@@ -1,5 +1,5 @@
-//! The decimal number a grid cell is made of: the part of Python's
-//! `decimal.Decimal` the grid uses, exact and without float drift.
+//! An exact decimal number: the part of Python's `decimal.Decimal` the crate
+//! uses, for amounts of money and grid cells, without float drift.
 
 use std::cmp::Ordering;
 use std::fmt;
@@ -14,30 +14,29 @@ use crate::schemas::input::{FromInput, InputErrors, InputKind};
 
 /// Digits of the default `decimal` context: a result longer than this is
 /// Python's `InvalidOperation`.
-pub(super) const CONTEXT_PRECISION: u32 = 28;
+pub(crate) const CONTEXT_PRECISION: u32 = 28;
 
 /// The smallest exponent a quantized result can take: `Etiny` of the
 /// default `decimal` context (`Emin - prec + 1`).
 const CONTEXT_ETINY: i64 = -999_999 - 27;
 
-/// A finite decimal number, `coefficient × 10^exponent` with a sign: the
-/// `Decimal` of [`GridCellSchema`](super::GridCellSchema).
+/// A finite decimal number, `coefficient × 10^exponent` with a sign.
 ///
 /// Equality, ordering and hashing go by value, as Python's: `1.0`, `1.00`
 /// and `1E+0` are the same key. The text form keeps the exponent and is
-/// Python's `str()` (`"-23.55"`, `"0E-8"`, `"-1E+1"`), which is also how a
-/// cell serializes. The coefficient holds up to 38 digits; a longer input
+/// Python's `str()` (`"-23.55"`, `"0E-8"`, `"-1E+1"`), which is also how it
+/// serializes. The coefficient holds up to 38 digits; a longer input
 /// does not parse.
 ///
 /// ```
-/// use tempest_rust_sdk::geo::GridDecimal;
+/// use tempest_rust_sdk::decimal::Decimal;
 ///
-/// let value: GridDecimal = "-23.550".parse().expect("decimal");
+/// let value: Decimal = "-23.550".parse().expect("decimal");
 /// assert_eq!(value.to_string(), "-23.550");
-/// assert_eq!(value, GridDecimal::new(-2355, 2));
+/// assert_eq!(value, Decimal::new(-2355, 2));
 /// ```
 #[derive(Debug, Clone, Copy)]
-pub struct GridDecimal {
+pub struct Decimal {
     negative: bool,
     coefficient: u128,
     exponent: i32,
@@ -45,15 +44,15 @@ pub struct GridDecimal {
 
 /// Text that is not a finite decimal number.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum ParseGridDecimalError {
+pub enum ParseDecimalError {
     /// Not a decimal number at all: Pydantic's `decimal_parsing`.
     Invalid,
-    /// `NaN` or an infinity, which Python parses and the grid refuses:
+    /// `NaN` or an infinity, which Python parses and this type refuses:
     /// Pydantic's `finite_number`.
     NotFinite,
 }
 
-impl fmt::Display for ParseGridDecimalError {
+impl fmt::Display for ParseDecimalError {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
         formatter.write_str(match self {
             Self::Invalid => "Input should be a valid decimal",
@@ -62,14 +61,14 @@ impl fmt::Display for ParseGridDecimalError {
     }
 }
 
-impl std::error::Error for ParseGridDecimalError {}
+impl std::error::Error for ParseDecimalError {}
 
 fn digits(value: u128) -> u32 {
     value.checked_ilog10().map_or(1, |log| log + 1)
 }
 
-impl GridDecimal {
-    /// `units × 10^-decimal_places`: `GridDecimal::new(-2355, 2)` is
+impl Decimal {
+    /// `units × 10^-decimal_places`: `Decimal::new(-2355, 2)` is
     /// `-23.55`.
     ///
     /// # Panics
@@ -105,15 +104,21 @@ impl GridDecimal {
 
     /// `Decimal(str(value))`: the shortest digits that round-trip the
     /// float. `None` for `NaN` and the infinities.
-    pub(super) fn from_f64(value: f64) -> Option<Self> {
+    pub(crate) fn from_f64(value: f64) -> Option<Self> {
         if !value.is_finite() {
             return None;
         }
         crate::python::repr_float(value).parse().ok()
     }
 
-    /// The signed coefficient, for values that share one exponent.
-    pub(super) fn units(&self) -> i128 {
+    /// The signed coefficient: `-2355` for `-23.55`.
+    ///
+    /// # Panics
+    ///
+    /// Never for a parsed or quantized value; when built by
+    /// [`new`](Self::new) from [`i128::MIN`].
+    #[must_use]
+    pub fn units(&self) -> i128 {
         let magnitude: i128 = i128::try_from(self.coefficient).expect("quantized fits i128");
         if self.negative { -magnitude } else { magnitude }
     }
@@ -121,7 +126,8 @@ impl GridDecimal {
     /// `quantize(Decimal(1).scaleb(-decimal_places), ROUND_HALF_UP)`, then
     /// `-0` turned into `0`. `None` is Python's `InvalidOperation`: the
     /// result needs more than 28 digits, or the exponent is below `Etiny`.
-    pub(super) fn quantize_half_up(&self, decimal_places: u32) -> Option<Self> {
+    #[must_use]
+    pub fn quantize_half_up(&self, decimal_places: u32) -> Option<Self> {
         let target: i64 = -i64::from(decimal_places);
         if target < CONTEXT_ETINY {
             return None;
@@ -195,21 +201,21 @@ impl GridDecimal {
     }
 }
 
-impl PartialEq for GridDecimal {
+impl PartialEq for Decimal {
     fn eq(&self, other: &Self) -> bool {
         self.cmp(other) == Ordering::Equal
     }
 }
 
-impl Eq for GridDecimal {}
+impl Eq for Decimal {}
 
-impl PartialOrd for GridDecimal {
+impl PartialOrd for Decimal {
     fn partial_cmp(&self, other: &Self) -> Option<Ordering> {
         Some(self.cmp(other))
     }
 }
 
-impl Ord for GridDecimal {
+impl Ord for Decimal {
     fn cmp(&self, other: &Self) -> Ordering {
         self.sign()
             .cmp(&other.sign())
@@ -220,7 +226,7 @@ impl Ord for GridDecimal {
     }
 }
 
-impl Hash for GridDecimal {
+impl Hash for Decimal {
     fn hash<H: Hasher>(&self, state: &mut H) {
         if self.coefficient == 0 {
             0_u8.hash(state);
@@ -236,7 +242,7 @@ impl Hash for GridDecimal {
     }
 }
 
-impl fmt::Display for GridDecimal {
+impl fmt::Display for Decimal {
     /// Python's `str(Decimal)`: plain notation while the exponent is not
     /// positive and the number does not start more than six places after
     /// the point, scientific (`1.0E-7`, `-1E+1`) otherwise.
@@ -270,12 +276,12 @@ impl fmt::Display for GridDecimal {
     }
 }
 
-impl FromStr for GridDecimal {
-    type Err = ParseGridDecimalError;
+impl FromStr for Decimal {
+    type Err = ParseDecimalError;
 
     /// Python's `Decimal(text)` for ASCII text: an optional sign, digits
     /// with an optional point and an optional exponent. `NaN`, `sNaN`,
-    /// `Inf` and `Infinity` (any case) are [`ParseGridDecimalError::NotFinite`].
+    /// `Inf` and `Infinity` (any case) are [`ParseDecimalError::NotFinite`].
     fn from_str(text: &str) -> Result<Self, Self::Err> {
         let (negative, body): (bool, &str) = match text.as_bytes().first() {
             Some(b'-') => (true, &text[1..]),
@@ -290,7 +296,7 @@ impl FromStr for GridDecimal {
                     .is_some_and(|payload| payload.bytes().all(|byte| byte.is_ascii_digit()))
             })
         {
-            return Err(ParseGridDecimalError::NotFinite);
+            return Err(ParseDecimalError::NotFinite);
         }
         let (mantissa, exponent_text): (&str, Option<&str>) = match body.find(['e', 'E']) {
             Some(index) => (&body[..index], Some(&body[index + 1..])),
@@ -303,38 +309,38 @@ impl FromStr for GridDecimal {
                 .chain(fraction.bytes())
                 .all(|byte| byte.is_ascii_digit())
         {
-            return Err(ParseGridDecimalError::Invalid);
+            return Err(ParseDecimalError::Invalid);
         }
         let exponent: i64 = match exponent_text {
             None => 0,
             Some(digits_text) => {
                 let unsigned: &str = digits_text.strip_prefix(['+', '-']).unwrap_or(digits_text);
                 if unsigned.is_empty() || !unsigned.bytes().all(|byte| byte.is_ascii_digit()) {
-                    return Err(ParseGridDecimalError::Invalid);
+                    return Err(ParseDecimalError::Invalid);
                 }
                 digits_text
                     .parse::<i64>()
-                    .map_err(|_| ParseGridDecimalError::Invalid)?
+                    .map_err(|_| ParseDecimalError::Invalid)?
             }
         };
         let joined: String = format!("{whole}{fraction}");
         let significant: &str = joined.trim_start_matches('0');
         if significant.len() > 38 {
-            return Err(ParseGridDecimalError::Invalid);
+            return Err(ParseDecimalError::Invalid);
         }
         let coefficient: u128 = if significant.is_empty() {
             0
         } else {
             significant
                 .parse::<u128>()
-                .map_err(|_| ParseGridDecimalError::Invalid)?
+                .map_err(|_| ParseDecimalError::Invalid)?
         };
         let fraction_length: i64 =
-            i64::try_from(fraction.len()).map_err(|_| ParseGridDecimalError::Invalid)?;
+            i64::try_from(fraction.len()).map_err(|_| ParseDecimalError::Invalid)?;
         let exponent: i32 = exponent
             .checked_sub(fraction_length)
             .and_then(|value| i32::try_from(value).ok())
-            .ok_or(ParseGridDecimalError::Invalid)?;
+            .ok_or(ParseDecimalError::Invalid)?;
         Ok(Self {
             negative,
             coefficient,
@@ -343,13 +349,43 @@ impl FromStr for GridDecimal {
     }
 }
 
-impl Serialize for GridDecimal {
+impl From<i64> for Decimal {
+    fn from(value: i64) -> Self {
+        Self::new(i128::from(value), 0)
+    }
+}
+
+impl From<i32> for Decimal {
+    fn from(value: i32) -> Self {
+        Self::new(i128::from(value), 0)
+    }
+}
+
+impl TryFrom<&str> for Decimal {
+    type Error = ParseDecimalError;
+
+    /// Python's `Decimal(text)`: as [`FromStr`], surrounding whitespace
+    /// aside.
+    fn try_from(text: &str) -> Result<Self, Self::Error> {
+        crate::python::strip(text).parse()
+    }
+}
+
+impl TryFrom<String> for Decimal {
+    type Error = ParseDecimalError;
+
+    fn try_from(text: String) -> Result<Self, Self::Error> {
+        Self::try_from(text.as_str())
+    }
+}
+
+impl Serialize for Decimal {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
         serializer.collect_str(self)
     }
 }
 
-fn decimal_type(input: &Value, loc: &[Loc], errors: &mut InputErrors) -> Option<GridDecimal> {
+fn decimal_type(input: &Value, loc: &[Loc], errors: &mut InputErrors) -> Option<Decimal> {
     errors.push(
         loc,
         "decimal_type",
@@ -360,7 +396,7 @@ fn decimal_type(input: &Value, loc: &[Loc], errors: &mut InputErrors) -> Option<
     None
 }
 
-impl FromInput for GridDecimal {
+impl FromInput for Decimal {
     fn input_kind() -> InputKind {
         InputKind::Number
     }
@@ -373,13 +409,13 @@ impl FromInput for GridDecimal {
     /// its `repr`, a string stripped and parsed. `NaN` and the infinities
     /// are `finite_number`.
     fn from_input(input: &Value, loc: &[Loc], errors: &mut InputErrors) -> Option<Self> {
-        let parsed: Result<Self, ParseGridDecimalError> = match input {
+        let parsed: Result<Self, ParseDecimalError> = match input {
             Value::Number(number) => number.as_i64().map_or_else(
                 || {
                     number.as_u64().map_or_else(
                         || {
                             Self::from_f64(number.as_f64().unwrap_or(f64::NAN))
-                                .ok_or(ParseGridDecimalError::NotFinite)
+                                .ok_or(ParseDecimalError::NotFinite)
                         },
                         |value| Ok(Self::new(i128::from(value), 0)),
                     )
@@ -393,8 +429,8 @@ impl FromInput for GridDecimal {
             Ok(value) => Some(value),
             Err(error) => {
                 let kind: &str = match error {
-                    ParseGridDecimalError::Invalid => "decimal_parsing",
-                    ParseGridDecimalError::NotFinite => "finite_number",
+                    ParseDecimalError::Invalid => "decimal_parsing",
+                    ParseDecimalError::NotFinite => "finite_number",
                 };
                 errors.push(loc, kind, error.to_string(), input, None);
                 None
@@ -405,9 +441,9 @@ impl FromInput for GridDecimal {
 
 #[cfg(test)]
 mod tests {
-    use super::GridDecimal;
+    use super::Decimal;
 
-    fn decimal(text: &str) -> GridDecimal {
+    fn decimal(text: &str) -> Decimal {
         text.parse().expect("decimal")
     }
 

@@ -1,8 +1,5 @@
-//! The payout contract of `tempest_fastapi_sdk.integrations.payment.base`:
-//! what a provider that sends Pix out of the platform implements.
-//!
-//! The charge side (Pix charges, refunds, cards) arrives with the payment
-//! providers.
+//! The payout half of the contract: what a provider that sends Pix out of
+//! the platform implements, and what the wallet withdraws through.
 
 use std::fmt;
 
@@ -10,52 +7,41 @@ use serde::{Deserialize, Serialize};
 
 use crate::core::{BoxError, BoxFuture};
 use crate::exceptions::PayoutRejectedException;
+use crate::locations::str_enum;
 use crate::pix::PixKeyType;
 
-/// Where a payout stands right after the provider accepted it:
-/// `PayoutStatusEnum`.
-///
-/// A refusal is not a status: it is [`PayoutError::Rejected`], because the
-/// caller has to act on it (give the money back).
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
-#[serde(rename_all = "lowercase")]
-pub enum PayoutStatusEnum {
-    /// `confirmed`: the provider reports the transfer done.
-    Confirmed,
-    /// `pending`: accepted, not settled yet.
-    Pending,
-}
-
-impl PayoutStatusEnum {
-    /// The member's value.
-    #[must_use]
-    pub const fn value(self) -> &'static str {
-        match self {
-            Self::Confirmed => "confirmed",
-            Self::Pending => "pending",
-        }
-    }
-}
-
-impl fmt::Display for PayoutStatusEnum {
-    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
-        formatter.write_str(self.value())
+str_enum! {
+    /// Where a payout stands right after the provider accepted it:
+    /// `PayoutStatusEnum`.
+    ///
+    /// A refusal is not a status: it is [`PayoutError::Rejected`], because the
+    /// caller has to act on it (give the money back).
+    #[derive(Deserialize)]
+    #[serde(rename_all = "lowercase")]
+    PayoutStatusEnum {
+        /// `confirmed`: the provider reports the transfer done.
+        Confirmed => "confirmed",
+        /// `pending`: accepted, not settled yet.
+        Pending => "pending",
     }
 }
 
 /// A transfer from the platform account to someone's Pix key:
 /// `PayoutRequest`.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, crate::Schema)]
 pub struct PayoutRequest {
     /// The amount, in cents, above zero.
+    #[schema(gt = 0)]
     pub amount_cents: i64,
     /// The destination key, read from the payee's profile and never from
     /// the request that asked for the payout.
+    #[schema(min_length = 1)]
     pub pix_key: String,
     /// The kind of key.
     pub pix_key_type: PixKeyType,
     /// The service's id for this payout; providers use it to make a
     /// retried request idempotent.
+    #[schema(min_length = 1)]
     pub correlation_id: String,
     /// Text that travels with the transfer.
     pub comment: Option<String>,
@@ -65,7 +51,7 @@ pub struct PayoutRequest {
 }
 
 /// What the provider answered when it accepted a payout: `PayoutResult`.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, crate::Schema)]
 pub struct PayoutResult {
     /// Echo of [`PayoutRequest::correlation_id`].
     pub correlation_id: String,

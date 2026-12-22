@@ -366,6 +366,17 @@ Writes these files:
 - ``crates/tempest-rust-sdk/tests/fixtures/linkedin.json``: the LinkedIn
   OAuth and posts clients, their schemas and exceptions
   (``scripts/python_linkedin_fixtures.py``).
+- ``crates/tempest-rust-sdk/tests/fixtures/payment.json``: the payment
+  vocabularies, the refund exceptions, the charge, refund, card and payout
+  schemas, ``PixProviderRouter`` (configuration errors, slices, routed
+  calls) and ``confirm_pix_payment``
+  (``scripts/python_payment_fixtures.py``).
+- ``crates/tempest-rust-sdk/tests/fixtures/stripe.json``: the Stripe
+  constants, events, currency conversions, form encoding, webhook
+  signatures and ``StripeClient`` over a scripted transport
+  (``scripts/python_stripe_fixtures.py``), and
+  ``src/integrations/payment/stripe/events.rs``, generated from
+  ``StripeEvent``.
 """
 
 import json
@@ -467,6 +478,8 @@ from python_tasks_fixtures import record_tasks
 from python_text_fixtures import record_text, write_unicode_tables
 from python_reviews_fixtures import record_reviews
 from python_revenuecat_fixtures import record_revenuecat
+from python_payment_fixtures import record_payment
+from python_stripe_fixtures import record_stripe, write_stripe_events
 from python_geo_fixtures import record_geo, write_geo_data
 from python_geo_grid_fixtures import record_geo_grid
 from python_geo_routing_geocoding_fixtures import record_geo_routing_geocoding
@@ -951,6 +964,8 @@ def main() -> None:
         ("google_drive.json", record_google_drive),
         ("apify.json", record_apify),
         ("linkedin.json", record_linkedin),
+        ("payment.json", record_payment),
+        ("stripe.json", record_stripe),
     ]
     for name, record in recorders:
         (tests_dir / name).write_text(json.dumps(record(), ensure_ascii=False, indent=2) + "\n")
@@ -964,6 +979,7 @@ def main() -> None:
     write_public_suffix_list()
     write_unicode_tables(CRATE / "src" / "text" / "unicode_tables.json")
     write_geo_data(CRATE)
+    write_stripe_events(CRATE)
     (CRATE / "src" / "exceptions" / "builtin_translations.json").write_text(
         json.dumps(_BUILTIN_TRANSLATIONS, ensure_ascii=False, indent=2) + "\n"
     )

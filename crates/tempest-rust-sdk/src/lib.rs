@@ -44,7 +44,10 @@
 //! `ChatService` behind `db` and `make_chat_router` behind `api` too; the wallet (balance, ledger, Pix
 //! withdrawal) lives under `tempest_rust_sdk::wallet`, its arithmetic
 //! always compiled, the ledger behind `db` and the router behind `api`
-//! too, with the payout contract under `tempest_rust_sdk::integrations`
+//! too. The canonical payment contract (Pix charge, refund, card, payout,
+//! provider rollout, settlement check) lives under
+//! `tempest_rust_sdk::integrations::payment`, always compiled, with Stripe
+//! in its `stripe` module behind `http`,
 //! and `PixKeyType` under `tempest_rust_sdk::pix`. `.xlsx` writing
 //! (`SheetWriter`) lives under `tempest_rust_sdk::spreadsheet`, behind
 //! `spreadsheet`; its number formats and theme always compile. Data-subject
@@ -98,6 +101,7 @@ pub mod controllers;
 pub mod core;
 #[cfg(feature = "db")]
 pub mod db;
+pub mod decimal;
 #[cfg(feature = "email")]
 pub mod email;
 mod encoding;
@@ -736,6 +740,22 @@ mod docs_examples {
     #[cfg(all(feature = "http", feature = "settings"))]
     #[doc = include_str!("../../../docs/linkedin.en.md")]
     struct LinkedInEnUs;
+
+    #[cfg(feature = "api")]
+    #[doc = include_str!("../../../docs/payment.md")]
+    struct PaymentPtBr;
+
+    #[cfg(feature = "api")]
+    #[doc = include_str!("../../../docs/payment.en.md")]
+    struct PaymentEnUs;
+
+    #[cfg(all(feature = "http", feature = "api"))]
+    #[doc = include_str!("../../../docs/stripe.md")]
+    struct StripePtBr;
+
+    #[cfg(all(feature = "http", feature = "api"))]
+    #[doc = include_str!("../../../docs/stripe.en.md")]
+    struct StripeEnUs;
 }
 
 #[cfg(test)]
