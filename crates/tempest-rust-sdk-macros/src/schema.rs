@@ -244,6 +244,12 @@ fn container_validate(input: &DeriveInput) -> syn::Result<bool> {
     Ok(validate)
 }
 
+/// The local that holds one parsed field, named apart from the locals of
+/// the generated code, so a field may be called `errors` or `object`.
+fn field_local(name: &str) -> syn::Ident {
+    syn::Ident::new(&format!("__field_{name}"), proc_macro2::Span::call_site())
+}
+
 /// Expand the derive.
 pub fn expand(input: &DeriveInput) -> syn::Result<TokenStream2> {
     let Data::Struct(data) = &input.data else {
@@ -255,6 +261,7 @@ pub fn expand(input: &DeriveInput) -> syn::Result<TokenStream2> {
     let validate: bool = container_validate(input)?;
     let root: TokenStream2 = quote!(::tempest_rust_sdk::schemas::input);
     let mut idents: Vec<syn::Ident> = Vec::new();
+    let mut locals: Vec<syn::Ident> = Vec::new();
     let mut names: Vec<String> = Vec::new();
     let mut types: Vec<syn::Type> = Vec::new();
     let mut parses: Vec<TokenStream2> = Vec::new();
@@ -268,7 +275,9 @@ pub fn expand(input: &DeriveInput) -> syn::Result<TokenStream2> {
                 attribute.parse_nested_meta(|meta| args.parse(&meta))?;
             }
         }
-        parses.push(field_parse(field, &ident, &name, &root, &args));
+        let local: syn::Ident = field_local(&name);
+        parses.push(field_parse(field, &local, &name, &root, &args));
+        locals.push(local);
         infos.push(field_info(&field.ty, &name, &root, &args));
         idents.push(ident);
         names.push(name);
@@ -302,10 +311,10 @@ pub fn expand(input: &DeriveInput) -> syn::Result<TokenStream2> {
                 if errors.stopped() {
                     return ::core::option::Option::None;
                 }
-                let (#(::core::option::Option::Some(#idents),)*) = (#(#idents,)*) else {
+                let (#(::core::option::Option::Some(#locals),)*) = (#(#locals,)*) else {
                     return ::core::option::Option::None;
                 };
-                let value: Self = Self { #(#idents),* };
+                let value: Self = Self { #(#idents: #locals),* };
                 #after
                 ::core::option::Option::Some(value)
             }

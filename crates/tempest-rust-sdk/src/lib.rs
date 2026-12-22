@@ -64,7 +64,9 @@
 //! `tempest_rust_sdk::integrations::subscriptions::revenuecat`, behind
 //! `http` (with the extractor behind `api` and the inbox router behind
 //! `api` + `db`), and Google Places and the Google Maps scraper under
-//! `tempest_rust_sdk::integrations::places`, behind `geo` + `http`.
+//! `tempest_rust_sdk::integrations::places`, behind `geo` + `http`. Apify actor runs and Instagram profiles live under
+//! `tempest_rust_sdk::integrations::scraping::apify`, and LinkedIn posts under
+//! `tempest_rust_sdk::integrations::social::linkedin`, both behind `http`.
 
 extern crate self as tempest_rust_sdk;
 
@@ -718,6 +720,22 @@ mod docs_examples {
     #[cfg(all(feature = "google-drive", feature = "settings"))]
     #[doc = include_str!("../../../docs/google-drive.en.md")]
     struct GoogleDriveEnUs;
+
+    #[cfg(all(feature = "http", feature = "settings"))]
+    #[doc = include_str!("../../../docs/apify.md")]
+    struct ApifyPtBr;
+
+    #[cfg(all(feature = "http", feature = "settings"))]
+    #[doc = include_str!("../../../docs/apify.en.md")]
+    struct ApifyEnUs;
+
+    #[cfg(all(feature = "http", feature = "settings"))]
+    #[doc = include_str!("../../../docs/linkedin.md")]
+    struct LinkedInPtBr;
+
+    #[cfg(all(feature = "http", feature = "settings"))]
+    #[doc = include_str!("../../../docs/linkedin.en.md")]
+    struct LinkedInEnUs;
 }
 
 #[cfg(test)]

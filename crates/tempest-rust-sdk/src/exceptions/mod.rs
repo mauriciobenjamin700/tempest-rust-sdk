@@ -38,12 +38,14 @@
 //! struct CategoryInUseException;
 //! ```
 
+mod apify;
 mod base;
 mod eventsourcing;
 mod http;
 mod i18n;
 mod integration;
 mod jwt;
+mod linkedin;
 mod oauth;
 mod signed_url;
 mod spreadsheet;
@@ -53,6 +55,7 @@ mod tus;
 mod validation;
 mod wallet;
 
+pub use apify::ApifyRequestException;
 #[cfg(feature = "api")]
 pub(crate) use base::missing_extension;
 pub use base::{AppError, AppException, Details, MessageParams};
@@ -70,6 +73,10 @@ pub use integration::{
     GoogleDriveFolderNotFoundException, GooglePlacesException, IntegrationDisabledException,
 };
 pub use jwt::{ExpiredTokenException, InvalidTokenException};
+pub use linkedin::{
+    LinkedInApiException, LinkedInForbiddenException, LinkedInRateLimitException,
+    LinkedInUnauthorizedException,
+};
 pub use oauth::{
     OAuthAccountInactiveException, OAuthAccountNotLinkedException,
     OAuthAudienceUnverifiableException, OAuthCodeMissingException, OAuthEmailMissingException,

@@ -525,3 +525,41 @@ fn removed_minio_env_vars_refuse_startup() {
         "{message}"
     );
 }
+
+#[test]
+fn the_kwargs_debug_masks_the_secret() {
+    use tempest_rust_sdk::settings::{ApifyHttpKwargs, LinkedInHttpKwargs, LinkedInOAuthKwargs};
+
+    let secret: String = "s3cr3t-value".to_owned();
+    let printed: [String; 3] = [
+        format!(
+            "{:?}",
+            ApifyHttpKwargs {
+                api_token: secret.clone(),
+                base_url: "https://api.apify.com/v2".to_owned(),
+                timeout: 120.0,
+            }
+        ),
+        format!(
+            "{:?}",
+            LinkedInOAuthKwargs {
+                client_id: "app".to_owned(),
+                client_secret: secret.clone(),
+                timeout: 30.0,
+                enabled: true,
+            }
+        ),
+        format!(
+            "{:?}",
+            LinkedInHttpKwargs {
+                access_token: secret.clone(),
+                api_version: "202505".to_owned(),
+                timeout: 30.0,
+            }
+        ),
+    ];
+    for text in printed {
+        assert!(!text.contains(&secret), "{text}");
+        assert!(text.contains("timeout"), "{text}");
+    }
+}

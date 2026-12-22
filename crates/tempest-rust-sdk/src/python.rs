@@ -24,8 +24,8 @@ pub(crate) fn strip(value: &str) -> &str {
 /// Python's `repr()` of a `str`.
 ///
 /// Single quotes unless the text holds a `'` and no `"`. Backslash, the
-/// chosen quote, `\t`, `\n` and `\r` are escaped, and the remaining ASCII
-/// control characters become `\xhh`.
+/// chosen quote, `\t`, `\n` and `\r` are escaped, and the other Latin-1
+/// characters Python does not print become `\xhh`.
 pub(crate) fn repr_str(value: &str) -> String {
     let quote: char = if value.contains('\'') && !value.contains('"') {
         '"'
@@ -40,8 +40,8 @@ pub(crate) fn repr_str(value: &str) -> String {
             '\t' => rendered.push_str("\\t"),
             '\n' => rendered.push_str("\\n"),
             '\r' => rendered.push_str("\\r"),
-            control if control < ' ' || control == '\x7f' => {
-                let _ = write!(rendered, "\\x{:02x}", u32::from(control));
+            '\0'..='\x1f' | '\x7f'..='\u{a0}' | '\u{ad}' => {
+                let _ = write!(rendered, "\\x{:02x}", u32::from(character));
             }
             other if other == quote => {
                 rendered.push('\\');
@@ -281,12 +281,7 @@ fn write_json(rendered: &mut String, value: &Value, style: JsonStyle) {
 
 /// Python's `float(text)`: surrounding whitespace, a sign, `inf`,
 /// `infinity` and `nan` in any case, and `_` between two digits.
-#[cfg(any(
-    feature = "api",
-    feature = "tasks",
-    feature = "geo",
-    feature = "google-drive"
-))]
+#[cfg(any(feature = "api", feature = "tasks", feature = "geo", feature = "http"))]
 pub(crate) fn parse_float(text: &str) -> Option<f64> {
     let trimmed: &str = strip(text);
     let unsigned: String = trimmed

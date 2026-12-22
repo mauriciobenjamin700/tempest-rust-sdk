@@ -229,7 +229,10 @@ autenticação `Authorization` e HMAC (`verify_authorization`, `verify_signature
 Google Places (`GooglePlacesClient`) e o scraper do Google Maps
 (`GmapsScraperClient`), os dois um `PlacesBackend`; e
 `integrations::storage::google_drive` (D119), feature `google-drive`: upload
-numa pasta do Drive por conta de serviço (`GoogleDriveUploadStorage`).
+numa pasta do Drive por conta de serviço (`GoogleDriveUploadStorage`); e, com
+`http`, `integrations::scraping::apify` (D117: `ApifyClient`,
+`InstagramApifyScraper`) e `integrations::social::linkedin` (D118:
+`LinkedInOAuthClient`, `LinkedInClient`).
 
 ## 0.10.0 — IA
 

@@ -360,6 +360,12 @@ Writes these files:
   assertions, token cache, every storage and client call with the requests
   it sent, resumable uploads and their retries
   (``scripts/python_google_drive_fixtures.py``).
+- ``crates/tempest-rust-sdk/tests/fixtures/apify.json``: the Apify client,
+  the Instagram scraper and the username helpers
+  (``scripts/python_apify_fixtures.py``).
+- ``crates/tempest-rust-sdk/tests/fixtures/linkedin.json``: the LinkedIn
+  OAuth and posts clients, their schemas and exceptions
+  (``scripts/python_linkedin_fixtures.py``).
 """
 
 import json
@@ -473,6 +479,8 @@ from python_geo_traffic_fixtures import record_geo_traffic
 from python_geo_trip_intent_fixtures import record_geo_trip_intent
 from python_chat_fixtures import record_chat
 from python_chat_router_fixtures import record_chat_router
+from python_apify_fixtures import record_apify
+from python_linkedin_fixtures import record_linkedin
 from python_backup_fixtures import record_backup
 from python_enum_sync_fixtures import record_enum_sync
 from python_explain_fixtures import record_explain
@@ -941,6 +949,8 @@ def main() -> None:
         ("revenuecat.json", record_revenuecat),
         ("places_integrations.json", record_places_integrations),
         ("google_drive.json", record_google_drive),
+        ("apify.json", record_apify),
+        ("linkedin.json", record_linkedin),
     ]
     for name, record in recorders:
         (tests_dir / name).write_text(json.dumps(record(), ensure_ascii=False, indent=2) + "\n")

@@ -1,0 +1,3251 @@
+{
+  "constants": {
+    "APIFY_BASE_URL": "https://api.apify.com/v2",
+    "DEFAULT_INSTAGRAM_POST_ACTOR_ID": "apify~instagram-scraper",
+    "DEFAULT_INSTAGRAM_PROFILE_ACTOR_ID": "apify~instagram-profile-scraper",
+    "INSTAGRAM_RESERVED_PATHS": [
+      "about",
+      "accounts",
+      "api",
+      "ar",
+      "blog",
+      "call",
+      "challenge",
+      "channel",
+      "create",
+      "developer",
+      "developers",
+      "direct",
+      "directory",
+      "download",
+      "emails",
+      "explore",
+      "graphql",
+      "help",
+      "jobs",
+      "legal",
+      "lite",
+      "locations",
+      "login",
+      "logout",
+      "nametag",
+      "notifications",
+      "oauth",
+      "p",
+      "press",
+      "privacy",
+      "reel",
+      "reels",
+      "safety",
+      "security",
+      "session",
+      "settings",
+      "shop",
+      "shopping",
+      "signup",
+      "static",
+      "store",
+      "stories",
+      "support",
+      "tags",
+      "terms",
+      "tv",
+      "web",
+      "your_activity"
+    ],
+    "base_url": "https://api.apify.com/v2",
+    "timeout": 120.0,
+    "max_posts": 12
+  },
+  "token": "contract-token",
+  "exceptions": {
+    "example": {
+      "status": 401,
+      "actor_id": "apify~instagram-scraper",
+      "detail": "user-or-token-not-found"
+    },
+    "shapes": [
+      [
+        {},
+        {
+          "status": 502,
+          "code": "APIFY_REQUEST_FAILED",
+          "detail": "Apify refused the request",
+          "details": {
+            "status": null
+          }
+        }
+      ],
+      [
+        {
+          "upstream_status": 401
+        },
+        {
+          "status": 502,
+          "code": "APIFY_REQUEST_FAILED",
+          "detail": "Apify refused the request",
+          "details": {
+            "status": 401
+          }
+        }
+      ],
+      [
+        {
+          "upstream_status": 500,
+          "actor_id": "a~b",
+          "detail": "d",
+          "message": "M"
+        },
+        {
+          "status": 502,
+          "code": "APIFY_REQUEST_FAILED",
+          "detail": "M",
+          "details": {
+            "status": 500,
+            "actor_id": "a~b",
+            "detail": "d"
+          }
+        }
+      ],
+      [
+        {
+          "detail": "ReadTimeout"
+        },
+        {
+          "status": 502,
+          "code": "APIFY_REQUEST_FAILED",
+          "detail": "Apify refused the request",
+          "details": {
+            "status": null,
+            "detail": "ReadTimeout"
+          }
+        }
+      ]
+    ],
+    "translations": {
+      "pt-BR": "O Apify recusou a requisição",
+      "en-US": "Apify refused the request"
+    }
+  },
+  "actors": [
+    [
+      "aYG0l9s7dbB7j3gbS",
+      {
+        "ok": "aYG0l9s7dbB7j3gbS"
+      }
+    ],
+    [
+      "apify~instagram-scraper",
+      {
+        "ok": "apify~instagram-scraper"
+      }
+    ],
+    [
+      "apify/instagram-scraper",
+      {
+        "ok": "apify~instagram-scraper"
+      }
+    ],
+    [
+      "a.b_c-d/E.f",
+      {
+        "ok": "a.b_c-d~E.f"
+      }
+    ],
+    [
+      "0",
+      {
+        "ok": "0"
+      }
+    ],
+    [
+      "",
+      {
+        "error": "invalid Apify actor_id: ''"
+      }
+    ],
+    [
+      " ",
+      {
+        "error": "invalid Apify actor_id: ' '"
+      }
+    ],
+    [
+      "a b",
+      {
+        "error": "invalid Apify actor_id: 'a b'"
+      }
+    ],
+    [
+      " a",
+      {
+        "error": "invalid Apify actor_id: ' a'"
+      }
+    ],
+    [
+      "a\n",
+      {
+        "error": "invalid Apify actor_id: 'a\\n'"
+      }
+    ],
+    [
+      "a/b/c",
+      {
+        "error": "invalid Apify actor_id: 'a/b/c'"
+      }
+    ],
+    [
+      "a~b~c",
+      {
+        "error": "invalid Apify actor_id: 'a~b~c'"
+      }
+    ],
+    [
+      "a/b~c",
+      {
+        "error": "invalid Apify actor_id: 'a/b~c'"
+      }
+    ],
+    [
+      "a~b/c",
+      {
+        "error": "invalid Apify actor_id: 'a~b/c'"
+      }
+    ],
+    [
+      "/a",
+      {
+        "error": "invalid Apify actor_id: '/a'"
+      }
+    ],
+    [
+      "a/",
+      {
+        "error": "invalid Apify actor_id: 'a/'"
+      }
+    ],
+    [
+      "~",
+      {
+        "error": "invalid Apify actor_id: '~'"
+      }
+    ],
+    [
+      "/",
+      {
+        "error": "invalid Apify actor_id: '/'"
+      }
+    ],
+    [
+      "..",
+      {
+        "error": "invalid Apify actor_id: '..'"
+      }
+    ],
+    [
+      "a..b",
+      {
+        "error": "invalid Apify actor_id: 'a..b'"
+      }
+    ],
+    [
+      "../users/me",
+      {
+        "error": "invalid Apify actor_id: '../users/me'"
+      }
+    ],
+    [
+      ".a",
+      {
+        "error": "invalid Apify actor_id: '.a'"
+      }
+    ],
+    [
+      "-a",
+      {
+        "error": "invalid Apify actor_id: '-a'"
+      }
+    ],
+    [
+      "_a",
+      {
+        "error": "invalid Apify actor_id: '_a'"
+      }
+    ],
+    [
+      "a?x=1",
+      {
+        "error": "invalid Apify actor_id: 'a?x=1'"
+      }
+    ],
+    [
+      "a#b",
+      {
+        "error": "invalid Apify actor_id: 'a#b'"
+      }
+    ],
+    [
+      "a%2Fb",
+      {
+        "error": "invalid Apify actor_id: 'a%2Fb'"
+      }
+    ],
+    [
+      "café",
+      {
+        "error": "invalid Apify actor_id: 'café'"
+      }
+    ],
+    [
+      "it's",
+      {
+        "error": "invalid Apify actor_id: \"it's\""
+      }
+    ],
+    [
+      "a b",
+      {
+        "error": "invalid Apify actor_id: 'a\\xa0b'"
+      }
+    ]
+  ],
+  "factory": {
+    "refused": [
+      [
+        {
+          "api_token": ""
+        },
+        "api_token must be a non-empty string"
+      ],
+      [
+        {
+          "api_token": " \t\n"
+        },
+        "api_token must be a non-empty string"
+      ],
+      [
+        {
+          "api_token": "t",
+          "base_url": ""
+        },
+        "base_url must be a non-empty URL"
+      ],
+      [
+        {
+          "api_token": "t",
+          "base_url": " / "
+        },
+        "base_url must be a non-empty URL"
+      ],
+      [
+        {
+          "api_token": "t",
+          "timeout": 0.0
+        },
+        "timeout must be positive"
+      ],
+      [
+        {
+          "api_token": "t",
+          "timeout": -5.0
+        },
+        "timeout must be positive"
+      ],
+      [
+        {
+          "api_token": "",
+          "base_url": "",
+          "timeout": 0.0
+        },
+        "api_token must be a non-empty string"
+      ]
+    ],
+    "policy": {
+      "max_attempts": 3,
+      "retry_statuses": [
+        429,
+        500,
+        502,
+        503,
+        504
+      ],
+      "retry_on_read_timeout": false
+    }
+  },
+  "usernames": [
+    {
+      "text": "loja",
+      "username": "loja",
+      "url": {
+        "ok": "https://www.instagram.com/loja/"
+      }
+    },
+    {
+      "text": "@Loja",
+      "username": "loja",
+      "url": {
+        "ok": "https://www.instagram.com/loja/"
+      }
+    },
+    {
+      "text": "@@loja",
+      "username": null,
+      "url": {
+        "error": "invalid Instagram username: '@@loja'"
+      }
+    },
+    {
+      "text": "  @Loja.Um_2  ",
+      "username": "loja.um_2",
+      "url": {
+        "ok": "https://www.instagram.com/loja.um_2/"
+      }
+    },
+    {
+      "text": "a",
+      "username": "a",
+      "url": {
+        "ok": "https://www.instagram.com/a/"
+      }
+    },
+    {
+      "text": "_",
+      "username": "_",
+      "url": {
+        "ok": "https://www.instagram.com/_/"
+      }
+    },
+    {
+      "text": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "username": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "url": {
+        "ok": "https://www.instagram.com/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/"
+      }
+    },
+    {
+      "text": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "username": null,
+      "url": {
+        "error": "invalid Instagram username: 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'"
+      }
+    },
+    {
+      "text": ".a",
+      "username": null,
+      "url": {
+        "error": "invalid Instagram username: '.a'"
+      }
+    },
+    {
+      "text": "a.",
+      "username": null,
+      "url": {
+        "error": "invalid Instagram username: 'a.'"
+      }
+    },
+    {
+      "text": "a..b",
+      "username": null,
+      "url": {
+        "error": "invalid Instagram username: 'a..b'"
+      }
+    },
+    {
+      "text": "a.b",
+      "username": "a.b",
+      "url": {
+        "ok": "https://www.instagram.com/a.b/"
+      }
+    },
+    {
+      "text": "a-b",
+      "username": null,
+      "url": {
+        "error": "invalid Instagram username: 'a-b'"
+      }
+    },
+    {
+      "text": "é",
+      "username": null,
+      "url": {
+        "error": "invalid Instagram username: 'é'"
+      }
+    },
+    {
+      "text": "K1",
+      "username": "k1",
+      "url": {
+        "ok": "https://www.instagram.com/k1/"
+      }
+    },
+    {
+      "text": "",
+      "username": null,
+      "url": {
+        "error": "invalid Instagram username: ''"
+      }
+    },
+    {
+      "text": "   ",
+      "username": null,
+      "url": {
+        "error": "invalid Instagram username: '   '"
+      }
+    },
+    {
+      "text": "@",
+      "username": null,
+      "url": {
+        "error": "invalid Instagram username: '@'"
+      }
+    },
+    {
+      "text": "a@b.com",
+      "username": null,
+      "url": {
+        "error": "invalid Instagram username: 'a@b.com'"
+      }
+    },
+    {
+      "text": "p",
+      "username": null,
+      "url": {
+        "error": "invalid Instagram username: 'p'"
+      }
+    },
+    {
+      "text": "@Explore",
+      "username": null,
+      "url": {
+        "error": "invalid Instagram username: '@Explore'"
+      }
+    },
+    {
+      "text": "your_activity",
+      "username": null,
+      "url": {
+        "error": "invalid Instagram username: 'your_activity'"
+      }
+    },
+    {
+      "text": "a/b",
+      "username": null,
+      "url": {
+        "error": "invalid Instagram username: 'a/b'"
+      }
+    },
+    {
+      "text": "a?b",
+      "username": null,
+      "url": {
+        "error": "invalid Instagram username: 'a?b'"
+      }
+    },
+    {
+      "text": "a#b",
+      "username": null,
+      "url": {
+        "error": "invalid Instagram username: 'a#b'"
+      }
+    },
+    {
+      "text": "https://www.instagram.com/Loja/",
+      "username": "loja",
+      "url": {
+        "ok": "https://www.instagram.com/loja/"
+      }
+    },
+    {
+      "text": "http://instagram.com/loja?hl=pt#x",
+      "username": "loja",
+      "url": {
+        "ok": "https://www.instagram.com/loja/"
+      }
+    },
+    {
+      "text": "https://instagr.am/loja",
+      "username": "loja",
+      "url": {
+        "ok": "https://www.instagram.com/loja/"
+      }
+    },
+    {
+      "text": "HTTPS://WWW.INSTAGRAM.COM/LOJA",
+      "username": "loja",
+      "url": {
+        "ok": "https://www.instagram.com/loja/"
+      }
+    },
+    {
+      "text": "ftp://instagram.com/loja",
+      "username": "loja",
+      "url": {
+        "ok": "https://www.instagram.com/loja/"
+      }
+    },
+    {
+      "text": "instagram.com/loja",
+      "username": "loja",
+      "url": {
+        "ok": "https://www.instagram.com/loja/"
+      }
+    },
+    {
+      "text": "www.instagram.com/@loja",
+      "username": "loja",
+      "url": {
+        "ok": "https://www.instagram.com/loja/"
+      }
+    },
+    {
+      "text": "m.instagram.com/loja/reels",
+      "username": "loja",
+      "url": {
+        "ok": "https://www.instagram.com/loja/"
+      }
+    },
+    {
+      "text": "www.instagr.am/loja",
+      "username": "loja",
+      "url": {
+        "ok": "https://www.instagram.com/loja/"
+      }
+    },
+    {
+      "text": "br.instagram.com/loja",
+      "username": null,
+      "url": {
+        "error": "invalid Instagram username: 'br.instagram.com/loja'"
+      }
+    },
+    {
+      "text": "https://br.instagram.com/loja",
+      "username": "loja",
+      "url": {
+        "ok": "https://www.instagram.com/loja/"
+      }
+    },
+    {
+      "text": "https://instagram.com:443/loja",
+      "username": "loja",
+      "url": {
+        "ok": "https://www.instagram.com/loja/"
+      }
+    },
+    {
+      "text": "https://user:pw@instagram.com/loja",
+      "username": "loja",
+      "url": {
+        "ok": "https://www.instagram.com/loja/"
+      }
+    },
+    {
+      "text": "https://instagram.com@evil.com/loja",
+      "username": null,
+      "url": {
+        "error": "invalid Instagram username: 'https://instagram.com@evil.com/loja'"
+      }
+    },
+    {
+      "text": "https://instagram.com",
+      "username": null,
+      "url": {
+        "error": "invalid Instagram username: 'https://instagram.com'"
+      }
+    },
+    {
+      "text": "https://instagram.com/",
+      "username": null,
+      "url": {
+        "error": "invalid Instagram username: 'https://instagram.com/'"
+      }
+    },
+    {
+      "text": "https://instagram.com//loja",
+      "username": "loja",
+      "url": {
+        "ok": "https://www.instagram.com/loja/"
+      }
+    },
+    {
+      "text": "https://instagram.com?loja",
+      "username": null,
+      "url": {
+        "error": "invalid Instagram username: 'https://instagram.com?loja'"
+      }
+    },
+    {
+      "text": "https://notinstagram.com/loja",
+      "username": null,
+      "url": {
+        "error": "invalid Instagram username: 'https://notinstagram.com/loja'"
+      }
+    },
+    {
+      "text": "https://instagram.com.evil.com/loja",
+      "username": null,
+      "url": {
+        "error": "invalid Instagram username: 'https://instagram.com.evil.com/loja'"
+      }
+    },
+    {
+      "text": "https://example.com/loja",
+      "username": null,
+      "url": {
+        "error": "invalid Instagram username: 'https://example.com/loja'"
+      }
+    },
+    {
+      "text": "https://instagram.com/p/Cx1",
+      "username": null,
+      "url": {
+        "error": "invalid Instagram username: 'https://instagram.com/p/Cx1'"
+      }
+    },
+    {
+      "text": "https://instagram.com/stories/loja/1",
+      "username": null,
+      "url": {
+        "error": "invalid Instagram username: 'https://instagram.com/stories/loja/1'"
+      }
+    },
+    {
+      "text": "https://instagram.com/reel/Cx1",
+      "username": null,
+      "url": {
+        "error": "invalid Instagram username: 'https://instagram.com/reel/Cx1'"
+      }
+    },
+    {
+      "text": "https://instagram.com/lo%20ja",
+      "username": null,
+      "url": {
+        "error": "invalid Instagram username: 'https://instagram.com/lo%20ja'"
+      }
+    },
+    {
+      "text": "https://instagram.com/loja;v=1",
+      "username": "loja",
+      "url": {
+        "ok": "https://www.instagram.com/loja/"
+      }
+    },
+    {
+      "text": "https://instagram.com/loja;v=1/x",
+      "username": null,
+      "url": {
+        "error": "invalid Instagram username: 'https://instagram.com/loja;v=1/x'"
+      }
+    },
+    {
+      "text": "abc://instagram.com/loja;v=1",
+      "username": null,
+      "url": {
+        "error": "invalid Instagram username: 'abc://instagram.com/loja;v=1'"
+      }
+    },
+    {
+      "text": "abc://instagram.com/loja",
+      "username": "loja",
+      "url": {
+        "ok": "https://www.instagram.com/loja/"
+      }
+    },
+    {
+      "text": "://instagram.com/loja",
+      "username": null,
+      "url": {
+        "error": "invalid Instagram username: '://instagram.com/loja'"
+      }
+    },
+    {
+      "text": "1x://instagram.com/loja",
+      "username": null,
+      "url": {
+        "error": "invalid Instagram username: '1x://instagram.com/loja'"
+      }
+    },
+    {
+      "text": "//instagram.com/loja/://",
+      "username": "loja",
+      "url": {
+        "ok": "https://www.instagram.com/loja/"
+      }
+    },
+    {
+      "text": "x:y://instagram.com/loja",
+      "username": null,
+      "url": {
+        "error": "invalid Instagram username: 'x:y://instagram.com/loja'"
+      }
+    },
+    {
+      "text": "https:///instagram.com/loja",
+      "username": null,
+      "url": {
+        "error": "invalid Instagram username: 'https:///instagram.com/loja'"
+      }
+    },
+    {
+      "text": "\u0001https://instagram.com/loja",
+      "username": "loja",
+      "url": {
+        "ok": "https://www.instagram.com/loja/"
+      }
+    },
+    {
+      "text": "https://[::1]/loja",
+      "username": null,
+      "url": {
+        "error": "invalid Instagram username: 'https://[::1]/loja'"
+      }
+    },
+    {
+      "text": "https://[::1/loja",
+      "raises": "Invalid IPv6 URL"
+    },
+    {
+      "text": "https://instagram.com]/loja",
+      "raises": "Invalid IPv6 URL"
+    },
+    {
+      "text": "siga https://www.instagram.com/loja/ hoje",
+      "username": "loja",
+      "url": {
+        "ok": "https://www.instagram.com/loja/"
+      }
+    },
+    {
+      "text": "siga (instagram.com/Loja).",
+      "username": "loja",
+      "url": {
+        "ok": "https://www.instagram.com/loja/"
+      }
+    },
+    {
+      "text": "perfil: instagram.com/loja, ou ligue",
+      "username": "loja",
+      "url": {
+        "ok": "https://www.instagram.com/loja/"
+      }
+    },
+    {
+      "text": "veja instagram.com/loja!!! ja",
+      "username": "loja",
+      "url": {
+        "ok": "https://www.instagram.com/loja/"
+      }
+    },
+    {
+      "text": "https://instagram.com/p/Cx1 e instagram.com/loja",
+      "username": "loja",
+      "url": {
+        "ok": "https://www.instagram.com/loja/"
+      }
+    },
+    {
+      "text": "https://instagram.com/p/Cx1 e nada mais",
+      "username": null,
+      "url": {
+        "error": "invalid Instagram username: 'https://instagram.com/p/Cx1 e nada mais'"
+      }
+    },
+    {
+      "text": "me chama @loja la",
+      "username": null,
+      "url": {
+        "error": "invalid Instagram username: 'me chama @loja la'"
+      }
+    },
+    {
+      "text": "dois nomes",
+      "username": null,
+      "url": {
+        "error": "invalid Instagram username: 'dois nomes'"
+      }
+    },
+    {
+      "text": "a <a href='https://instagram.com/loja'>x</a>",
+      "username": "loja",
+      "url": {
+        "ok": "https://www.instagram.com/loja/"
+      }
+    },
+    {
+      "text": "a WWW.INSTAGRAM.COM/LOJA b",
+      "username": "loja",
+      "url": {
+        "ok": "https://www.instagram.com/loja/"
+      }
+    },
+    {
+      "text": "a br.instagram.com/loja b",
+      "username": "loja",
+      "url": {
+        "ok": "https://www.instagram.com/loja/"
+      }
+    },
+    {
+      "text": "a http://x.y.instagr.am/loja b",
+      "username": "loja",
+      "url": {
+        "ok": "https://www.instagram.com/loja/"
+      }
+    },
+    {
+      "text": "a instagram.com.evil.com/loja b",
+      "username": null,
+      "url": {
+        "error": "invalid Instagram username: 'a instagram.com.evil.com/loja b'"
+      }
+    },
+    {
+      "text": "a https://evil.com/loja b",
+      "username": null,
+      "url": {
+        "error": "invalid Instagram username: 'a https://evil.com/loja b'"
+      }
+    },
+    {
+      "text": "a xhttps://instagram.com/loja b",
+      "username": "loja",
+      "url": {
+        "ok": "https://www.instagram.com/loja/"
+      }
+    },
+    {
+      "text": "a b\u001cinstagram.com/loja\u001cx",
+      "username": "loja",
+      "url": {
+        "ok": "https://www.instagram.com/loja/"
+      }
+    }
+  ],
+  "lookalikes": [
+    {
+      "text": "a https://notinstagram.com/loja b",
+      "username": "loja",
+      "url": {
+        "ok": "https://www.instagram.com/loja/"
+      }
+    },
+    {
+      "text": "a fakeinstagram.com/loja b",
+      "username": "loja",
+      "url": {
+        "ok": "https://www.instagram.com/loja/"
+      }
+    },
+    {
+      "text": "a my-instagram.com/loja b",
+      "username": "loja",
+      "url": {
+        "ok": "https://www.instagram.com/loja/"
+      }
+    },
+    {
+      "text": "a my_instagram.com/loja b",
+      "username": "loja",
+      "url": {
+        "ok": "https://www.instagram.com/loja/"
+      }
+    },
+    {
+      "text": "a 1instagr.am/loja b",
+      "username": "loja",
+      "url": {
+        "ok": "https://www.instagram.com/loja/"
+      }
+    }
+  ],
+  "calls": [
+    {
+      "call": "run",
+      "actor_id": "apify/x",
+      "input": {
+        "b": 1,
+        "a": [
+          "ç",
+          null,
+          1.0
+        ],
+        "c": {
+          "d": true
+        }
+      },
+      "replies": [
+        {
+          "status": 200,
+          "body": "[{\"z\": 1, \"a\": {\"b\": [1.5]}}, {}]"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/v2/acts/apify~x/run-sync-get-dataset-items",
+          [
+            "Bearer contract-token",
+            "application/json",
+            "application/json"
+          ],
+          "{\"b\":1,\"a\":[\"ç\",null,1.0],\"c\":{\"d\":true}}"
+        ]
+      ],
+      "ok": [
+        {
+          "z": 1,
+          "a": {
+            "b": [
+              1.5
+            ]
+          }
+        },
+        {}
+      ]
+    },
+    {
+      "call": "run",
+      "actor_id": "apify/x",
+      "input": {},
+      "timeout": 5.0,
+      "replies": [
+        {
+          "status": 200,
+          "body": "[]"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/v2/acts/apify~x/run-sync-get-dataset-items",
+          [
+            "Bearer contract-token",
+            "application/json",
+            "application/json"
+          ],
+          "{}"
+        ]
+      ],
+      "ok": []
+    },
+    {
+      "call": "run",
+      "actor_id": "apify/x",
+      "input": {
+        "b": 1,
+        "a": [
+          "ç",
+          null,
+          1.0
+        ],
+        "c": {
+          "d": true
+        }
+      },
+      "timeout": 0.0,
+      "sent": [],
+      "error": "timeout must be positive"
+    },
+    {
+      "call": "run",
+      "actor_id": "apify/x",
+      "input": {
+        "b": 1,
+        "a": [
+          "ç",
+          null,
+          1.0
+        ],
+        "c": {
+          "d": true
+        }
+      },
+      "timeout": -1.0,
+      "sent": [],
+      "error": "timeout must be positive"
+    },
+    {
+      "call": "run",
+      "actor_id": "../x",
+      "input": {
+        "b": 1,
+        "a": [
+          "ç",
+          null,
+          1.0
+        ],
+        "c": {
+          "d": true
+        }
+      },
+      "timeout": 0.0,
+      "sent": [],
+      "error": "invalid Apify actor_id: '../x'"
+    },
+    {
+      "call": "run",
+      "actor_id": "apify/x",
+      "input": {
+        "b": 1,
+        "a": [
+          "ç",
+          null,
+          1.0
+        ],
+        "c": {
+          "d": true
+        }
+      },
+      "replies": [
+        {
+          "status": 400,
+          "body": "{\"error\": {\"type\": \"invalid-input\", \"message\": \" Bad ç \"}}"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/v2/acts/apify~x/run-sync-get-dataset-items",
+          [
+            "Bearer contract-token",
+            "application/json",
+            "application/json"
+          ],
+          "{\"b\":1,\"a\":[\"ç\",null,1.0],\"c\":{\"d\":true}}"
+        ]
+      ],
+      "exception": {
+        "status": 502,
+        "code": "APIFY_REQUEST_FAILED",
+        "detail": "Apify actor 'apify~x' failed with HTTP 400: invalid-input: Bad ç",
+        "details": {
+          "status": 400,
+          "actor_id": "apify~x",
+          "detail": "invalid-input: Bad ç"
+        }
+      }
+    },
+    {
+      "call": "run",
+      "actor_id": "apify/x",
+      "input": {
+        "b": 1,
+        "a": [
+          "ç",
+          null,
+          1.0
+        ],
+        "c": {
+          "d": true
+        }
+      },
+      "replies": [
+        {
+          "status": 401,
+          "body": "{\"error\": {\"type\": \"user-or-token-not-found\"}}"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/v2/acts/apify~x/run-sync-get-dataset-items",
+          [
+            "Bearer contract-token",
+            "application/json",
+            "application/json"
+          ],
+          "{\"b\":1,\"a\":[\"ç\",null,1.0],\"c\":{\"d\":true}}"
+        ]
+      ],
+      "exception": {
+        "status": 502,
+        "code": "APIFY_REQUEST_FAILED",
+        "detail": "Apify actor 'apify~x' failed with HTTP 401: user-or-token-not-found",
+        "details": {
+          "status": 401,
+          "actor_id": "apify~x",
+          "detail": "user-or-token-not-found"
+        }
+      }
+    },
+    {
+      "call": "run",
+      "actor_id": "apify/x",
+      "input": {
+        "b": 1,
+        "a": [
+          "ç",
+          null,
+          1.0
+        ],
+        "c": {
+          "d": true
+        }
+      },
+      "replies": [
+        {
+          "status": 404,
+          "body": "{\"error\": {\"message\": \"Not found\"}}"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/v2/acts/apify~x/run-sync-get-dataset-items",
+          [
+            "Bearer contract-token",
+            "application/json",
+            "application/json"
+          ],
+          "{\"b\":1,\"a\":[\"ç\",null,1.0],\"c\":{\"d\":true}}"
+        ]
+      ],
+      "exception": {
+        "status": 502,
+        "code": "APIFY_REQUEST_FAILED",
+        "detail": "Apify actor 'apify~x' failed with HTTP 404: Not found",
+        "details": {
+          "status": 404,
+          "actor_id": "apify~x",
+          "detail": "Not found"
+        }
+      }
+    },
+    {
+      "call": "run",
+      "actor_id": "apify/x",
+      "input": {
+        "b": 1,
+        "a": [
+          "ç",
+          null,
+          1.0
+        ],
+        "c": {
+          "d": true
+        }
+      },
+      "replies": [
+        {
+          "status": 402,
+          "body": "{\"error\": \" plain \"}"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/v2/acts/apify~x/run-sync-get-dataset-items",
+          [
+            "Bearer contract-token",
+            "application/json",
+            "application/json"
+          ],
+          "{\"b\":1,\"a\":[\"ç\",null,1.0],\"c\":{\"d\":true}}"
+        ]
+      ],
+      "exception": {
+        "status": 502,
+        "code": "APIFY_REQUEST_FAILED",
+        "detail": "Apify actor 'apify~x' failed with HTTP 402: plain",
+        "details": {
+          "status": 402,
+          "actor_id": "apify~x",
+          "detail": "plain"
+        }
+      }
+    },
+    {
+      "call": "run",
+      "actor_id": "apify/x",
+      "input": {
+        "b": 1,
+        "a": [
+          "ç",
+          null,
+          1.0
+        ],
+        "c": {
+          "d": true
+        }
+      },
+      "replies": [
+        {
+          "status": 403,
+          "body": "{\"error\": {\"type\": 3, \"message\": \" \"}}"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/v2/acts/apify~x/run-sync-get-dataset-items",
+          [
+            "Bearer contract-token",
+            "application/json",
+            "application/json"
+          ],
+          "{\"b\":1,\"a\":[\"ç\",null,1.0],\"c\":{\"d\":true}}"
+        ]
+      ],
+      "exception": {
+        "status": 502,
+        "code": "APIFY_REQUEST_FAILED",
+        "detail": "Apify actor 'apify~x' failed with HTTP 403: {\"error\": {\"type\": 3, \"message\": \" \"}}",
+        "details": {
+          "status": 403,
+          "actor_id": "apify~x",
+          "detail": "{\"error\": {\"type\": 3, \"message\": \" \"}}"
+        }
+      }
+    },
+    {
+      "call": "run",
+      "actor_id": "apify/x",
+      "input": {
+        "b": 1,
+        "a": [
+          "ç",
+          null,
+          1.0
+        ],
+        "c": {
+          "d": true
+        }
+      },
+      "replies": [
+        {
+          "status": 403,
+          "body": "{\"error\": 3}"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/v2/acts/apify~x/run-sync-get-dataset-items",
+          [
+            "Bearer contract-token",
+            "application/json",
+            "application/json"
+          ],
+          "{\"b\":1,\"a\":[\"ç\",null,1.0],\"c\":{\"d\":true}}"
+        ]
+      ],
+      "exception": {
+        "status": 502,
+        "code": "APIFY_REQUEST_FAILED",
+        "detail": "Apify actor 'apify~x' failed with HTTP 403: {\"error\": 3}",
+        "details": {
+          "status": 403,
+          "actor_id": "apify~x",
+          "detail": "{\"error\": 3}"
+        }
+      }
+    },
+    {
+      "call": "run",
+      "actor_id": "apify/x",
+      "input": {
+        "b": 1,
+        "a": [
+          "ç",
+          null,
+          1.0
+        ],
+        "c": {
+          "d": true
+        }
+      },
+      "replies": [
+        {
+          "status": 403,
+          "body": "[1]"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/v2/acts/apify~x/run-sync-get-dataset-items",
+          [
+            "Bearer contract-token",
+            "application/json",
+            "application/json"
+          ],
+          "{\"b\":1,\"a\":[\"ç\",null,1.0],\"c\":{\"d\":true}}"
+        ]
+      ],
+      "exception": {
+        "status": 502,
+        "code": "APIFY_REQUEST_FAILED",
+        "detail": "Apify actor 'apify~x' failed with HTTP 403: [1]",
+        "details": {
+          "status": 403,
+          "actor_id": "apify~x",
+          "detail": "[1]"
+        }
+      }
+    },
+    {
+      "call": "run",
+      "actor_id": "apify/x",
+      "input": {
+        "b": 1,
+        "a": [
+          "ç",
+          null,
+          1.0
+        ],
+        "c": {
+          "d": true
+        }
+      },
+      "replies": [
+        {
+          "status": 404,
+          "body": "<html>nope</html>\n"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/v2/acts/apify~x/run-sync-get-dataset-items",
+          [
+            "Bearer contract-token",
+            "application/json",
+            "application/json"
+          ],
+          "{\"b\":1,\"a\":[\"ç\",null,1.0],\"c\":{\"d\":true}}"
+        ]
+      ],
+      "exception": {
+        "status": 502,
+        "code": "APIFY_REQUEST_FAILED",
+        "detail": "Apify actor 'apify~x' failed with HTTP 404: <html>nope</html>",
+        "details": {
+          "status": 404,
+          "actor_id": "apify~x",
+          "detail": "<html>nope</html>"
+        }
+      }
+    },
+    {
+      "call": "run",
+      "actor_id": "apify/x",
+      "input": {
+        "b": 1,
+        "a": [
+          "ç",
+          null,
+          1.0
+        ],
+        "c": {
+          "d": true
+        }
+      },
+      "replies": [
+        {
+          "status": 404,
+          "body": ""
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/v2/acts/apify~x/run-sync-get-dataset-items",
+          [
+            "Bearer contract-token",
+            "application/json",
+            "application/json"
+          ],
+          "{\"b\":1,\"a\":[\"ç\",null,1.0],\"c\":{\"d\":true}}"
+        ]
+      ],
+      "exception": {
+        "status": 502,
+        "code": "APIFY_REQUEST_FAILED",
+        "detail": "Apify actor 'apify~x' failed with HTTP 404",
+        "details": {
+          "status": 404,
+          "actor_id": "apify~x"
+        }
+      }
+    },
+    {
+      "call": "run",
+      "actor_id": "apify/x",
+      "input": {
+        "b": 1,
+        "a": [
+          "ç",
+          null,
+          1.0
+        ],
+        "c": {
+          "d": true
+        }
+      },
+      "replies": [
+        {
+          "status": 404,
+          "body": "  "
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/v2/acts/apify~x/run-sync-get-dataset-items",
+          [
+            "Bearer contract-token",
+            "application/json",
+            "application/json"
+          ],
+          "{\"b\":1,\"a\":[\"ç\",null,1.0],\"c\":{\"d\":true}}"
+        ]
+      ],
+      "exception": {
+        "status": 502,
+        "code": "APIFY_REQUEST_FAILED",
+        "detail": "Apify actor 'apify~x' failed with HTTP 404",
+        "details": {
+          "status": 404,
+          "actor_id": "apify~x"
+        }
+      }
+    },
+    {
+      "call": "run",
+      "actor_id": "apify/x",
+      "input": {
+        "b": 1,
+        "a": [
+          "ç",
+          null,
+          1.0
+        ],
+        "c": {
+          "d": true
+        }
+      },
+      "replies": [
+        {
+          "status": 418,
+          "body": "éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/v2/acts/apify~x/run-sync-get-dataset-items",
+          [
+            "Bearer contract-token",
+            "application/json",
+            "application/json"
+          ],
+          "{\"b\":1,\"a\":[\"ç\",null,1.0],\"c\":{\"d\":true}}"
+        ]
+      ],
+      "exception": {
+        "status": 502,
+        "code": "APIFY_REQUEST_FAILED",
+        "detail": "Apify actor 'apify~x' failed with HTTP 418: éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé",
+        "details": {
+          "status": 418,
+          "actor_id": "apify~x",
+          "detail": "éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé"
+        }
+      }
+    },
+    {
+      "call": "run",
+      "actor_id": "apify/x",
+      "input": {
+        "b": 1,
+        "a": [
+          "ç",
+          null,
+          1.0
+        ],
+        "c": {
+          "d": true
+        }
+      },
+      "replies": [
+        {
+          "status": 418,
+          "body": "{\"error\": {\"type\": \"t\", \"message\": \"mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm\"}}"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/v2/acts/apify~x/run-sync-get-dataset-items",
+          [
+            "Bearer contract-token",
+            "application/json",
+            "application/json"
+          ],
+          "{\"b\":1,\"a\":[\"ç\",null,1.0],\"c\":{\"d\":true}}"
+        ]
+      ],
+      "exception": {
+        "status": 502,
+        "code": "APIFY_REQUEST_FAILED",
+        "detail": "Apify actor 'apify~x' failed with HTTP 418: t: mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
+        "details": {
+          "status": 418,
+          "actor_id": "apify~x",
+          "detail": "t: mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm"
+        }
+      }
+    },
+    {
+      "call": "run",
+      "actor_id": "apify/x",
+      "input": {
+        "b": 1,
+        "a": [
+          "ç",
+          null,
+          1.0
+        ],
+        "c": {
+          "d": true
+        }
+      },
+      "replies": [
+        {
+          "status": 302,
+          "body": ""
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/v2/acts/apify~x/run-sync-get-dataset-items",
+          [
+            "Bearer contract-token",
+            "application/json",
+            "application/json"
+          ],
+          "{\"b\":1,\"a\":[\"ç\",null,1.0],\"c\":{\"d\":true}}"
+        ]
+      ],
+      "exception": {
+        "status": 502,
+        "code": "APIFY_REQUEST_FAILED",
+        "detail": "Apify actor 'apify~x' failed with HTTP 302",
+        "details": {
+          "status": 302,
+          "actor_id": "apify~x"
+        }
+      }
+    },
+    {
+      "call": "run",
+      "actor_id": "apify/x",
+      "input": {
+        "b": 1,
+        "a": [
+          "ç",
+          null,
+          1.0
+        ],
+        "c": {
+          "d": true
+        }
+      },
+      "replies": [
+        {
+          "status": 200,
+          "body": ""
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/v2/acts/apify~x/run-sync-get-dataset-items",
+          [
+            "Bearer contract-token",
+            "application/json",
+            "application/json"
+          ],
+          "{\"b\":1,\"a\":[\"ç\",null,1.0],\"c\":{\"d\":true}}"
+        ]
+      ],
+      "exception": {
+        "status": 502,
+        "code": "APIFY_REQUEST_FAILED",
+        "detail": "Apify actor 'apify~x' returned invalid JSON",
+        "details": {
+          "status": 200,
+          "actor_id": "apify~x",
+          "detail": "invalid_json"
+        }
+      }
+    },
+    {
+      "call": "run",
+      "actor_id": "apify/x",
+      "input": {
+        "b": 1,
+        "a": [
+          "ç",
+          null,
+          1.0
+        ],
+        "c": {
+          "d": true
+        }
+      },
+      "replies": [
+        {
+          "status": 200,
+          "body": "{"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/v2/acts/apify~x/run-sync-get-dataset-items",
+          [
+            "Bearer contract-token",
+            "application/json",
+            "application/json"
+          ],
+          "{\"b\":1,\"a\":[\"ç\",null,1.0],\"c\":{\"d\":true}}"
+        ]
+      ],
+      "exception": {
+        "status": 502,
+        "code": "APIFY_REQUEST_FAILED",
+        "detail": "Apify actor 'apify~x' returned invalid JSON",
+        "details": {
+          "status": 200,
+          "actor_id": "apify~x",
+          "detail": "invalid_json"
+        }
+      }
+    },
+    {
+      "call": "run",
+      "actor_id": "apify/x",
+      "input": {
+        "b": 1,
+        "a": [
+          "ç",
+          null,
+          1.0
+        ],
+        "c": {
+          "d": true
+        }
+      },
+      "replies": [
+        {
+          "status": 200,
+          "body": "{}"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/v2/acts/apify~x/run-sync-get-dataset-items",
+          [
+            "Bearer contract-token",
+            "application/json",
+            "application/json"
+          ],
+          "{\"b\":1,\"a\":[\"ç\",null,1.0],\"c\":{\"d\":true}}"
+        ]
+      ],
+      "exception": {
+        "status": 502,
+        "code": "APIFY_REQUEST_FAILED",
+        "detail": "Apify actor 'apify~x' returned a non-list or non-object dataset payload",
+        "details": {
+          "status": 200,
+          "actor_id": "apify~x",
+          "detail": "invalid_items_payload"
+        }
+      }
+    },
+    {
+      "call": "run",
+      "actor_id": "apify/x",
+      "input": {
+        "b": 1,
+        "a": [
+          "ç",
+          null,
+          1.0
+        ],
+        "c": {
+          "d": true
+        }
+      },
+      "replies": [
+        {
+          "status": 200,
+          "body": "null"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/v2/acts/apify~x/run-sync-get-dataset-items",
+          [
+            "Bearer contract-token",
+            "application/json",
+            "application/json"
+          ],
+          "{\"b\":1,\"a\":[\"ç\",null,1.0],\"c\":{\"d\":true}}"
+        ]
+      ],
+      "exception": {
+        "status": 502,
+        "code": "APIFY_REQUEST_FAILED",
+        "detail": "Apify actor 'apify~x' returned a non-list or non-object dataset payload",
+        "details": {
+          "status": 200,
+          "actor_id": "apify~x",
+          "detail": "invalid_items_payload"
+        }
+      }
+    },
+    {
+      "call": "run",
+      "actor_id": "apify/x",
+      "input": {
+        "b": 1,
+        "a": [
+          "ç",
+          null,
+          1.0
+        ],
+        "c": {
+          "d": true
+        }
+      },
+      "replies": [
+        {
+          "status": 200,
+          "body": "3"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/v2/acts/apify~x/run-sync-get-dataset-items",
+          [
+            "Bearer contract-token",
+            "application/json",
+            "application/json"
+          ],
+          "{\"b\":1,\"a\":[\"ç\",null,1.0],\"c\":{\"d\":true}}"
+        ]
+      ],
+      "exception": {
+        "status": 502,
+        "code": "APIFY_REQUEST_FAILED",
+        "detail": "Apify actor 'apify~x' returned a non-list or non-object dataset payload",
+        "details": {
+          "status": 200,
+          "actor_id": "apify~x",
+          "detail": "invalid_items_payload"
+        }
+      }
+    },
+    {
+      "call": "run",
+      "actor_id": "apify/x",
+      "input": {
+        "b": 1,
+        "a": [
+          "ç",
+          null,
+          1.0
+        ],
+        "c": {
+          "d": true
+        }
+      },
+      "replies": [
+        {
+          "status": 200,
+          "body": "[1]"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/v2/acts/apify~x/run-sync-get-dataset-items",
+          [
+            "Bearer contract-token",
+            "application/json",
+            "application/json"
+          ],
+          "{\"b\":1,\"a\":[\"ç\",null,1.0],\"c\":{\"d\":true}}"
+        ]
+      ],
+      "exception": {
+        "status": 502,
+        "code": "APIFY_REQUEST_FAILED",
+        "detail": "Apify actor 'apify~x' returned a non-list or non-object dataset payload",
+        "details": {
+          "status": 200,
+          "actor_id": "apify~x",
+          "detail": "invalid_items_payload"
+        }
+      }
+    },
+    {
+      "call": "run",
+      "actor_id": "apify/x",
+      "input": {
+        "b": 1,
+        "a": [
+          "ç",
+          null,
+          1.0
+        ],
+        "c": {
+          "d": true
+        }
+      },
+      "replies": [
+        {
+          "status": 200,
+          "body": "[{\"a\": 1}, null]"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/v2/acts/apify~x/run-sync-get-dataset-items",
+          [
+            "Bearer contract-token",
+            "application/json",
+            "application/json"
+          ],
+          "{\"b\":1,\"a\":[\"ç\",null,1.0],\"c\":{\"d\":true}}"
+        ]
+      ],
+      "exception": {
+        "status": 502,
+        "code": "APIFY_REQUEST_FAILED",
+        "detail": "Apify actor 'apify~x' returned a non-list or non-object dataset payload",
+        "details": {
+          "status": 200,
+          "actor_id": "apify~x",
+          "detail": "invalid_items_payload"
+        }
+      }
+    },
+    {
+      "call": "run",
+      "actor_id": "apify/x",
+      "input": {
+        "b": 1,
+        "a": [
+          "ç",
+          null,
+          1.0
+        ],
+        "c": {
+          "d": true
+        }
+      },
+      "replies": [
+        {
+          "status": 200,
+          "body": "[[]]"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/v2/acts/apify~x/run-sync-get-dataset-items",
+          [
+            "Bearer contract-token",
+            "application/json",
+            "application/json"
+          ],
+          "{\"b\":1,\"a\":[\"ç\",null,1.0],\"c\":{\"d\":true}}"
+        ]
+      ],
+      "exception": {
+        "status": 502,
+        "code": "APIFY_REQUEST_FAILED",
+        "detail": "Apify actor 'apify~x' returned a non-list or non-object dataset payload",
+        "details": {
+          "status": 200,
+          "actor_id": "apify~x",
+          "detail": "invalid_items_payload"
+        }
+      }
+    },
+    {
+      "call": "run",
+      "actor_id": "apify/x",
+      "input": {
+        "b": 1,
+        "a": [
+          "ç",
+          null,
+          1.0
+        ],
+        "c": {
+          "d": true
+        }
+      },
+      "replies": [
+        {
+          "status": 201,
+          "body": "[]"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/v2/acts/apify~x/run-sync-get-dataset-items",
+          [
+            "Bearer contract-token",
+            "application/json",
+            "application/json"
+          ],
+          "{\"b\":1,\"a\":[\"ç\",null,1.0],\"c\":{\"d\":true}}"
+        ]
+      ],
+      "ok": []
+    },
+    {
+      "call": "run",
+      "actor_id": "apify/x",
+      "input": {
+        "b": 1,
+        "a": [
+          "ç",
+          null,
+          1.0
+        ],
+        "c": {
+          "d": true
+        }
+      },
+      "replies": [
+        {
+          "status": 429
+        },
+        {
+          "status": 503
+        },
+        {
+          "status": 200,
+          "body": "[]"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/v2/acts/apify~x/run-sync-get-dataset-items",
+          [
+            "Bearer contract-token",
+            "application/json",
+            "application/json"
+          ],
+          "{\"b\":1,\"a\":[\"ç\",null,1.0],\"c\":{\"d\":true}}"
+        ],
+        [
+          "POST",
+          "/v2/acts/apify~x/run-sync-get-dataset-items",
+          [
+            "Bearer contract-token",
+            "application/json",
+            "application/json"
+          ],
+          "{\"b\":1,\"a\":[\"ç\",null,1.0],\"c\":{\"d\":true}}"
+        ],
+        [
+          "POST",
+          "/v2/acts/apify~x/run-sync-get-dataset-items",
+          [
+            "Bearer contract-token",
+            "application/json",
+            "application/json"
+          ],
+          "{\"b\":1,\"a\":[\"ç\",null,1.0],\"c\":{\"d\":true}}"
+        ]
+      ],
+      "ok": []
+    },
+    {
+      "call": "run",
+      "actor_id": "apify/x",
+      "input": {
+        "b": 1,
+        "a": [
+          "ç",
+          null,
+          1.0
+        ],
+        "c": {
+          "d": true
+        }
+      },
+      "replies": [
+        {
+          "status": 500,
+          "body": "down"
+        },
+        {
+          "status": 500,
+          "body": "down"
+        },
+        {
+          "status": 500,
+          "body": "down"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/v2/acts/apify~x/run-sync-get-dataset-items",
+          [
+            "Bearer contract-token",
+            "application/json",
+            "application/json"
+          ],
+          "{\"b\":1,\"a\":[\"ç\",null,1.0],\"c\":{\"d\":true}}"
+        ],
+        [
+          "POST",
+          "/v2/acts/apify~x/run-sync-get-dataset-items",
+          [
+            "Bearer contract-token",
+            "application/json",
+            "application/json"
+          ],
+          "{\"b\":1,\"a\":[\"ç\",null,1.0],\"c\":{\"d\":true}}"
+        ],
+        [
+          "POST",
+          "/v2/acts/apify~x/run-sync-get-dataset-items",
+          [
+            "Bearer contract-token",
+            "application/json",
+            "application/json"
+          ],
+          "{\"b\":1,\"a\":[\"ç\",null,1.0],\"c\":{\"d\":true}}"
+        ]
+      ],
+      "exception": {
+        "status": 502,
+        "code": "APIFY_REQUEST_FAILED",
+        "detail": "Apify actor 'apify~x' failed with HTTP 500: down",
+        "details": {
+          "status": 500,
+          "actor_id": "apify~x",
+          "detail": "down"
+        }
+      }
+    },
+    {
+      "call": "run",
+      "actor_id": "apify/x",
+      "input": {
+        "b": 1,
+        "a": [
+          "ç",
+          null,
+          1.0
+        ],
+        "c": {
+          "d": true
+        }
+      },
+      "replies": [
+        {
+          "drop": true
+        }
+      ],
+      "max_attempts": 1,
+      "sent": [
+        [
+          "POST",
+          "/v2/acts/apify~x/run-sync-get-dataset-items",
+          [
+            "Bearer contract-token",
+            "application/json",
+            "application/json"
+          ],
+          "{\"b\":1,\"a\":[\"ç\",null,1.0],\"c\":{\"d\":true}}"
+        ]
+      ],
+      "exception": {
+        "status": 502,
+        "code": "APIFY_REQUEST_FAILED",
+        "detail": "Apify request failed for actor 'apify~x': RemoteProtocolError",
+        "details": {
+          "status": null,
+          "actor_id": "apify~x",
+          "detail": "RemoteProtocolError"
+        }
+      }
+    },
+    {
+      "call": "posts",
+      "username": "@Loja",
+      "replies": [
+        {
+          "status": 200,
+          "body": "[{\"id\": \"3456789012345678901\", \"shortCode\": \"CxYz1\", \"caption\": \" Pão quente \", \"displayUrl\": \"https://cdn.example.com/1.jpg\", \"timestamp\": \"2026-05-10T16:00:00.000Z\", \"url\": \"https://www.instagram.com/p/CxYz1/\", \"likesCount\": 90, \"commentsCount\": 8}, {\"id\": 12, \"shortcode\": \"abc\", \"takenAtTimestamp\": 1770000000, \"likes_count\": -1, \"comments_count\": 3.0}, {\"id\": true, \"postId\": \" p1 \", \"images\": [1, \" \", \" https://cdn.example.com/2.jpg \"], \"posted_at\": \"2026-05-10\"}, {\"id\": 0, \"post_url\": \"u\", \"video_url\": \"v\", \"media_url\": \"m\", \"caption\": 3, \"likesCount\": true, \"likes_count\": 4}, {\"id\": 1.5, \"shortCode\": \"only\", \"caption\": \"\", \"likesCount\": \"9\", \"likes_count\": 1.5, \"commentsCount\": null, \"comments_count\": 0}, {\"id\": 2.0, \"post_id\": \"p2\", \"likesCount\": -1, \"likes_count\": 7, \"images\": \"x\", \"url\": \" \"}, {\"id\": \"\", \"error\": \"no_items\"}, {}, {\"error\": \"not_found\", \"errorDescription\": \"x\"}, {\"id\": \"t\", \"timestamp\": null, \"postedAt\": \"bad\", \"posted_at\": \"2026-05-10\"}, {\"id\": \"0\", \"timestamp\": \"2026-05-10T16:00:00\"}, {\"id\": \"1\", \"timestamp\": \"2026-05-10T16:00:00-03:00\"}, {\"id\": \"2\", \"timestamp\": \"2026-05-10 16:00\"}, {\"id\": \"3\", \"timestamp\": \"2026-05-10T16:00:00.123456+05:30\"}, {\"id\": \"4\", \"timestamp\": \" 2026-05-10T16:00:00Z \"}, {\"id\": \"5\", \"timestamp\": \"\"}, {\"id\": \"6\", \"timestamp\": \"1770000000\"}, {\"id\": \"7\", \"timestamp\": \"2026-13-01\"}, {\"id\": \"8\", \"timestamp\": \"ontem\"}, {\"id\": \"9\", \"timestamp\": true}, {\"id\": \"10\", \"timestamp\": [1]}, {\"id\": \"11\", \"timestamp\": 0}, {\"id\": \"12\", \"timestamp\": -1}, {\"id\": \"13\", \"timestamp\": 1770000000.1234565}, {\"id\": \"14\", \"timestamp\": 0.5}, {\"id\": \"15\", \"timestamp\": 1770000000000}, {\"id\": \"16\", \"timestamp\": 1e+300}, {\"id\": \"17\", \"timestamp\": 253402300799}, {\"id\": \"18\", \"timestamp\": 253402300800}, {\"id\": \"19\", \"timestamp\": -62135596800}, {\"id\": \"20\", \"timestamp\": -62135596801}]"
+        }
+      ],
+      "max_posts": 100,
+      "sent": [
+        [
+          "POST",
+          "/v2/acts/apify~instagram-scraper/run-sync-get-dataset-items",
+          [
+            "Bearer contract-token",
+            "application/json",
+            "application/json"
+          ],
+          "{\"directUrls\":[\"https://www.instagram.com/loja/\"],\"resultsType\":\"posts\",\"resultsLimit\":100}"
+        ]
+      ],
+      "ok": [
+        {
+          "post_id": "3456789012345678901",
+          "shortcode": "CxYz1",
+          "caption": "Pão quente",
+          "media_url": "https://cdn.example.com/1.jpg",
+          "posted_at": "2026-05-10T16:00:00Z",
+          "post_url": "https://www.instagram.com/p/CxYz1/",
+          "likes_count": 90,
+          "comments_count": 8
+        },
+        {
+          "post_id": "12",
+          "shortcode": "abc",
+          "caption": null,
+          "media_url": null,
+          "posted_at": "2026-02-02T02:40:00Z",
+          "post_url": "https://www.instagram.com/p/abc/",
+          "likes_count": null,
+          "comments_count": 3
+        },
+        {
+          "post_id": "p1",
+          "shortcode": null,
+          "caption": null,
+          "media_url": "https://cdn.example.com/2.jpg",
+          "posted_at": "2026-05-10T00:00:00Z",
+          "post_url": null,
+          "likes_count": null,
+          "comments_count": null
+        },
+        {
+          "post_id": "0",
+          "shortcode": null,
+          "caption": null,
+          "media_url": "m",
+          "posted_at": null,
+          "post_url": "u",
+          "likes_count": 4,
+          "comments_count": null
+        },
+        {
+          "post_id": "only",
+          "shortcode": "only",
+          "caption": null,
+          "media_url": null,
+          "posted_at": null,
+          "post_url": "https://www.instagram.com/p/only/",
+          "likes_count": null,
+          "comments_count": 0
+        },
+        {
+          "post_id": "p2",
+          "shortcode": null,
+          "caption": null,
+          "media_url": null,
+          "posted_at": null,
+          "post_url": null,
+          "likes_count": null,
+          "comments_count": null
+        },
+        {
+          "post_id": "t",
+          "shortcode": null,
+          "caption": null,
+          "media_url": null,
+          "posted_at": null,
+          "post_url": null,
+          "likes_count": null,
+          "comments_count": null
+        },
+        {
+          "post_id": "0",
+          "shortcode": null,
+          "caption": null,
+          "media_url": null,
+          "posted_at": "2026-05-10T16:00:00Z",
+          "post_url": null,
+          "likes_count": null,
+          "comments_count": null
+        },
+        {
+          "post_id": "1",
+          "shortcode": null,
+          "caption": null,
+          "media_url": null,
+          "posted_at": "2026-05-10T19:00:00Z",
+          "post_url": null,
+          "likes_count": null,
+          "comments_count": null
+        },
+        {
+          "post_id": "2",
+          "shortcode": null,
+          "caption": null,
+          "media_url": null,
+          "posted_at": "2026-05-10T16:00:00Z",
+          "post_url": null,
+          "likes_count": null,
+          "comments_count": null
+        },
+        {
+          "post_id": "3",
+          "shortcode": null,
+          "caption": null,
+          "media_url": null,
+          "posted_at": "2026-05-10T10:30:00.123456Z",
+          "post_url": null,
+          "likes_count": null,
+          "comments_count": null
+        },
+        {
+          "post_id": "4",
+          "shortcode": null,
+          "caption": null,
+          "media_url": null,
+          "posted_at": "2026-05-10T16:00:00Z",
+          "post_url": null,
+          "likes_count": null,
+          "comments_count": null
+        },
+        {
+          "post_id": "5",
+          "shortcode": null,
+          "caption": null,
+          "media_url": null,
+          "posted_at": null,
+          "post_url": null,
+          "likes_count": null,
+          "comments_count": null
+        },
+        {
+          "post_id": "6",
+          "shortcode": null,
+          "caption": null,
+          "media_url": null,
+          "posted_at": null,
+          "post_url": null,
+          "likes_count": null,
+          "comments_count": null
+        },
+        {
+          "post_id": "7",
+          "shortcode": null,
+          "caption": null,
+          "media_url": null,
+          "posted_at": null,
+          "post_url": null,
+          "likes_count": null,
+          "comments_count": null
+        },
+        {
+          "post_id": "8",
+          "shortcode": null,
+          "caption": null,
+          "media_url": null,
+          "posted_at": null,
+          "post_url": null,
+          "likes_count": null,
+          "comments_count": null
+        },
+        {
+          "post_id": "9",
+          "shortcode": null,
+          "caption": null,
+          "media_url": null,
+          "posted_at": null,
+          "post_url": null,
+          "likes_count": null,
+          "comments_count": null
+        },
+        {
+          "post_id": "10",
+          "shortcode": null,
+          "caption": null,
+          "media_url": null,
+          "posted_at": null,
+          "post_url": null,
+          "likes_count": null,
+          "comments_count": null
+        },
+        {
+          "post_id": "11",
+          "shortcode": null,
+          "caption": null,
+          "media_url": null,
+          "posted_at": "1970-01-01T00:00:00Z",
+          "post_url": null,
+          "likes_count": null,
+          "comments_count": null
+        },
+        {
+          "post_id": "12",
+          "shortcode": null,
+          "caption": null,
+          "media_url": null,
+          "posted_at": "1969-12-31T23:59:59Z",
+          "post_url": null,
+          "likes_count": null,
+          "comments_count": null
+        },
+        {
+          "post_id": "13",
+          "shortcode": null,
+          "caption": null,
+          "media_url": null,
+          "posted_at": "2026-02-02T02:40:00.123456Z",
+          "post_url": null,
+          "likes_count": null,
+          "comments_count": null
+        },
+        {
+          "post_id": "14",
+          "shortcode": null,
+          "caption": null,
+          "media_url": null,
+          "posted_at": "1970-01-01T00:00:00.500000Z",
+          "post_url": null,
+          "likes_count": null,
+          "comments_count": null
+        },
+        {
+          "post_id": "15",
+          "shortcode": null,
+          "caption": null,
+          "media_url": null,
+          "posted_at": null,
+          "post_url": null,
+          "likes_count": null,
+          "comments_count": null
+        },
+        {
+          "post_id": "16",
+          "shortcode": null,
+          "caption": null,
+          "media_url": null,
+          "posted_at": null,
+          "post_url": null,
+          "likes_count": null,
+          "comments_count": null
+        },
+        {
+          "post_id": "17",
+          "shortcode": null,
+          "caption": null,
+          "media_url": null,
+          "posted_at": "9999-12-31T23:59:59Z",
+          "post_url": null,
+          "likes_count": null,
+          "comments_count": null
+        },
+        {
+          "post_id": "18",
+          "shortcode": null,
+          "caption": null,
+          "media_url": null,
+          "posted_at": null,
+          "post_url": null,
+          "likes_count": null,
+          "comments_count": null
+        },
+        {
+          "post_id": "19",
+          "shortcode": null,
+          "caption": null,
+          "media_url": null,
+          "posted_at": "0001-01-01T00:00:00Z",
+          "post_url": null,
+          "likes_count": null,
+          "comments_count": null
+        },
+        {
+          "post_id": "20",
+          "shortcode": null,
+          "caption": null,
+          "media_url": null,
+          "posted_at": null,
+          "post_url": null,
+          "likes_count": null,
+          "comments_count": null
+        }
+      ]
+    },
+    {
+      "call": "posts",
+      "username": "@Loja",
+      "replies": [
+        {
+          "status": 200,
+          "body": "[{\"id\": \"3456789012345678901\", \"shortCode\": \"CxYz1\", \"caption\": \" Pão quente \", \"displayUrl\": \"https://cdn.example.com/1.jpg\", \"timestamp\": \"2026-05-10T16:00:00.000Z\", \"url\": \"https://www.instagram.com/p/CxYz1/\", \"likesCount\": 90, \"commentsCount\": 8}, {\"id\": 12, \"shortcode\": \"abc\", \"takenAtTimestamp\": 1770000000, \"likes_count\": -1, \"comments_count\": 3.0}, {\"id\": true, \"postId\": \" p1 \", \"images\": [1, \" \", \" https://cdn.example.com/2.jpg \"], \"posted_at\": \"2026-05-10\"}, {\"id\": 0, \"post_url\": \"u\", \"video_url\": \"v\", \"media_url\": \"m\", \"caption\": 3, \"likesCount\": true, \"likes_count\": 4}, {\"id\": 1.5, \"shortCode\": \"only\", \"caption\": \"\", \"likesCount\": \"9\", \"likes_count\": 1.5, \"commentsCount\": null, \"comments_count\": 0}, {\"id\": 2.0, \"post_id\": \"p2\", \"likesCount\": -1, \"likes_count\": 7, \"images\": \"x\", \"url\": \" \"}, {\"id\": \"\", \"error\": \"no_items\"}, {}, {\"error\": \"not_found\", \"errorDescription\": \"x\"}, {\"id\": \"t\", \"timestamp\": null, \"postedAt\": \"bad\", \"posted_at\": \"2026-05-10\"}, {\"id\": \"0\", \"timestamp\": \"2026-05-10T16:00:00\"}, {\"id\": \"1\", \"timestamp\": \"2026-05-10T16:00:00-03:00\"}, {\"id\": \"2\", \"timestamp\": \"2026-05-10 16:00\"}, {\"id\": \"3\", \"timestamp\": \"2026-05-10T16:00:00.123456+05:30\"}, {\"id\": \"4\", \"timestamp\": \" 2026-05-10T16:00:00Z \"}, {\"id\": \"5\", \"timestamp\": \"\"}, {\"id\": \"6\", \"timestamp\": \"1770000000\"}, {\"id\": \"7\", \"timestamp\": \"2026-13-01\"}, {\"id\": \"8\", \"timestamp\": \"ontem\"}, {\"id\": \"9\", \"timestamp\": true}, {\"id\": \"10\", \"timestamp\": [1]}, {\"id\": \"11\", \"timestamp\": 0}, {\"id\": \"12\", \"timestamp\": -1}, {\"id\": \"13\", \"timestamp\": 1770000000.1234565}, {\"id\": \"14\", \"timestamp\": 0.5}, {\"id\": \"15\", \"timestamp\": 1770000000000}, {\"id\": \"16\", \"timestamp\": 1e+300}, {\"id\": \"17\", \"timestamp\": 253402300799}, {\"id\": \"18\", \"timestamp\": 253402300800}, {\"id\": \"19\", \"timestamp\": -62135596800}, {\"id\": \"20\", \"timestamp\": -62135596801}]"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/v2/acts/apify~instagram-scraper/run-sync-get-dataset-items",
+          [
+            "Bearer contract-token",
+            "application/json",
+            "application/json"
+          ],
+          "{\"directUrls\":[\"https://www.instagram.com/loja/\"],\"resultsType\":\"posts\",\"resultsLimit\":12}"
+        ]
+      ],
+      "ok": [
+        {
+          "post_id": "3456789012345678901",
+          "shortcode": "CxYz1",
+          "caption": "Pão quente",
+          "media_url": "https://cdn.example.com/1.jpg",
+          "posted_at": "2026-05-10T16:00:00Z",
+          "post_url": "https://www.instagram.com/p/CxYz1/",
+          "likes_count": 90,
+          "comments_count": 8
+        },
+        {
+          "post_id": "12",
+          "shortcode": "abc",
+          "caption": null,
+          "media_url": null,
+          "posted_at": "2026-02-02T02:40:00Z",
+          "post_url": "https://www.instagram.com/p/abc/",
+          "likes_count": null,
+          "comments_count": 3
+        },
+        {
+          "post_id": "p1",
+          "shortcode": null,
+          "caption": null,
+          "media_url": "https://cdn.example.com/2.jpg",
+          "posted_at": "2026-05-10T00:00:00Z",
+          "post_url": null,
+          "likes_count": null,
+          "comments_count": null
+        },
+        {
+          "post_id": "0",
+          "shortcode": null,
+          "caption": null,
+          "media_url": "m",
+          "posted_at": null,
+          "post_url": "u",
+          "likes_count": 4,
+          "comments_count": null
+        },
+        {
+          "post_id": "only",
+          "shortcode": "only",
+          "caption": null,
+          "media_url": null,
+          "posted_at": null,
+          "post_url": "https://www.instagram.com/p/only/",
+          "likes_count": null,
+          "comments_count": 0
+        },
+        {
+          "post_id": "p2",
+          "shortcode": null,
+          "caption": null,
+          "media_url": null,
+          "posted_at": null,
+          "post_url": null,
+          "likes_count": null,
+          "comments_count": null
+        },
+        {
+          "post_id": "t",
+          "shortcode": null,
+          "caption": null,
+          "media_url": null,
+          "posted_at": null,
+          "post_url": null,
+          "likes_count": null,
+          "comments_count": null
+        },
+        {
+          "post_id": "0",
+          "shortcode": null,
+          "caption": null,
+          "media_url": null,
+          "posted_at": "2026-05-10T16:00:00Z",
+          "post_url": null,
+          "likes_count": null,
+          "comments_count": null
+        },
+        {
+          "post_id": "1",
+          "shortcode": null,
+          "caption": null,
+          "media_url": null,
+          "posted_at": "2026-05-10T19:00:00Z",
+          "post_url": null,
+          "likes_count": null,
+          "comments_count": null
+        },
+        {
+          "post_id": "2",
+          "shortcode": null,
+          "caption": null,
+          "media_url": null,
+          "posted_at": "2026-05-10T16:00:00Z",
+          "post_url": null,
+          "likes_count": null,
+          "comments_count": null
+        },
+        {
+          "post_id": "3",
+          "shortcode": null,
+          "caption": null,
+          "media_url": null,
+          "posted_at": "2026-05-10T10:30:00.123456Z",
+          "post_url": null,
+          "likes_count": null,
+          "comments_count": null
+        },
+        {
+          "post_id": "4",
+          "shortcode": null,
+          "caption": null,
+          "media_url": null,
+          "posted_at": "2026-05-10T16:00:00Z",
+          "post_url": null,
+          "likes_count": null,
+          "comments_count": null
+        }
+      ]
+    },
+    {
+      "call": "posts",
+      "username": "@Loja",
+      "replies": [
+        {
+          "status": 200,
+          "body": "[{\"error\": \"x\"}, {\"id\": \"3456789012345678901\", \"shortCode\": \"CxYz1\", \"caption\": \" Pão quente \", \"displayUrl\": \"https://cdn.example.com/1.jpg\", \"timestamp\": \"2026-05-10T16:00:00.000Z\", \"url\": \"https://www.instagram.com/p/CxYz1/\", \"likesCount\": 90, \"commentsCount\": 8}, {\"id\": \"3456789012345678901\", \"shortCode\": \"CxYz1\", \"caption\": \" Pão quente \", \"displayUrl\": \"https://cdn.example.com/1.jpg\", \"timestamp\": \"2026-05-10T16:00:00.000Z\", \"url\": \"https://www.instagram.com/p/CxYz1/\", \"likesCount\": 90, \"commentsCount\": 8}]"
+        }
+      ],
+      "max_posts": 1,
+      "sent": [
+        [
+          "POST",
+          "/v2/acts/apify~instagram-scraper/run-sync-get-dataset-items",
+          [
+            "Bearer contract-token",
+            "application/json",
+            "application/json"
+          ],
+          "{\"directUrls\":[\"https://www.instagram.com/loja/\"],\"resultsType\":\"posts\",\"resultsLimit\":1}"
+        ]
+      ],
+      "ok": [
+        {
+          "post_id": "3456789012345678901",
+          "shortcode": "CxYz1",
+          "caption": "Pão quente",
+          "media_url": "https://cdn.example.com/1.jpg",
+          "posted_at": "2026-05-10T16:00:00Z",
+          "post_url": "https://www.instagram.com/p/CxYz1/",
+          "likes_count": 90,
+          "comments_count": 8
+        }
+      ]
+    },
+    {
+      "call": "posts",
+      "username": "@Loja",
+      "replies": [
+        {
+          "status": 200,
+          "body": "[]"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/v2/acts/apify~instagram-scraper/run-sync-get-dataset-items",
+          [
+            "Bearer contract-token",
+            "application/json",
+            "application/json"
+          ],
+          "{\"directUrls\":[\"https://www.instagram.com/loja/\"],\"resultsType\":\"posts\",\"resultsLimit\":12}"
+        ]
+      ],
+      "ok": []
+    },
+    {
+      "call": "posts",
+      "username": "@Loja",
+      "max_posts": 0,
+      "sent": [],
+      "error": "max_posts must be positive"
+    },
+    {
+      "call": "posts",
+      "username": "p",
+      "max_posts": 0,
+      "sent": [],
+      "error": "max_posts must be positive"
+    },
+    {
+      "call": "posts",
+      "username": "a b",
+      "sent": [],
+      "error": "invalid Instagram username: 'a b'"
+    },
+    {
+      "call": "posts",
+      "username": "@Loja",
+      "replies": [
+        {
+          "status": 401
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/v2/acts/apify~instagram-scraper/run-sync-get-dataset-items",
+          [
+            "Bearer contract-token",
+            "application/json",
+            "application/json"
+          ],
+          "{\"directUrls\":[\"https://www.instagram.com/loja/\"],\"resultsType\":\"posts\",\"resultsLimit\":12}"
+        ]
+      ],
+      "exception": {
+        "status": 502,
+        "code": "APIFY_REQUEST_FAILED",
+        "detail": "Apify actor 'apify~instagram-scraper' failed with HTTP 401",
+        "details": {
+          "status": 401,
+          "actor_id": "apify~instagram-scraper"
+        }
+      }
+    },
+    {
+      "call": "profile",
+      "username": "https://instagram.com/Loja/",
+      "replies": [
+        {
+          "status": 200,
+          "body": "[{\"username\": \"Loja\", \"private\": false, \"followersCount\": 2400, \"postsCount\": 55}]"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/v2/acts/apify~instagram-profile-scraper/run-sync-get-dataset-items",
+          [
+            "Bearer contract-token",
+            "application/json",
+            "application/json"
+          ],
+          "{\"usernames\":[\"loja\"]}"
+        ]
+      ],
+      "ok": {
+        "username": "loja",
+        "exists": true,
+        "is_private": false,
+        "followers_count": 2400,
+        "posts_count": 55,
+        "errors": []
+      }
+    },
+    {
+      "call": "profile",
+      "username": "https://instagram.com/Loja/",
+      "replies": [
+        {
+          "status": 200,
+          "body": "[{\"username\": \"@LOJA\", \"isPrivate\": true, \"followers_count\": 1, \"posts_count\": 0}]"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/v2/acts/apify~instagram-profile-scraper/run-sync-get-dataset-items",
+          [
+            "Bearer contract-token",
+            "application/json",
+            "application/json"
+          ],
+          "{\"usernames\":[\"loja\"]}"
+        ]
+      ],
+      "ok": {
+        "username": "loja",
+        "exists": true,
+        "is_private": true,
+        "followers_count": 1,
+        "posts_count": 0,
+        "errors": []
+      }
+    },
+    {
+      "call": "profile",
+      "username": "https://instagram.com/Loja/",
+      "replies": [
+        {
+          "status": 200,
+          "body": "[{\"private\": null, \"isPrivate\": null, \"is_private\": true}]"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/v2/acts/apify~instagram-profile-scraper/run-sync-get-dataset-items",
+          [
+            "Bearer contract-token",
+            "application/json",
+            "application/json"
+          ],
+          "{\"usernames\":[\"loja\"]}"
+        ]
+      ],
+      "ok": {
+        "username": "loja",
+        "exists": true,
+        "is_private": true,
+        "followers_count": null,
+        "posts_count": null,
+        "errors": []
+      }
+    },
+    {
+      "call": "profile",
+      "username": "https://instagram.com/Loja/",
+      "replies": [
+        {
+          "status": 200,
+          "body": "[{\"private\": \"yes\", \"isPrivate\": true}]"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/v2/acts/apify~instagram-profile-scraper/run-sync-get-dataset-items",
+          [
+            "Bearer contract-token",
+            "application/json",
+            "application/json"
+          ],
+          "{\"usernames\":[\"loja\"]}"
+        ]
+      ],
+      "ok": {
+        "username": "loja",
+        "exists": true,
+        "is_private": false,
+        "followers_count": null,
+        "posts_count": null,
+        "errors": []
+      }
+    },
+    {
+      "call": "profile",
+      "username": "https://instagram.com/Loja/",
+      "replies": [
+        {
+          "status": 200,
+          "body": "[{\"error\": \"not_found\"}]"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/v2/acts/apify~instagram-profile-scraper/run-sync-get-dataset-items",
+          [
+            "Bearer contract-token",
+            "application/json",
+            "application/json"
+          ],
+          "{\"usernames\":[\"loja\"]}"
+        ]
+      ],
+      "ok": {
+        "username": "loja",
+        "exists": false,
+        "is_private": false,
+        "followers_count": null,
+        "posts_count": null,
+        "errors": [
+          "not_found"
+        ]
+      }
+    },
+    {
+      "call": "profile",
+      "username": "https://instagram.com/Loja/",
+      "replies": [
+        {
+          "status": 200,
+          "body": "[{\"error\": \" not_found \", \"errorDescription\": \"Gone\", \"errors\": [\"Gone\", 3, \" \", \"Other\", \"not_found\"]}]"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/v2/acts/apify~instagram-profile-scraper/run-sync-get-dataset-items",
+          [
+            "Bearer contract-token",
+            "application/json",
+            "application/json"
+          ],
+          "{\"usernames\":[\"loja\"]}"
+        ]
+      ],
+      "ok": {
+        "username": "loja",
+        "exists": false,
+        "is_private": false,
+        "followers_count": null,
+        "posts_count": null,
+        "errors": [
+          "not_found",
+          "Gone",
+          "Other"
+        ]
+      }
+    },
+    {
+      "call": "profile",
+      "username": "https://instagram.com/Loja/",
+      "replies": [
+        {
+          "status": 200,
+          "body": "[{\"error\": \"partial\", \"id\": \"1\"}]"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/v2/acts/apify~instagram-profile-scraper/run-sync-get-dataset-items",
+          [
+            "Bearer contract-token",
+            "application/json",
+            "application/json"
+          ],
+          "{\"usernames\":[\"loja\"]}"
+        ]
+      ],
+      "ok": {
+        "username": "loja",
+        "exists": true,
+        "is_private": false,
+        "followers_count": null,
+        "posts_count": null,
+        "errors": [
+          "partial"
+        ]
+      }
+    },
+    {
+      "call": "profile",
+      "username": "https://instagram.com/Loja/",
+      "replies": [
+        {
+          "status": 200,
+          "body": "[{\"error\": \"partial\", \"id\": null}]"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/v2/acts/apify~instagram-profile-scraper/run-sync-get-dataset-items",
+          [
+            "Bearer contract-token",
+            "application/json",
+            "application/json"
+          ],
+          "{\"usernames\":[\"loja\"]}"
+        ]
+      ],
+      "ok": {
+        "username": "loja",
+        "exists": false,
+        "is_private": false,
+        "followers_count": null,
+        "posts_count": null,
+        "errors": [
+          "partial"
+        ]
+      }
+    },
+    {
+      "call": "profile",
+      "username": "https://instagram.com/Loja/",
+      "replies": [
+        {
+          "status": 200,
+          "body": "[{\"exists\": false, \"followersCount\": 3}]"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/v2/acts/apify~instagram-profile-scraper/run-sync-get-dataset-items",
+          [
+            "Bearer contract-token",
+            "application/json",
+            "application/json"
+          ],
+          "{\"usernames\":[\"loja\"]}"
+        ]
+      ],
+      "ok": {
+        "username": "loja",
+        "exists": false,
+        "is_private": false,
+        "followers_count": 3,
+        "posts_count": null,
+        "errors": []
+      }
+    },
+    {
+      "call": "profile",
+      "username": "https://instagram.com/Loja/",
+      "replies": [
+        {
+          "status": 200,
+          "body": "[{\"exists\": true, \"error\": \"x\"}]"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/v2/acts/apify~instagram-profile-scraper/run-sync-get-dataset-items",
+          [
+            "Bearer contract-token",
+            "application/json",
+            "application/json"
+          ],
+          "{\"usernames\":[\"loja\"]}"
+        ]
+      ],
+      "ok": {
+        "username": "loja",
+        "exists": true,
+        "is_private": false,
+        "followers_count": null,
+        "posts_count": null,
+        "errors": [
+          "x"
+        ]
+      }
+    },
+    {
+      "call": "profile",
+      "username": "https://instagram.com/Loja/",
+      "replies": [
+        {
+          "status": 200,
+          "body": "[{\"exists\": \"no\"}]"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/v2/acts/apify~instagram-profile-scraper/run-sync-get-dataset-items",
+          [
+            "Bearer contract-token",
+            "application/json",
+            "application/json"
+          ],
+          "{\"usernames\":[\"loja\"]}"
+        ]
+      ],
+      "ok": {
+        "username": "loja",
+        "exists": true,
+        "is_private": false,
+        "followers_count": null,
+        "posts_count": null,
+        "errors": []
+      }
+    },
+    {
+      "call": "profile",
+      "username": "https://instagram.com/Loja/",
+      "replies": [
+        {
+          "status": 200,
+          "body": "[{}]"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/v2/acts/apify~instagram-profile-scraper/run-sync-get-dataset-items",
+          [
+            "Bearer contract-token",
+            "application/json",
+            "application/json"
+          ],
+          "{\"usernames\":[\"loja\"]}"
+        ]
+      ],
+      "ok": {
+        "username": "loja",
+        "exists": true,
+        "is_private": false,
+        "followers_count": null,
+        "posts_count": null,
+        "errors": []
+      }
+    },
+    {
+      "call": "profile",
+      "username": "https://instagram.com/Loja/",
+      "replies": [
+        {
+          "status": 200,
+          "body": "[]"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/v2/acts/apify~instagram-profile-scraper/run-sync-get-dataset-items",
+          [
+            "Bearer contract-token",
+            "application/json",
+            "application/json"
+          ],
+          "{\"usernames\":[\"loja\"]}"
+        ]
+      ],
+      "ok": {
+        "username": "loja",
+        "exists": false,
+        "is_private": false,
+        "followers_count": null,
+        "posts_count": null,
+        "errors": []
+      }
+    },
+    {
+      "call": "profile",
+      "username": "https://instagram.com/Loja/",
+      "replies": [
+        {
+          "status": 200,
+          "body": "[{\"username\": \" \"}, {\"username\": \"second\"}]"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/v2/acts/apify~instagram-profile-scraper/run-sync-get-dataset-items",
+          [
+            "Bearer contract-token",
+            "application/json",
+            "application/json"
+          ],
+          "{\"usernames\":[\"loja\"]}"
+        ]
+      ],
+      "ok": {
+        "username": "loja",
+        "exists": true,
+        "is_private": false,
+        "followers_count": null,
+        "posts_count": null,
+        "errors": []
+      }
+    },
+    {
+      "call": "profile",
+      "username": "https://instagram.com/Loja/",
+      "replies": [
+        {
+          "status": 200,
+          "body": "[{\"followersCount\": -1, \"postsCount\": 1.0, \"errors\": \"x\"}]"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/v2/acts/apify~instagram-profile-scraper/run-sync-get-dataset-items",
+          [
+            "Bearer contract-token",
+            "application/json",
+            "application/json"
+          ],
+          "{\"usernames\":[\"loja\"]}"
+        ]
+      ],
+      "ok": {
+        "username": "loja",
+        "exists": true,
+        "is_private": false,
+        "followers_count": null,
+        "posts_count": 1,
+        "errors": []
+      }
+    },
+    {
+      "call": "profile",
+      "username": "it's",
+      "sent": [],
+      "error": "invalid Instagram username: \"it's\""
+    },
+    {
+      "call": "profile",
+      "username": "loja",
+      "replies": [
+        {
+          "status": 200,
+          "body": "{}"
+        }
+      ],
+      "sent": [
+        [
+          "POST",
+          "/v2/acts/apify~instagram-profile-scraper/run-sync-get-dataset-items",
+          [
+            "Bearer contract-token",
+            "application/json",
+            "application/json"
+          ],
+          "{\"usernames\":[\"loja\"]}"
+        ]
+      ],
+      "exception": {
+        "status": 502,
+        "code": "APIFY_REQUEST_FAILED",
+        "detail": "Apify actor 'apify~instagram-profile-scraper' returned a non-list or non-object dataset payload",
+        "details": {
+          "status": 200,
+          "actor_id": "apify~instagram-profile-scraper",
+          "detail": "invalid_items_payload"
+        }
+      }
+    }
+  ]
+}
