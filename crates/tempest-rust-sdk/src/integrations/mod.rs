@@ -15,3 +15,5 @@ pub mod social;
 pub mod storage;
 #[cfg(feature = "http")]
 pub mod subscriptions;
+#[cfg(feature = "http")]
+mod timestamped;

@@ -5377,3 +5377,86 @@ credenciais e 11 configurações. A chave RSA é a descartável das fixtures de 
 Nada foi medido contra o Google real, como no Python. Combinações novas em
 `check_features.sh`: `google-drive` com `settings`, `admin` e `firebase`.
 Página bilíngue em `docs/google-drive.md`.
+
+## D121 — `integrations.payment`: o contrato canônico (2026-12-21)
+
+**Contexto.** O Rust só tinha a metade de payout do `payment/base.py`, usada
+pela carteira e pelo admin. O resto (cobrança, estorno, cartão, roteador,
+confirmação) é a base das fatias OpenPix e Mercado Pago.
+
+**Decisão.**
+
+- **Módulo-diretório sempre compilado**: `charge`, `refund`, `card`, `payout`,
+  `routing`, `settlement` e `error`, todos reexportados em
+  `integrations::payment`. Nenhum caminho público mudou.
+- **Dinheiro é `i64` em centavos.** O construtor `new` das requisições valida
+  como o Pydantic e devolve `ValidateError`; as respostas têm `new` com o que
+  todo provedor informa. As estruturas novas são `#[non_exhaustive]`. As de
+  payout seguem construíveis por literal.
+- **`refund_provider()` é obrigatório no `PixProvider`.** O Python procura os
+  métodos na hora do estorno; aqui o adapter responde `Some(self)` ou `None`.
+- **`parse_webhook` fica em `PixWebhookProvider`**, com o evento como tipo
+  associado. No Python o argumento é `object` e o tipo errado dá `TypeError`;
+  aqui não compila. Mantém o `PixProvider` usável como `dyn`.
+- **`PaymentError`** reúne o que o Python deixa subir: `Invalid`
+  (`ValueError`), `Status` (`HTTPStatusError`), `RefundExceedsBalance`,
+  `RefundReferenceConflict`, `UnknownProvider` (`KeyError`), `CannotRefund`
+  (`TypeError`) e `Failed`. Em HTTP, as duas de estorno são 409; o resto é 500
+  com log.
+- **`timedelta` no `schemas::input`**, pelo `speedate`, com os erros do
+  Pydantic.
+- **`str_enum!`** do `locations` passa a servir a todo o crate.
+
+**Divergências conscientes.** O percentual do `PixProviderRouter` não muda
+depois de montado: monta-se outro. Não há a forma com mapa, então o erro de
+chave diferente do `provider_name` não existe. `expires_at` e `paid_at` são
+`DateTime<Utc>`: o mesmo instante, sem o offset original. As chaves do primeiro
+nível de `raw` não são aparadas. `Debug` esconde `card_token` e o corpo da
+resposta do provedor. `FakePixProvider` fica para o módulo `testing`.
+
+**Consequências.** Contrato `payment.json`
+(`scripts/python_payment_fixtures.py`). O trait foi conferido contra os
+adapters de OpenPix e Mercado Pago: o estorno sem referência do Mercado Pago
+vira método próprio do adapter.
+
+## D122 — `integrations.payment.stripe` (2026-12-21)
+
+**Contexto.** Cliente escrito à mão no Python (a spec da Stripe gera 3,3 MB de
+schemas), com dinheiro por moeda e webhook assinado.
+
+**Decisão.**
+
+- **Feature `http`**; o extrator do webhook pede também `api`. Não há mixin de
+  settings da Stripe na 1.0.0, então não há o que portar.
+- **`StripeResource<T>`** com `create`, `retrieve`, `update`, `delete`, `list` e
+  `auto_paginate` (um `StripePager` com `next()`). Parâmetros são `&Value`.
+- **`Decimal` vira módulo próprio** (`crate::decimal`), movido do `geo`, que o
+  reexporta como `GridDecimal`. Nenhuma crate nova.
+- **`StripeEvent` é gerado** pelo script de fixtures e entra no `GENERATED` do
+  `check_fixtures.py`.
+- **A assinatura `t=,v1=`** fica num módulo interno só, usado também pelo
+  RevenueCat. Comparação em tempo constante e janela de 300 s.
+- **`make_stripe_webhook_dependency`** é `StripeWebhookVerification` mais o
+  extrator `StripeWebhookEvent` (D15).
+- **`StripeClientError`** separa recusa (`Api`), falta de resposta (`Http`),
+  objeto trocado, id inválido e forma inesperada.
+
+**Bugs do Python v1.0.0, corrigidos aqui e gravados na fixture (`bugs`).**
+
+- `expand` falha na validação: o campo é `str`. Aqui é `StripeExpandable`.
+- `status` ou `metadata` `null` derrubam a leitura. Aqui chegam vazios. Número
+  `null` continua erro: valor ausente não é zero.
+- `null` em `error.code`, `error.param` e no `id`/`type` do webhook vira o
+  texto `"None"`. Aqui vira `""`. Como chave de deduplicação, `"None"` faria
+  entregas distintas colidirem.
+- `ugx` está entre as moedas sem casa decimal, mas a Stripe pede duas: 5 UGX
+  são `500`. O Python cobra um centésimo.
+
+**Divergências conscientes.** Float não compila em `to_minor_units`. `limit` e
+cabeçalho extra repetido substituem o anterior. `Debug` não mostra
+`client_secret`, payload, corpo nem segredo.
+
+**Consequências.** Contrato `stripe.json`
+(`scripts/python_stripe_fixtures.py`): as chamadas passam por um servidor local
+e as requisições são comparadas com as do Python (método, URL, cabeçalhos e
+corpo).

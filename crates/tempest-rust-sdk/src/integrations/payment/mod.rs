@@ -16,6 +16,8 @@
 //! - **Settlement**: [`confirm_pix_payment`] re-reads a charge before an
 //!   order is released.
 //!
+//! - **Providers**: `stripe`, behind `http`.
+//!
 //! Every amount is an integer number of cents (`i64`). Always compiled; a
 //! provider lives behind the feature of its Python extra.
 
@@ -26,6 +28,8 @@ mod payout;
 mod refund;
 mod routing;
 mod settlement;
+#[cfg(feature = "http")]
+pub mod stripe;
 
 pub use card::{CardCharge, CardChargeRequest, CardProvider};
 pub use charge::{

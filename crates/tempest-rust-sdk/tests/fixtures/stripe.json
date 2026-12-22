@@ -1,0 +1,3599 @@
+{
+  "constants": {
+    "base_url": "https://api.stripe.com",
+    "api_version": "2026-07-29.dahlia",
+    "version_header": "Stripe-Version",
+    "idempotency_header": "Idempotency-Key",
+    "signature_header": "Stripe-Signature",
+    "tolerance_seconds": 300
+  },
+  "events": [
+    "account.application.authorized",
+    "account.application.deauthorized",
+    "account.external_account.created",
+    "account.external_account.deleted",
+    "account.external_account.updated",
+    "account.updated",
+    "application_fee.created",
+    "application_fee.refund.updated",
+    "application_fee.refunded",
+    "balance.available",
+    "balance_settings.updated",
+    "billing.alert.triggered",
+    "billing.credit_balance_transaction.created",
+    "billing.credit_grant.created",
+    "billing.credit_grant.updated",
+    "billing.meter.created",
+    "billing.meter.deactivated",
+    "billing.meter.reactivated",
+    "billing.meter.updated",
+    "billing_portal.configuration.created",
+    "billing_portal.configuration.updated",
+    "billing_portal.session.created",
+    "capability.updated",
+    "cash_balance.funds_available",
+    "charge.captured",
+    "charge.dispute.closed",
+    "charge.dispute.created",
+    "charge.dispute.funds_reinstated",
+    "charge.dispute.funds_withdrawn",
+    "charge.dispute.updated",
+    "charge.expired",
+    "charge.failed",
+    "charge.pending",
+    "charge.refund.updated",
+    "charge.refunded",
+    "charge.succeeded",
+    "charge.updated",
+    "checkout.session.async_payment_failed",
+    "checkout.session.async_payment_succeeded",
+    "checkout.session.completed",
+    "checkout.session.expired",
+    "climate.order.canceled",
+    "climate.order.created",
+    "climate.order.delayed",
+    "climate.order.delivered",
+    "climate.order.product_substituted",
+    "climate.product.created",
+    "climate.product.pricing_updated",
+    "coupon.created",
+    "coupon.deleted",
+    "coupon.updated",
+    "credit_note.created",
+    "credit_note.updated",
+    "credit_note.voided",
+    "customer.created",
+    "customer.deleted",
+    "customer.discount.created",
+    "customer.discount.deleted",
+    "customer.discount.updated",
+    "customer.source.created",
+    "customer.source.deleted",
+    "customer.source.expiring",
+    "customer.source.updated",
+    "customer.subscription.created",
+    "customer.subscription.deleted",
+    "customer.subscription.paused",
+    "customer.subscription.pending_update_applied",
+    "customer.subscription.pending_update_expired",
+    "customer.subscription.resumed",
+    "customer.subscription.trial_will_end",
+    "customer.subscription.updated",
+    "customer.tax_id.created",
+    "customer.tax_id.deleted",
+    "customer.tax_id.updated",
+    "customer.updated",
+    "customer_cash_balance_transaction.created",
+    "entitlements.active_entitlement_summary.updated",
+    "file.created",
+    "financial_connections.account.account_numbers_updated",
+    "financial_connections.account.created",
+    "financial_connections.account.deactivated",
+    "financial_connections.account.disconnected",
+    "financial_connections.account.expected_deactivation_date_updated",
+    "financial_connections.account.reactivated",
+    "financial_connections.account.refreshed_balance",
+    "financial_connections.account.refreshed_ownership",
+    "financial_connections.account.refreshed_transactions",
+    "financial_connections.account.supported_payment_method_types_updated",
+    "financial_connections.account.upcoming_account_number_expiry",
+    "financial_connections.account.upcoming_deactivation",
+    "financial_connections.authorization.expected_deactivation_date_updated",
+    "financial_connections.authorization.upcoming_deactivation",
+    "identity.verification_session.canceled",
+    "identity.verification_session.created",
+    "identity.verification_session.processing",
+    "identity.verification_session.redacted",
+    "identity.verification_session.requires_input",
+    "identity.verification_session.verified",
+    "invoice.created",
+    "invoice.deleted",
+    "invoice.finalization_failed",
+    "invoice.finalized",
+    "invoice.marked_uncollectible",
+    "invoice.overdue",
+    "invoice.overpaid",
+    "invoice.paid",
+    "invoice.payment_action_required",
+    "invoice.payment_attempt_required",
+    "invoice.payment_failed",
+    "invoice.payment_succeeded",
+    "invoice.sent",
+    "invoice.upcoming",
+    "invoice.updated",
+    "invoice.voided",
+    "invoice.will_be_due",
+    "invoice_payment.paid",
+    "invoiceitem.created",
+    "invoiceitem.deleted",
+    "issuing_authorization.created",
+    "issuing_authorization.request",
+    "issuing_authorization.updated",
+    "issuing_card.created",
+    "issuing_card.updated",
+    "issuing_cardholder.created",
+    "issuing_cardholder.updated",
+    "issuing_dispute.closed",
+    "issuing_dispute.created",
+    "issuing_dispute.funds_reinstated",
+    "issuing_dispute.funds_rescinded",
+    "issuing_dispute.submitted",
+    "issuing_dispute.updated",
+    "issuing_personalization_design.activated",
+    "issuing_personalization_design.deactivated",
+    "issuing_personalization_design.rejected",
+    "issuing_personalization_design.updated",
+    "issuing_token.created",
+    "issuing_token.updated",
+    "issuing_transaction.created",
+    "issuing_transaction.purchase_details_receipt_updated",
+    "issuing_transaction.updated",
+    "mandate.updated",
+    "payment_intent.amount_capturable_updated",
+    "payment_intent.canceled",
+    "payment_intent.created",
+    "payment_intent.partially_funded",
+    "payment_intent.payment_failed",
+    "payment_intent.processing",
+    "payment_intent.requires_action",
+    "payment_intent.succeeded",
+    "payment_link.created",
+    "payment_link.updated",
+    "payment_method.attached",
+    "payment_method.automatically_updated",
+    "payment_method.detached",
+    "payment_method.updated",
+    "payout.canceled",
+    "payout.created",
+    "payout.failed",
+    "payout.paid",
+    "payout.reconciliation_completed",
+    "payout.updated",
+    "person.created",
+    "person.deleted",
+    "person.updated",
+    "plan.created",
+    "plan.deleted",
+    "plan.updated",
+    "price.created",
+    "price.deleted",
+    "price.updated",
+    "product.created",
+    "product.deleted",
+    "product.updated",
+    "promotion_code.created",
+    "promotion_code.updated",
+    "quote.accepted",
+    "quote.canceled",
+    "quote.created",
+    "quote.finalized",
+    "radar.early_fraud_warning.created",
+    "radar.early_fraud_warning.updated",
+    "refund.created",
+    "refund.failed",
+    "refund.updated",
+    "reporting.report_run.failed",
+    "reporting.report_run.succeeded",
+    "reporting.report_type.updated",
+    "reserve.hold.created",
+    "reserve.hold.updated",
+    "reserve.plan.created",
+    "reserve.plan.disabled",
+    "reserve.plan.expired",
+    "reserve.plan.updated",
+    "reserve.release.created",
+    "review.closed",
+    "review.opened",
+    "setup_intent.canceled",
+    "setup_intent.created",
+    "setup_intent.requires_action",
+    "setup_intent.setup_failed",
+    "setup_intent.succeeded",
+    "sigma.scheduled_query_run.created",
+    "source.canceled",
+    "source.chargeable",
+    "source.failed",
+    "source.mandate_notification",
+    "source.refund_attributes_required",
+    "source.transaction.created",
+    "source.transaction.updated",
+    "subscription_schedule.aborted",
+    "subscription_schedule.canceled",
+    "subscription_schedule.completed",
+    "subscription_schedule.created",
+    "subscription_schedule.expiring",
+    "subscription_schedule.released",
+    "subscription_schedule.updated",
+    "tax.settings.updated",
+    "tax_rate.created",
+    "tax_rate.updated",
+    "terminal.reader.action_failed",
+    "terminal.reader.action_succeeded",
+    "terminal.reader.action_updated",
+    "test_helpers.test_clock.advancing",
+    "test_helpers.test_clock.created",
+    "test_helpers.test_clock.deleted",
+    "test_helpers.test_clock.internal_failure",
+    "test_helpers.test_clock.ready",
+    "topup.canceled",
+    "topup.created",
+    "topup.failed",
+    "topup.reversed",
+    "topup.succeeded",
+    "transfer.created",
+    "transfer.reversed",
+    "transfer.updated",
+    "treasury.credit_reversal.created",
+    "treasury.credit_reversal.posted",
+    "treasury.debit_reversal.completed",
+    "treasury.debit_reversal.created",
+    "treasury.debit_reversal.initial_credit_granted",
+    "treasury.financial_account.closed",
+    "treasury.financial_account.created",
+    "treasury.financial_account.features_status_updated",
+    "treasury.inbound_transfer.canceled",
+    "treasury.inbound_transfer.created",
+    "treasury.inbound_transfer.failed",
+    "treasury.inbound_transfer.succeeded",
+    "treasury.outbound_payment.canceled",
+    "treasury.outbound_payment.created",
+    "treasury.outbound_payment.expected_arrival_date_updated",
+    "treasury.outbound_payment.failed",
+    "treasury.outbound_payment.posted",
+    "treasury.outbound_payment.returned",
+    "treasury.outbound_payment.tracking_details_updated",
+    "treasury.outbound_transfer.canceled",
+    "treasury.outbound_transfer.created",
+    "treasury.outbound_transfer.expected_arrival_date_updated",
+    "treasury.outbound_transfer.failed",
+    "treasury.outbound_transfer.posted",
+    "treasury.outbound_transfer.returned",
+    "treasury.outbound_transfer.tracking_details_updated",
+    "treasury.received_credit.created",
+    "treasury.received_credit.failed",
+    "treasury.received_credit.succeeded",
+    "treasury.received_debit.created"
+  ],
+  "money": {
+    "zero": [
+      "bif",
+      "clp",
+      "djf",
+      "gnf",
+      "jpy",
+      "kmf",
+      "krw",
+      "mga",
+      "pyg",
+      "rwf",
+      "ugx",
+      "vnd",
+      "vuv",
+      "xaf",
+      "xof",
+      "xpf"
+    ],
+    "three": [
+      "bhd",
+      "jod",
+      "kwd",
+      "omr",
+      "tnd"
+    ],
+    "exponents": [
+      [
+        "BRL",
+        2
+      ],
+      [
+        " jpy ",
+        0
+      ],
+      [
+        "Bhd",
+        3
+      ],
+      [
+        "usd",
+        2
+      ],
+      [
+        "isk",
+        2
+      ],
+      [
+        "huf",
+        2
+      ],
+      [
+        "zzz",
+        2
+      ],
+      [
+        "",
+        2
+      ]
+    ],
+    "to_minor": [
+      [
+        "10.50",
+        "BRL",
+        1050
+      ],
+      [
+        "10.505",
+        "brl",
+        1051
+      ],
+      [
+        "10.504",
+        " brl ",
+        1050
+      ],
+      [
+        "-0.005",
+        "brl",
+        -1
+      ],
+      [
+        "0",
+        "usd",
+        0
+      ],
+      [
+        "1050",
+        "JPY",
+        1050
+      ],
+      [
+        "0.5",
+        "jpy",
+        1
+      ],
+      [
+        "10.505",
+        "BHD",
+        10505
+      ],
+      [
+        "10.5055",
+        "kwd",
+        10506
+      ],
+      [
+        " 1.5 ",
+        "brl",
+        150
+      ],
+      [
+        "1e3",
+        "brl",
+        100000
+      ],
+      [
+        "5",
+        "isk",
+        500
+      ],
+      [
+        "5",
+        "zzz",
+        500
+      ],
+      [
+        19,
+        "brl",
+        1900
+      ],
+      [
+        -3,
+        "jpy",
+        -3
+      ],
+      [
+        "abc",
+        "brl",
+        {
+          "error": "InvalidOperation"
+        }
+      ],
+      [
+        "",
+        "brl",
+        {
+          "error": "InvalidOperation"
+        }
+      ],
+      [
+        "NaN",
+        "brl",
+        {
+          "error": "ValueError"
+        }
+      ],
+      [
+        "Infinity",
+        "brl",
+        {
+          "error": "InvalidOperation"
+        }
+      ],
+      [
+        "1e30",
+        "brl",
+        {
+          "error": "InvalidOperation"
+        }
+      ]
+    ],
+    "from_minor": [
+      [
+        0,
+        "brl",
+        "0.00",
+        "0.00 BRL"
+      ],
+      [
+        0,
+        " JPY ",
+        "0",
+        "0 JPY"
+      ],
+      [
+        0,
+        "kwd",
+        "0.000",
+        "0.000 KWD"
+      ],
+      [
+        5,
+        "brl",
+        "0.05",
+        "0.05 BRL"
+      ],
+      [
+        5,
+        " JPY ",
+        "5",
+        "5 JPY"
+      ],
+      [
+        5,
+        "kwd",
+        "0.005",
+        "0.005 KWD"
+      ],
+      [
+        1050,
+        "brl",
+        "10.50",
+        "10.50 BRL"
+      ],
+      [
+        1050,
+        " JPY ",
+        "1050",
+        "1050 JPY"
+      ],
+      [
+        1050,
+        "kwd",
+        "1.050",
+        "1.050 KWD"
+      ],
+      [
+        -7,
+        "brl",
+        "-0.07",
+        "-0.07 BRL"
+      ],
+      [
+        -7,
+        " JPY ",
+        "-7",
+        "-7 JPY"
+      ],
+      [
+        -7,
+        "kwd",
+        "-0.007",
+        "-0.007 KWD"
+      ],
+      [
+        123456789012,
+        "brl",
+        "1234567890.12",
+        "1234567890.12 BRL"
+      ],
+      [
+        123456789012,
+        " JPY ",
+        "123456789012",
+        "123456789012 JPY"
+      ],
+      [
+        123456789012,
+        "kwd",
+        "123456789.012",
+        "123456789.012 KWD"
+      ]
+    ]
+  },
+  "forms": [
+    [
+      null,
+      []
+    ],
+    [
+      {},
+      []
+    ],
+    [
+      {
+        "amount": 1000,
+        "metadata": {
+          "user_id": 42
+        }
+      },
+      [
+        [
+          "amount",
+          "1000"
+        ],
+        [
+          "metadata[user_id]",
+          "42"
+        ]
+      ]
+    ],
+    [
+      {
+        "items": [
+          {
+            "price": "price_123",
+            "quantity": 2
+          },
+          {
+            "price": "p2"
+          }
+        ]
+      },
+      [
+        [
+          "items[0][price]",
+          "price_123"
+        ],
+        [
+          "items[0][quantity]",
+          "2"
+        ],
+        [
+          "items[1][price]",
+          "p2"
+        ]
+      ]
+    ],
+    [
+      {
+        "paid": true,
+        "off": false,
+        "note": null,
+        "empty": "",
+        "none": [],
+        "nothing": {}
+      },
+      [
+        [
+          "paid",
+          "true"
+        ],
+        [
+          "off",
+          "false"
+        ],
+        [
+          "empty",
+          ""
+        ]
+      ]
+    ],
+    [
+      {
+        "expand": [
+          "customer",
+          "latest_charge.refunds"
+        ]
+      },
+      [
+        [
+          "expand[0]",
+          "customer"
+        ],
+        [
+          "expand[1]",
+          "latest_charge.refunds"
+        ]
+      ]
+    ],
+    [
+      {
+        "rate": 1.5,
+        "big": 1e+20,
+        "deep": [
+          [
+            1,
+            [
+              2
+            ]
+          ],
+          {
+            "a": {
+              "b": "ç &="
+            }
+          }
+        ]
+      },
+      [
+        [
+          "rate",
+          "1.5"
+        ],
+        [
+          "big",
+          "1e+20"
+        ],
+        [
+          "deep[0][0]",
+          "1"
+        ],
+        [
+          "deep[0][1][0]",
+          "2"
+        ],
+        [
+          "deep[1][a][b]",
+          "ç &="
+        ]
+      ]
+    ],
+    [
+      {
+        "a": {
+          "b": 1
+        },
+        "c": 2,
+        "a[b]": 3
+      },
+      [
+        [
+          "a[b]",
+          "3"
+        ],
+        [
+          "c",
+          "2"
+        ]
+      ]
+    ],
+    [
+      {
+        "": {
+          "x": 1
+        },
+        "y": 2
+      },
+      [
+        [
+          "x",
+          "1"
+        ],
+        [
+          "y",
+          "2"
+        ]
+      ]
+    ]
+  ],
+  "signature_headers": [
+    [
+      "",
+      [
+        null,
+        []
+      ]
+    ],
+    [
+      "t=1",
+      [
+        1,
+        []
+      ]
+    ],
+    [
+      "v1=ab",
+      [
+        null,
+        [
+          "ab"
+        ]
+      ]
+    ],
+    [
+      "t=1,v1=ab,v1=cd",
+      [
+        1,
+        [
+          "ab",
+          "cd"
+        ]
+      ]
+    ],
+    [
+      " t = 1 , v1=ab",
+      [
+        null,
+        [
+          "ab"
+        ]
+      ]
+    ],
+    [
+      "t=1, v1=ab ,v0=zz",
+      [
+        1,
+        [
+          "ab"
+        ]
+      ]
+    ],
+    [
+      "t=x,v1=ab",
+      [
+        null,
+        [
+          "ab"
+        ]
+      ]
+    ],
+    [
+      "t=1,t=2,v1=ab",
+      [
+        2,
+        [
+          "ab"
+        ]
+      ]
+    ],
+    [
+      "t=1,t=x,v1=ab",
+      [
+        null,
+        [
+          "ab"
+        ]
+      ]
+    ],
+    [
+      "t=+1_000,v1=",
+      [
+        1000,
+        [
+          ""
+        ]
+      ]
+    ],
+    [
+      "t=-5,v1=a=b",
+      [
+        -5,
+        [
+          "a=b"
+        ]
+      ]
+    ],
+    [
+      "t,v1",
+      [
+        null,
+        [
+          ""
+        ]
+      ]
+    ],
+    [
+      "t=1;v1=ab",
+      [
+        null,
+        []
+      ]
+    ],
+    [
+      "t= 7 ,v1=ab",
+      [
+        7,
+        [
+          "ab"
+        ]
+      ]
+    ]
+  ],
+  "signed": "t=1737052800,v1=35cfd4fb54ad75b4ac186a4b7684f97736afa4c10956f2eb6f1729251a0a1c44",
+  "body": "{\"id\":\"evt_1\",\"type\":\"payment_intent.succeeded\",\"data\":{\"object\":{\"id\":\"pi_1\",\"amount\":1990}}}",
+  "verified": [
+    [
+      "t=1737052800,v1=35cfd4fb54ad75b4ac186a4b7684f97736afa4c10956f2eb6f1729251a0a1c44",
+      "whsec_fixture",
+      300,
+      1737052800,
+      true
+    ],
+    [
+      "t=1737052800,v1=35cfd4fb54ad75b4ac186a4b7684f97736afa4c10956f2eb6f1729251a0a1c44",
+      "whsec_fixture",
+      300,
+      1737053100,
+      true
+    ],
+    [
+      "t=1737052800,v1=35cfd4fb54ad75b4ac186a4b7684f97736afa4c10956f2eb6f1729251a0a1c44",
+      "whsec_fixture",
+      300,
+      1737053100.5,
+      false
+    ],
+    [
+      "t=1737052800,v1=35cfd4fb54ad75b4ac186a4b7684f97736afa4c10956f2eb6f1729251a0a1c44",
+      "whsec_fixture",
+      300,
+      1737053101,
+      false
+    ],
+    [
+      "t=1737052800,v1=35cfd4fb54ad75b4ac186a4b7684f97736afa4c10956f2eb6f1729251a0a1c44",
+      "whsec_fixture",
+      300,
+      1737052500,
+      true
+    ],
+    [
+      "t=1737052800,v1=35cfd4fb54ad75b4ac186a4b7684f97736afa4c10956f2eb6f1729251a0a1c44",
+      "whsec_fixture",
+      300,
+      1737052499,
+      false
+    ],
+    [
+      "t=1737052800,v1=35cfd4fb54ad75b4ac186a4b7684f97736afa4c10956f2eb6f1729251a0a1c44",
+      "whsec_fixture",
+      0,
+      1738052800,
+      true
+    ],
+    [
+      "t=1737052800,v1=35cfd4fb54ad75b4ac186a4b7684f97736afa4c10956f2eb6f1729251a0a1c44",
+      "whsec_fixture",
+      1,
+      1737052802,
+      false
+    ],
+    [
+      "t=1737052800,v1=35cfd4fb54ad75b4ac186a4b7684f97736afa4c10956f2eb6f1729251a0a1c44",
+      "whsec_old",
+      300,
+      1737052800,
+      false
+    ],
+    [
+      "t=1737052800,v1=35cfd4fb54ad75b4ac186a4b7684f97736afa4c10956f2eb6f1729251a0a1c44",
+      "",
+      300,
+      1737052800,
+      false
+    ],
+    [
+      "t=1737052800,v1=35cfd4fb54ad75b4ac186a4b7684f97736afa4c10956f2eb6f1729251a0a1c44",
+      "  ",
+      300,
+      1737052800,
+      false
+    ],
+    [
+      "t=1737052800,v1=cbd47927e299fedb89e3e6256f31e68cf5ab47f42f1e3809342bfd517fb5cb9c,v1=35cfd4fb54ad75b4ac186a4b7684f97736afa4c10956f2eb6f1729251a0a1c44",
+      "whsec_fixture",
+      300,
+      1737052800,
+      true
+    ],
+    [
+      "t=1737052800,v1=,v1=35cfd4fb54ad75b4ac186a4b7684f97736afa4c10956f2eb6f1729251a0a1c44",
+      "whsec_fixture",
+      300,
+      1737052800,
+      true
+    ],
+    [
+      "t=1737052800,v1=",
+      "whsec_fixture",
+      300,
+      1737052800,
+      false
+    ],
+    [
+      "t=1737052800,v0=35cfd4fb54ad75b4ac186a4b7684f97736afa4c10956f2eb6f1729251a0a1c44",
+      "whsec_fixture",
+      300,
+      1737052800,
+      false
+    ],
+    [
+      "v1=35cfd4fb54ad75b4ac186a4b7684f97736afa4c10956f2eb6f1729251a0a1c44",
+      "whsec_fixture",
+      300,
+      1737052800,
+      false
+    ],
+    [
+      "t=1737052800",
+      "whsec_fixture",
+      300,
+      1737052800,
+      false
+    ],
+    [
+      "t=1737052801,v1=35cfd4fb54ad75b4ac186a4b7684f97736afa4c10956f2eb6f1729251a0a1c44",
+      "whsec_fixture",
+      300,
+      1737052800,
+      false
+    ],
+    [
+      "t=1737052800,v1=35CFD4FB54AD75B4AC186A4B7684F97736AFA4C10956F2EB6F1729251A0A1C44",
+      "whsec_fixture",
+      300,
+      1737052800,
+      false
+    ],
+    [
+      "t=1737052800,v1=35cfd4fb54ad75b4ac186a4b7684f97736afa4c10956f2eb6f1729251a0a1c440",
+      "whsec_fixture",
+      300,
+      1737052800,
+      false
+    ],
+    [
+      "t= +1737052800 ,v1=35cfd4fb54ad75b4ac186a4b7684f97736afa4c10956f2eb6f1729251a0a1c44",
+      "whsec_fixture",
+      300,
+      1737052800,
+      true
+    ],
+    [
+      "",
+      "whsec_fixture",
+      300,
+      1737052800,
+      false
+    ]
+  ],
+  "parsed": [
+    {
+      "event_type": "payment_intent.succeeded",
+      "event": "payment_intent.succeeded",
+      "event_id": "evt_1",
+      "payload": {
+        "id": "evt_1",
+        "type": "payment_intent.succeeded",
+        "data": {
+          "object": {
+            "id": "pi_1",
+            "amount": 1990
+          }
+        }
+      },
+      "data_object": {
+        "id": "pi_1",
+        "amount": 1990
+      },
+      "body": "{\"id\":\"evt_1\",\"type\":\"payment_intent.succeeded\",\"data\":{\"object\":{\"id\":\"pi_1\",\"amount\":1990}}}"
+    },
+    {
+      "event_type": "",
+      "event": null,
+      "event_id": "",
+      "payload": {},
+      "data_object": {},
+      "body": ""
+    },
+    {
+      "event_type": "",
+      "event": null,
+      "event_id": "",
+      "payload": {},
+      "data_object": {},
+      "body": "not json"
+    },
+    {
+      "event_type": "",
+      "event": null,
+      "event_id": "",
+      "payload": {},
+      "data_object": {},
+      "body": "[]"
+    },
+    {
+      "event_type": "",
+      "event": null,
+      "event_id": "",
+      "payload": {},
+      "data_object": {},
+      "body": "null"
+    },
+    {
+      "event_type": "",
+      "event": null,
+      "event_id": "",
+      "payload": {},
+      "data_object": {},
+      "body": "\"text\""
+    },
+    {
+      "event_type": "",
+      "event": null,
+      "event_id": "",
+      "payload": {},
+      "data_object": {},
+      "body": "{}"
+    },
+    {
+      "event_type": "brand.new",
+      "event": null,
+      "event_id": "evt_2",
+      "payload": {
+        "id": "evt_2",
+        "type": "brand.new"
+      },
+      "data_object": {},
+      "body": "{\"id\":\"evt_2\",\"type\":\"brand.new\"}"
+    },
+    {
+      "event_type": "True",
+      "event": null,
+      "event_id": "7",
+      "payload": {
+        "id": 7,
+        "type": true
+      },
+      "data_object": {},
+      "body": "{\"id\":7,\"type\":true}"
+    },
+    {
+      "event_type": "charge.refunded",
+      "event": "charge.refunded",
+      "event_id": "evt_3",
+      "payload": {
+        "id": "evt_3",
+        "type": "charge.refunded",
+        "data": {
+          "object": []
+        }
+      },
+      "data_object": {},
+      "body": "{\"id\":\"evt_3\",\"type\":\"charge.refunded\",\"data\":{\"object\":[]}}"
+    },
+    {
+      "event_type": "charge.refunded",
+      "event": "charge.refunded",
+      "event_id": "evt_4",
+      "payload": {
+        "id": "evt_4",
+        "type": "charge.refunded",
+        "data": []
+      },
+      "data_object": {},
+      "body": "{\"id\":\"evt_4\",\"type\":\"charge.refunded\",\"data\":[]}"
+    },
+    {
+      "event_type": "",
+      "event": null,
+      "event_id": "",
+      "payload": {
+        "data": {
+          "object": {
+            "a": " b "
+          }
+        }
+      },
+      "data_object": {
+        "a": " b "
+      },
+      "body": "{\"data\":{\"object\":{\"a\":\" b \"}}}"
+    }
+  ],
+  "boot": [
+    "a non-empty Stripe webhook signing secret is required",
+    "a non-empty Stripe webhook signing secret is required"
+  ],
+  "deliveries": [
+    [
+      "{\"id\":\"evt_1\",\"type\":\"payment_intent.succeeded\",\"data\":{\"object\":{\"id\":\"pi_1\",\"amount\":1990}}}",
+      "t=1737052800,v1=35cfd4fb54ad75b4ac186a4b7684f97736afa4c10956f2eb6f1729251a0a1c44",
+      200,
+      {
+        "id": "evt_1",
+        "type": "payment_intent.succeeded"
+      }
+    ],
+    [
+      "{\"id\":\"evt_1\",\"type\":\"payment_intent.succeeded\",\"data\":{\"object\":{\"id\":\"pi_1\",\"amount\":1990}}} ",
+      "t=1737052800,v1=35cfd4fb54ad75b4ac186a4b7684f97736afa4c10956f2eb6f1729251a0a1c44",
+      401,
+      {
+        "detail": "Invalid Stripe webhook signature",
+        "code": "UNAUTHORIZED",
+        "details": {}
+      }
+    ],
+    [
+      "{\"id\":\"evt_1\",\"type\":\"payment_intent.succeeded\",\"data\":{\"object\":{\"id\":\"pi_1\",\"amount\":1990}}}",
+      "t=1737052499,v1=eb2726727c3e1ed4cc82c07ae24931bae88b1b04917d30d1b71b6402ca808aad",
+      401,
+      {
+        "detail": "Invalid Stripe webhook signature",
+        "code": "UNAUTHORIZED",
+        "details": {}
+      }
+    ],
+    [
+      "{\"id\":\"evt_1\",\"type\":\"payment_intent.succeeded\",\"data\":{\"object\":{\"id\":\"pi_1\",\"amount\":1990}}}",
+      "t=1737052800,v1=b29d6ad7049452ecde5743da99bcc29574fa6d320e49818171669950008eb36b",
+      401,
+      {
+        "detail": "Invalid Stripe webhook signature",
+        "code": "UNAUTHORIZED",
+        "details": {}
+      }
+    ],
+    [
+      "not json",
+      "t=1737052800,v1=edad9d4c701396af5940f14fd75758f9ea16e32635271974ca9db0d7f9530b47",
+      200,
+      {
+        "id": "",
+        "type": ""
+      }
+    ],
+    [
+      "{\"id\":\"evt_1\",\"type\":\"payment_intent.succeeded\",\"data\":{\"object\":{\"id\":\"pi_1\",\"amount\":1990}}}",
+      "garbage",
+      401,
+      {
+        "detail": "Invalid Stripe webhook signature",
+        "code": "UNAUTHORIZED",
+        "details": {}
+      }
+    ],
+    [
+      "{\"id\":\"evt_1\",\"type\":\"payment_intent.succeeded\",\"data\":{\"object\":{\"id\":\"pi_1\",\"amount\":1990}}}",
+      "",
+      401,
+      {
+        "detail": "Invalid Stripe webhook signature",
+        "code": "UNAUTHORIZED",
+        "details": {}
+      }
+    ],
+    [
+      "{\"id\":\"evt_1\",\"type\":\"payment_intent.succeeded\",\"data\":{\"object\":{\"id\":\"pi_1\",\"amount\":1990}}}",
+      null,
+      401,
+      {
+        "detail": "Invalid Stripe webhook signature",
+        "code": "UNAUTHORIZED",
+        "details": {}
+      }
+    ]
+  ],
+  "calls": [
+    {
+      "resource": "customers",
+      "verb": "create",
+      "arguments": {
+        "params": {
+          "email": "ana@example.com",
+          "metadata": {
+            "order": "1042"
+          }
+        },
+        "idempotency_key": "order-1042"
+      },
+      "replies": [
+        {
+          "status": 200,
+          "body": {
+            "id": "cus_1",
+            "object": "customer",
+            "livemode": false,
+            "email": " ana@example.com ",
+            "name": null,
+            "created": 1737052800,
+            "metadata": {
+              "order": " 1042 "
+            },
+            "balance": 0,
+            "address": {
+              "city": "Teresina"
+            }
+          },
+          "headers": {}
+        }
+      ],
+      "outcome": {
+        "ok": {
+          "id": "cus_1",
+          "object": "customer",
+          "livemode": false,
+          "metadata": {
+            "order": "1042"
+          },
+          "email": "ana@example.com",
+          "name": null,
+          "phone": null,
+          "description": null,
+          "currency": null,
+          "created": 1737052800,
+          "balance": 0,
+          "address": {
+            "city": "Teresina"
+          }
+        }
+      },
+      "sent": [
+        [
+          "POST",
+          "/v1/customers",
+          {
+            "authorization": "Bearer sk_test_fixture",
+            "stripe-version": "2026-07-29.dahlia",
+            "accept": "application/json",
+            "idempotency-key": "order-1042",
+            "content-type": "application/x-www-form-urlencoded",
+            "stripe-account": "acct_1"
+          },
+          "email=ana%40example.com&metadata%5Border%5D=1042"
+        ]
+      ]
+    },
+    {
+      "resource": "customers",
+      "verb": "create",
+      "arguments": {
+        "params": {}
+      },
+      "replies": [
+        {
+          "status": 200,
+          "body": {
+            "id": "cus_1",
+            "object": "customer",
+            "livemode": false,
+            "email": " ana@example.com ",
+            "name": null,
+            "created": 1737052800,
+            "metadata": {
+              "order": " 1042 "
+            },
+            "balance": 0,
+            "address": {
+              "city": "Teresina"
+            }
+          },
+          "headers": {}
+        }
+      ],
+      "outcome": {
+        "ok": {
+          "id": "cus_1",
+          "object": "customer",
+          "livemode": false,
+          "metadata": {
+            "order": "1042"
+          },
+          "email": "ana@example.com",
+          "name": null,
+          "phone": null,
+          "description": null,
+          "currency": null,
+          "created": 1737052800,
+          "balance": 0,
+          "address": {
+            "city": "Teresina"
+          }
+        }
+      },
+      "sent": [
+        [
+          "POST",
+          "/v1/customers",
+          {
+            "authorization": "Bearer sk_test_fixture",
+            "stripe-version": "2026-07-29.dahlia",
+            "accept": "application/json",
+            "idempotency-key": "<generated>",
+            "content-type": null,
+            "stripe-account": "acct_1"
+          },
+          ""
+        ]
+      ]
+    },
+    {
+      "resource": "customers",
+      "verb": "create",
+      "arguments": {
+        "params": {
+          "name": "Ção & Cia"
+        },
+        "idempotency_key": ""
+      },
+      "replies": [
+        {
+          "status": 200,
+          "body": {
+            "id": "cus_1",
+            "object": "customer",
+            "livemode": false,
+            "email": " ana@example.com ",
+            "name": null,
+            "created": 1737052800,
+            "metadata": {
+              "order": " 1042 "
+            },
+            "balance": 0,
+            "address": {
+              "city": "Teresina"
+            }
+          },
+          "headers": {}
+        }
+      ],
+      "outcome": {
+        "ok": {
+          "id": "cus_1",
+          "object": "customer",
+          "livemode": false,
+          "metadata": {
+            "order": "1042"
+          },
+          "email": "ana@example.com",
+          "name": null,
+          "phone": null,
+          "description": null,
+          "currency": null,
+          "created": 1737052800,
+          "balance": 0,
+          "address": {
+            "city": "Teresina"
+          }
+        }
+      },
+      "sent": [
+        [
+          "POST",
+          "/v1/customers",
+          {
+            "authorization": "Bearer sk_test_fixture",
+            "stripe-version": "2026-07-29.dahlia",
+            "accept": "application/json",
+            "idempotency-key": "<generated>",
+            "content-type": "application/x-www-form-urlencoded",
+            "stripe-account": "acct_1"
+          },
+          "name=%C3%87%C3%A3o+%26+Cia"
+        ]
+      ]
+    },
+    {
+      "resource": "customers",
+      "verb": "retrieve",
+      "arguments": {
+        "id": "cus_1"
+      },
+      "replies": [
+        {
+          "status": 200,
+          "body": {
+            "id": "cus_1",
+            "object": "customer",
+            "livemode": false,
+            "email": " ana@example.com ",
+            "name": null,
+            "created": 1737052800,
+            "metadata": {
+              "order": " 1042 "
+            },
+            "balance": 0,
+            "address": {
+              "city": "Teresina"
+            }
+          },
+          "headers": {}
+        }
+      ],
+      "outcome": {
+        "ok": {
+          "id": "cus_1",
+          "object": "customer",
+          "livemode": false,
+          "metadata": {
+            "order": "1042"
+          },
+          "email": "ana@example.com",
+          "name": null,
+          "phone": null,
+          "description": null,
+          "currency": null,
+          "created": 1737052800,
+          "balance": 0,
+          "address": {
+            "city": "Teresina"
+          }
+        }
+      },
+      "sent": [
+        [
+          "GET",
+          "/v1/customers/cus_1",
+          {
+            "authorization": "Bearer sk_test_fixture",
+            "stripe-version": "2026-07-29.dahlia",
+            "accept": "application/json",
+            "idempotency-key": null,
+            "content-type": null,
+            "stripe-account": "acct_1"
+          },
+          ""
+        ]
+      ]
+    },
+    {
+      "resource": "customers",
+      "verb": "retrieve",
+      "arguments": {
+        "id": "../subscriptions/sub_1?x#y ç"
+      },
+      "replies": [
+        {
+          "status": 200,
+          "body": {
+            "id": "cus_1",
+            "object": "customer",
+            "livemode": false,
+            "email": " ana@example.com ",
+            "name": null,
+            "created": 1737052800,
+            "metadata": {
+              "order": " 1042 "
+            },
+            "balance": 0,
+            "address": {
+              "city": "Teresina"
+            }
+          },
+          "headers": {}
+        }
+      ],
+      "outcome": {
+        "ok": {
+          "id": "cus_1",
+          "object": "customer",
+          "livemode": false,
+          "metadata": {
+            "order": "1042"
+          },
+          "email": "ana@example.com",
+          "name": null,
+          "phone": null,
+          "description": null,
+          "currency": null,
+          "created": 1737052800,
+          "balance": 0,
+          "address": {
+            "city": "Teresina"
+          }
+        }
+      },
+      "sent": [
+        [
+          "GET",
+          "/v1/customers/..%2Fsubscriptions%2Fsub_1%3Fx%23y%20%C3%A7",
+          {
+            "authorization": "Bearer sk_test_fixture",
+            "stripe-version": "2026-07-29.dahlia",
+            "accept": "application/json",
+            "idempotency-key": null,
+            "content-type": null,
+            "stripe-account": "acct_1"
+          },
+          ""
+        ]
+      ]
+    },
+    {
+      "resource": "customers",
+      "verb": "retrieve",
+      "arguments": {
+        "id": ""
+      },
+      "replies": [],
+      "outcome": {
+        "error": "ValueError",
+        "message": "invalid Stripe object id: ''"
+      },
+      "sent": []
+    },
+    {
+      "resource": "customers",
+      "verb": "retrieve",
+      "arguments": {
+        "id": "."
+      },
+      "replies": [],
+      "outcome": {
+        "error": "ValueError",
+        "message": "invalid Stripe object id: '.'"
+      },
+      "sent": []
+    },
+    {
+      "resource": "customers",
+      "verb": "retrieve",
+      "arguments": {
+        "id": ".."
+      },
+      "replies": [],
+      "outcome": {
+        "error": "ValueError",
+        "message": "invalid Stripe object id: '..'"
+      },
+      "sent": []
+    },
+    {
+      "resource": "customers",
+      "verb": "update",
+      "arguments": {
+        "id": "cus_1",
+        "params": {
+          "name": "Ana",
+          "phone": null
+        },
+        "idempotency_key": "k"
+      },
+      "replies": [
+        {
+          "status": 200,
+          "body": {
+            "id": "cus_1",
+            "object": "customer",
+            "livemode": false,
+            "email": " ana@example.com ",
+            "name": null,
+            "created": 1737052800,
+            "metadata": {
+              "order": " 1042 "
+            },
+            "balance": 0,
+            "address": {
+              "city": "Teresina"
+            }
+          },
+          "headers": {}
+        }
+      ],
+      "outcome": {
+        "ok": {
+          "id": "cus_1",
+          "object": "customer",
+          "livemode": false,
+          "metadata": {
+            "order": "1042"
+          },
+          "email": "ana@example.com",
+          "name": null,
+          "phone": null,
+          "description": null,
+          "currency": null,
+          "created": 1737052800,
+          "balance": 0,
+          "address": {
+            "city": "Teresina"
+          }
+        }
+      },
+      "sent": [
+        [
+          "POST",
+          "/v1/customers/cus_1",
+          {
+            "authorization": "Bearer sk_test_fixture",
+            "stripe-version": "2026-07-29.dahlia",
+            "accept": "application/json",
+            "idempotency-key": "k",
+            "content-type": "application/x-www-form-urlencoded",
+            "stripe-account": "acct_1"
+          },
+          "name=Ana"
+        ]
+      ]
+    },
+    {
+      "resource": "customers",
+      "verb": "update",
+      "arguments": {
+        "id": "..",
+        "params": {}
+      },
+      "replies": [],
+      "outcome": {
+        "error": "ValueError",
+        "message": "invalid Stripe object id: '..'"
+      },
+      "sent": []
+    },
+    {
+      "resource": "customers",
+      "verb": "delete",
+      "arguments": {
+        "id": "cus_1"
+      },
+      "replies": [
+        {
+          "status": 200,
+          "body": {
+            "id": "cus_1",
+            "object": "customer",
+            "deleted": true
+          },
+          "headers": {}
+        }
+      ],
+      "outcome": {
+        "ok": {
+          "id": "cus_1",
+          "object": "customer",
+          "deleted": true
+        }
+      },
+      "sent": [
+        [
+          "DELETE",
+          "/v1/customers/cus_1",
+          {
+            "authorization": "Bearer sk_test_fixture",
+            "stripe-version": "2026-07-29.dahlia",
+            "accept": "application/json",
+            "idempotency-key": "<generated>",
+            "content-type": null,
+            "stripe-account": "acct_1"
+          },
+          ""
+        ]
+      ]
+    },
+    {
+      "resource": "customers",
+      "verb": "delete",
+      "arguments": {
+        "id": "../subscriptions/sub_1"
+      },
+      "replies": [
+        {
+          "status": 200,
+          "body": {
+            "id": "subscription_1",
+            "object": "subscription",
+            "deleted": true
+          },
+          "headers": {
+            "Request-Id": "req_9"
+          }
+        }
+      ],
+      "outcome": {
+        "error": "StripeObjectMismatchError",
+        "message": "Stripe returned object 'subscription' where 'customer' was expected",
+        "status_code": 200,
+        "error_type": "",
+        "code": "",
+        "param": "",
+        "decline_code": "",
+        "request_id": "req_9",
+        "payload": {
+          "id": "subscription_1",
+          "object": "subscription",
+          "deleted": true
+        },
+        "expected_object": "customer",
+        "received_object": "subscription"
+      },
+      "sent": [
+        [
+          "DELETE",
+          "/v1/customers/..%2Fsubscriptions%2Fsub_1",
+          {
+            "authorization": "Bearer sk_test_fixture",
+            "stripe-version": "2026-07-29.dahlia",
+            "accept": "application/json",
+            "idempotency-key": "<generated>",
+            "content-type": null,
+            "stripe-account": "acct_1"
+          },
+          ""
+        ]
+      ]
+    },
+    {
+      "resource": "customers",
+      "verb": "delete",
+      "arguments": {
+        "id": "."
+      },
+      "replies": [],
+      "outcome": {
+        "error": "ValueError",
+        "message": "invalid Stripe object id: '.'"
+      },
+      "sent": []
+    },
+    {
+      "resource": "customers",
+      "verb": "list",
+      "arguments": {},
+      "replies": [
+        {
+          "status": 200,
+          "body": {
+            "object": "list",
+            "data": [
+              {
+                "id": "cus_1",
+                "object": "customer"
+              }
+            ],
+            "has_more": false,
+            "url": "/v1/customers"
+          },
+          "headers": {}
+        }
+      ],
+      "outcome": {
+        "ok": {
+          "object": "list",
+          "data": [
+            {
+              "id": "cus_1",
+              "object": "customer",
+              "livemode": false,
+              "metadata": {},
+              "email": null,
+              "name": null,
+              "phone": null,
+              "description": null,
+              "currency": null,
+              "created": null
+            }
+          ],
+          "has_more": false,
+          "url": "/v1/customers"
+        }
+      },
+      "sent": [
+        [
+          "GET",
+          "/v1/customers",
+          {
+            "authorization": "Bearer sk_test_fixture",
+            "stripe-version": "2026-07-29.dahlia",
+            "accept": "application/json",
+            "idempotency-key": null,
+            "content-type": null,
+            "stripe-account": "acct_1"
+          },
+          ""
+        ]
+      ]
+    },
+    {
+      "resource": "customers",
+      "verb": "list",
+      "arguments": {
+        "params": {
+          "limit": 2,
+          "created": {
+            "gte": 1
+          }
+        }
+      },
+      "replies": [
+        {
+          "status": 200,
+          "body": {
+            "object": "list",
+            "data": [
+              {
+                "id": "cus_1",
+                "object": "customer"
+              },
+              {
+                "id": "cus_2",
+                "object": "customer"
+              }
+            ],
+            "has_more": true,
+            "url": "/v1/customers"
+          },
+          "headers": {}
+        }
+      ],
+      "outcome": {
+        "ok": {
+          "object": "list",
+          "data": [
+            {
+              "id": "cus_1",
+              "object": "customer",
+              "livemode": false,
+              "metadata": {},
+              "email": null,
+              "name": null,
+              "phone": null,
+              "description": null,
+              "currency": null,
+              "created": null
+            },
+            {
+              "id": "cus_2",
+              "object": "customer",
+              "livemode": false,
+              "metadata": {},
+              "email": null,
+              "name": null,
+              "phone": null,
+              "description": null,
+              "currency": null,
+              "created": null
+            }
+          ],
+          "has_more": true,
+          "url": "/v1/customers"
+        }
+      },
+      "sent": [
+        [
+          "GET",
+          "/v1/customers?limit=2&created%5Bgte%5D=1",
+          {
+            "authorization": "Bearer sk_test_fixture",
+            "stripe-version": "2026-07-29.dahlia",
+            "accept": "application/json",
+            "idempotency-key": null,
+            "content-type": null,
+            "stripe-account": "acct_1"
+          },
+          ""
+        ]
+      ]
+    },
+    {
+      "resource": "customers",
+      "verb": "list",
+      "arguments": {},
+      "replies": [
+        {
+          "status": 200,
+          "body": {},
+          "headers": {}
+        }
+      ],
+      "outcome": {
+        "ok": {
+          "object": "list",
+          "data": [],
+          "has_more": false,
+          "url": ""
+        }
+      },
+      "sent": [
+        [
+          "GET",
+          "/v1/customers",
+          {
+            "authorization": "Bearer sk_test_fixture",
+            "stripe-version": "2026-07-29.dahlia",
+            "accept": "application/json",
+            "idempotency-key": null,
+            "content-type": null,
+            "stripe-account": "acct_1"
+          },
+          ""
+        ]
+      ]
+    },
+    {
+      "resource": "customers",
+      "verb": "auto_paginate",
+      "arguments": {},
+      "replies": [
+        {
+          "status": 200,
+          "body": {
+            "object": "list",
+            "data": [
+              {
+                "id": "a",
+                "object": "customer"
+              },
+              {
+                "id": "b",
+                "object": "customer"
+              }
+            ],
+            "has_more": true,
+            "url": "/v1/customers"
+          },
+          "headers": {}
+        },
+        {
+          "status": 200,
+          "body": {
+            "object": "list",
+            "data": [
+              {
+                "id": "c",
+                "object": "customer"
+              }
+            ],
+            "has_more": true,
+            "url": "/v1/customers"
+          },
+          "headers": {}
+        },
+        {
+          "status": 200,
+          "body": {
+            "object": "list",
+            "data": [],
+            "has_more": true,
+            "url": "/v1/customers"
+          },
+          "headers": {}
+        }
+      ],
+      "outcome": {
+        "ok": [
+          "a",
+          "b",
+          "c"
+        ]
+      },
+      "sent": [
+        [
+          "GET",
+          "/v1/customers?limit=100",
+          {
+            "authorization": "Bearer sk_test_fixture",
+            "stripe-version": "2026-07-29.dahlia",
+            "accept": "application/json",
+            "idempotency-key": null,
+            "content-type": null,
+            "stripe-account": "acct_1"
+          },
+          ""
+        ],
+        [
+          "GET",
+          "/v1/customers?limit=100&starting_after=b",
+          {
+            "authorization": "Bearer sk_test_fixture",
+            "stripe-version": "2026-07-29.dahlia",
+            "accept": "application/json",
+            "idempotency-key": null,
+            "content-type": null,
+            "stripe-account": "acct_1"
+          },
+          ""
+        ],
+        [
+          "GET",
+          "/v1/customers?limit=100&starting_after=c",
+          {
+            "authorization": "Bearer sk_test_fixture",
+            "stripe-version": "2026-07-29.dahlia",
+            "accept": "application/json",
+            "idempotency-key": null,
+            "content-type": null,
+            "stripe-account": "acct_1"
+          },
+          ""
+        ]
+      ]
+    },
+    {
+      "resource": "customers",
+      "verb": "auto_paginate",
+      "arguments": {
+        "params": {
+          "limit": 1,
+          "email": "x"
+        },
+        "page_size": 3
+      },
+      "replies": [
+        {
+          "status": 200,
+          "body": {
+            "object": "list",
+            "data": [
+              {
+                "id": "a",
+                "object": "customer"
+              }
+            ],
+            "has_more": true,
+            "url": "/v1/customers"
+          },
+          "headers": {}
+        },
+        {
+          "status": 200,
+          "body": {
+            "object": "list",
+            "data": [
+              {
+                "id": "b",
+                "object": "customer"
+              }
+            ],
+            "has_more": false,
+            "url": "/v1/customers"
+          },
+          "headers": {}
+        }
+      ],
+      "outcome": {
+        "ok": [
+          "a",
+          "b"
+        ]
+      },
+      "sent": [
+        [
+          "GET",
+          "/v1/customers?limit=3&email=x",
+          {
+            "authorization": "Bearer sk_test_fixture",
+            "stripe-version": "2026-07-29.dahlia",
+            "accept": "application/json",
+            "idempotency-key": null,
+            "content-type": null,
+            "stripe-account": "acct_1"
+          },
+          ""
+        ],
+        [
+          "GET",
+          "/v1/customers?limit=3&email=x&starting_after=a",
+          {
+            "authorization": "Bearer sk_test_fixture",
+            "stripe-version": "2026-07-29.dahlia",
+            "accept": "application/json",
+            "idempotency-key": null,
+            "content-type": null,
+            "stripe-account": "acct_1"
+          },
+          ""
+        ]
+      ]
+    },
+    {
+      "resource": "customers",
+      "verb": "auto_paginate",
+      "arguments": {},
+      "replies": [
+        {
+          "status": 200,
+          "body": {
+            "object": "list",
+            "data": [
+              {
+                "id": "a",
+                "object": "customer"
+              }
+            ],
+            "has_more": true,
+            "url": "/v1/customers"
+          },
+          "headers": {}
+        },
+        {
+          "status": 402,
+          "body": {
+            "error": {
+              "type": "card_error",
+              "code": "card_declined",
+              "decline_code": "insufficient_funds",
+              "message": "Your card was declined.",
+              "param": "payment_method"
+            }
+          },
+          "headers": {}
+        }
+      ],
+      "outcome": {
+        "error": "StripeError",
+        "message": "Your card was declined.",
+        "status_code": 402,
+        "error_type": "card_error",
+        "code": "card_declined",
+        "param": "payment_method",
+        "decline_code": "insufficient_funds",
+        "request_id": "",
+        "payload": {
+          "error": {
+            "type": "card_error",
+            "code": "card_declined",
+            "decline_code": "insufficient_funds",
+            "message": "Your card was declined.",
+            "param": "payment_method"
+          }
+        },
+        "seen": [
+          "a"
+        ]
+      },
+      "sent": [
+        [
+          "GET",
+          "/v1/customers?limit=100",
+          {
+            "authorization": "Bearer sk_test_fixture",
+            "stripe-version": "2026-07-29.dahlia",
+            "accept": "application/json",
+            "idempotency-key": null,
+            "content-type": null,
+            "stripe-account": "acct_1"
+          },
+          ""
+        ],
+        [
+          "GET",
+          "/v1/customers?limit=100&starting_after=a",
+          {
+            "authorization": "Bearer sk_test_fixture",
+            "stripe-version": "2026-07-29.dahlia",
+            "accept": "application/json",
+            "idempotency-key": null,
+            "content-type": null,
+            "stripe-account": "acct_1"
+          },
+          ""
+        ]
+      ]
+    },
+    {
+      "resource": "payment_intents",
+      "verb": "create",
+      "arguments": {
+        "params": {
+          "amount": 1990,
+          "currency": "brl",
+          "automatic_payment_methods": {
+            "enabled": true
+          }
+        },
+        "idempotency_key": "k"
+      },
+      "replies": [
+        {
+          "status": 200,
+          "body": {
+            "id": "pi_1",
+            "object": "payment_intent",
+            "amount": 1990,
+            "amount_received": 0,
+            "currency": "brl",
+            "status": "requires_payment_method",
+            "client_secret": "pi_1_secret_fixture",
+            "customer": "cus_1",
+            "latest_charge": null,
+            "metadata": {},
+            "capture_method": "automatic"
+          },
+          "headers": {}
+        }
+      ],
+      "outcome": {
+        "ok": {
+          "id": "pi_1",
+          "object": "payment_intent",
+          "livemode": false,
+          "metadata": {},
+          "amount": 1990,
+          "amount_received": 0,
+          "currency": "brl",
+          "status": "requires_payment_method",
+          "client_secret": "pi_1_secret_fixture",
+          "customer": "cus_1",
+          "payment_method": null,
+          "latest_charge": null,
+          "created": null,
+          "capture_method": "automatic"
+        }
+      },
+      "sent": [
+        [
+          "POST",
+          "/v1/payment_intents",
+          {
+            "authorization": "Bearer sk_test_fixture",
+            "stripe-version": "2026-07-29.dahlia",
+            "accept": "application/json",
+            "idempotency-key": "k",
+            "content-type": "application/x-www-form-urlencoded",
+            "stripe-account": "acct_1"
+          },
+          "amount=1990&currency=brl&automatic_payment_methods%5Benabled%5D=true"
+        ]
+      ]
+    },
+    {
+      "resource": "payment_intents",
+      "verb": "retrieve",
+      "arguments": {
+        "id": "pi_1",
+        "params": {
+          "expand": [
+            "latest_charge"
+          ]
+        }
+      },
+      "replies": [
+        {
+          "status": 200,
+          "body": {
+            "id": "pi_1",
+            "object": "payment_intent",
+            "amount": 1990,
+            "amount_received": 0,
+            "currency": "brl",
+            "status": "requires_payment_method",
+            "client_secret": "pi_1_secret_fixture",
+            "customer": "cus_1",
+            "latest_charge": null,
+            "metadata": {},
+            "capture_method": "automatic"
+          },
+          "headers": {}
+        }
+      ],
+      "outcome": {
+        "ok": {
+          "id": "pi_1",
+          "object": "payment_intent",
+          "livemode": false,
+          "metadata": {},
+          "amount": 1990,
+          "amount_received": 0,
+          "currency": "brl",
+          "status": "requires_payment_method",
+          "client_secret": "pi_1_secret_fixture",
+          "customer": "cus_1",
+          "payment_method": null,
+          "latest_charge": null,
+          "created": null,
+          "capture_method": "automatic"
+        }
+      },
+      "sent": [
+        [
+          "GET",
+          "/v1/payment_intents/pi_1?expand%5B0%5D=latest_charge",
+          {
+            "authorization": "Bearer sk_test_fixture",
+            "stripe-version": "2026-07-29.dahlia",
+            "accept": "application/json",
+            "idempotency-key": null,
+            "content-type": null,
+            "stripe-account": "acct_1"
+          },
+          ""
+        ]
+      ]
+    },
+    {
+      "resource": "refunds",
+      "verb": "create",
+      "arguments": {
+        "params": {
+          "payment_intent": "pi_1",
+          "amount": 500
+        },
+        "idempotency_key": "k"
+      },
+      "replies": [
+        {
+          "status": 200,
+          "body": {
+            "id": "refund_1",
+            "object": "refund",
+            "amount": 500,
+            "currency": "brl",
+            "status": "succeeded",
+            "payment_intent": "pi_1",
+            "charge": " ch_1 "
+          },
+          "headers": {}
+        }
+      ],
+      "outcome": {
+        "ok": {
+          "id": "refund_1",
+          "object": "refund",
+          "livemode": false,
+          "metadata": {},
+          "amount": 500,
+          "currency": "brl",
+          "status": "succeeded",
+          "reason": null,
+          "payment_intent": "pi_1",
+          "charge": "ch_1",
+          "created": null
+        }
+      },
+      "sent": [
+        [
+          "POST",
+          "/v1/refunds",
+          {
+            "authorization": "Bearer sk_test_fixture",
+            "stripe-version": "2026-07-29.dahlia",
+            "accept": "application/json",
+            "idempotency-key": "k",
+            "content-type": "application/x-www-form-urlencoded",
+            "stripe-account": "acct_1"
+          },
+          "payment_intent=pi_1&amount=500"
+        ]
+      ]
+    },
+    {
+      "resource": "products",
+      "verb": "retrieve",
+      "arguments": {
+        "id": "prod_1"
+      },
+      "replies": [
+        {
+          "status": 200,
+          "body": {
+            "id": "product_1",
+            "object": "product",
+            "name": "Plano",
+            "active": false,
+            "default_price": "price_1"
+          },
+          "headers": {}
+        }
+      ],
+      "outcome": {
+        "ok": {
+          "id": "product_1",
+          "object": "product",
+          "livemode": false,
+          "metadata": {},
+          "name": "Plano",
+          "description": null,
+          "active": false,
+          "default_price": "price_1",
+          "created": null
+        }
+      },
+      "sent": [
+        [
+          "GET",
+          "/v1/products/prod_1",
+          {
+            "authorization": "Bearer sk_test_fixture",
+            "stripe-version": "2026-07-29.dahlia",
+            "accept": "application/json",
+            "idempotency-key": null,
+            "content-type": null,
+            "stripe-account": "acct_1"
+          },
+          ""
+        ]
+      ]
+    },
+    {
+      "resource": "products",
+      "verb": "retrieve",
+      "arguments": {
+        "id": "prod_1"
+      },
+      "replies": [
+        {
+          "status": 200,
+          "body": {
+            "id": "product_1",
+            "object": "product"
+          },
+          "headers": {}
+        }
+      ],
+      "outcome": {
+        "ok": {
+          "id": "product_1",
+          "object": "product",
+          "livemode": false,
+          "metadata": {},
+          "name": "",
+          "description": null,
+          "active": true,
+          "default_price": null,
+          "created": null
+        }
+      },
+      "sent": [
+        [
+          "GET",
+          "/v1/products/prod_1",
+          {
+            "authorization": "Bearer sk_test_fixture",
+            "stripe-version": "2026-07-29.dahlia",
+            "accept": "application/json",
+            "idempotency-key": null,
+            "content-type": null,
+            "stripe-account": "acct_1"
+          },
+          ""
+        ]
+      ]
+    },
+    {
+      "resource": "prices",
+      "verb": "retrieve",
+      "arguments": {
+        "id": "price_1"
+      },
+      "replies": [
+        {
+          "status": 200,
+          "body": {
+            "id": "price_1",
+            "object": "price",
+            "product": "prod_1",
+            "unit_amount": 1990,
+            "currency": "brl",
+            "recurring": {
+              "interval": "month"
+            }
+          },
+          "headers": {}
+        }
+      ],
+      "outcome": {
+        "ok": {
+          "id": "price_1",
+          "object": "price",
+          "livemode": false,
+          "metadata": {},
+          "product": "prod_1",
+          "active": true,
+          "currency": "brl",
+          "unit_amount": 1990,
+          "recurring": {
+            "interval": "month"
+          },
+          "nickname": null,
+          "created": null
+        }
+      },
+      "sent": [
+        [
+          "GET",
+          "/v1/prices/price_1",
+          {
+            "authorization": "Bearer sk_test_fixture",
+            "stripe-version": "2026-07-29.dahlia",
+            "accept": "application/json",
+            "idempotency-key": null,
+            "content-type": null,
+            "stripe-account": "acct_1"
+          },
+          ""
+        ]
+      ]
+    },
+    {
+      "resource": "prices",
+      "verb": "retrieve",
+      "arguments": {
+        "id": "price_1"
+      },
+      "replies": [
+        {
+          "status": 200,
+          "body": {
+            "id": "price_1",
+            "object": "price"
+          },
+          "headers": {}
+        }
+      ],
+      "outcome": {
+        "ok": {
+          "id": "price_1",
+          "object": "price",
+          "livemode": false,
+          "metadata": {},
+          "product": "",
+          "active": true,
+          "currency": "",
+          "unit_amount": null,
+          "recurring": null,
+          "nickname": null,
+          "created": null
+        }
+      },
+      "sent": [
+        [
+          "GET",
+          "/v1/prices/price_1",
+          {
+            "authorization": "Bearer sk_test_fixture",
+            "stripe-version": "2026-07-29.dahlia",
+            "accept": "application/json",
+            "idempotency-key": null,
+            "content-type": null,
+            "stripe-account": "acct_1"
+          },
+          ""
+        ]
+      ]
+    },
+    {
+      "resource": "subscriptions",
+      "verb": "retrieve",
+      "arguments": {
+        "id": "sub_1"
+      },
+      "replies": [
+        {
+          "status": 200,
+          "body": {
+            "id": "subscription_1",
+            "object": "subscription",
+            "customer": "cus_1",
+            "status": "active",
+            "cancel_at_period_end": true,
+            "latest_invoice": "in_1",
+            "items": {
+              "object": "list",
+              "data": []
+            }
+          },
+          "headers": {}
+        }
+      ],
+      "outcome": {
+        "ok": {
+          "id": "subscription_1",
+          "object": "subscription",
+          "livemode": false,
+          "metadata": {},
+          "customer": "cus_1",
+          "status": "active",
+          "currency": "",
+          "cancel_at_period_end": true,
+          "canceled_at": null,
+          "latest_invoice": "in_1",
+          "created": null,
+          "items": {
+            "object": "list",
+            "data": []
+          }
+        }
+      },
+      "sent": [
+        [
+          "GET",
+          "/v1/subscriptions/sub_1",
+          {
+            "authorization": "Bearer sk_test_fixture",
+            "stripe-version": "2026-07-29.dahlia",
+            "accept": "application/json",
+            "idempotency-key": null,
+            "content-type": null,
+            "stripe-account": "acct_1"
+          },
+          ""
+        ]
+      ]
+    },
+    {
+      "resource": "invoices",
+      "verb": "retrieve",
+      "arguments": {
+        "id": "in_1"
+      },
+      "replies": [
+        {
+          "status": 200,
+          "body": {
+            "id": "invoice_1",
+            "object": "invoice",
+            "customer": "cus_1",
+            "status": "open",
+            "amount_due": 10,
+            "total": 10,
+            "hosted_invoice_url": "https://invoice.example.com"
+          },
+          "headers": {}
+        }
+      ],
+      "outcome": {
+        "ok": {
+          "id": "invoice_1",
+          "object": "invoice",
+          "livemode": false,
+          "metadata": {},
+          "customer": "cus_1",
+          "subscription": null,
+          "status": "open",
+          "currency": "",
+          "amount_due": 10,
+          "amount_paid": 0,
+          "total": 10,
+          "hosted_invoice_url": "https://invoice.example.com",
+          "created": null
+        }
+      },
+      "sent": [
+        [
+          "GET",
+          "/v1/invoices/in_1",
+          {
+            "authorization": "Bearer sk_test_fixture",
+            "stripe-version": "2026-07-29.dahlia",
+            "accept": "application/json",
+            "idempotency-key": null,
+            "content-type": null,
+            "stripe-account": "acct_1"
+          },
+          ""
+        ]
+      ]
+    },
+    {
+      "resource": "checkout_sessions",
+      "verb": "create",
+      "arguments": {
+        "params": {
+          "mode": "payment",
+          "line_items": [
+            {
+              "price": "price_1",
+              "quantity": 1
+            }
+          ]
+        },
+        "idempotency_key": "k"
+      },
+      "replies": [
+        {
+          "status": 200,
+          "body": {
+            "id": "checkout.session_1",
+            "object": "checkout.session",
+            "url": "https://checkout.example.com",
+            "status": "open",
+            "payment_status": "unpaid",
+            "mode": "payment",
+            "amount_total": 1990,
+            "expires_at": 1737052800
+          },
+          "headers": {}
+        }
+      ],
+      "outcome": {
+        "ok": {
+          "id": "checkout.session_1",
+          "object": "checkout.session",
+          "livemode": false,
+          "metadata": {},
+          "url": "https://checkout.example.com",
+          "status": "open",
+          "payment_status": "unpaid",
+          "mode": "payment",
+          "amount_total": 1990,
+          "currency": null,
+          "customer": null,
+          "payment_intent": null,
+          "subscription": null,
+          "expires_at": 1737052800
+        }
+      },
+      "sent": [
+        [
+          "POST",
+          "/v1/checkout/sessions",
+          {
+            "authorization": "Bearer sk_test_fixture",
+            "stripe-version": "2026-07-29.dahlia",
+            "accept": "application/json",
+            "idempotency-key": "k",
+            "content-type": "application/x-www-form-urlencoded",
+            "stripe-account": "acct_1"
+          },
+          "mode=payment&line_items%5B0%5D%5Bprice%5D=price_1&line_items%5B0%5D%5Bquantity%5D=1"
+        ]
+      ]
+    },
+    {
+      "resource": "events",
+      "verb": "retrieve",
+      "arguments": {
+        "id": "evt_1"
+      },
+      "replies": [
+        {
+          "status": 200,
+          "body": {
+            "id": "event_1",
+            "object": "event",
+            "type": "charge.failed",
+            "api_version": "2026-07-29.dahlia",
+            "data": {
+              "object": {
+                "id": "ch_1"
+              }
+            }
+          },
+          "headers": {}
+        }
+      ],
+      "outcome": {
+        "ok": {
+          "id": "event_1",
+          "object": "event",
+          "livemode": false,
+          "metadata": {},
+          "type": "charge.failed",
+          "api_version": "2026-07-29.dahlia",
+          "created": null,
+          "data": {
+            "object": {
+              "id": "ch_1"
+            }
+          }
+        }
+      },
+      "sent": [
+        [
+          "GET",
+          "/v1/events/evt_1",
+          {
+            "authorization": "Bearer sk_test_fixture",
+            "stripe-version": "2026-07-29.dahlia",
+            "accept": "application/json",
+            "idempotency-key": null,
+            "content-type": null,
+            "stripe-account": "acct_1"
+          },
+          ""
+        ]
+      ]
+    },
+    {
+      "resource": "events",
+      "verb": "retrieve",
+      "arguments": {
+        "id": "evt_1"
+      },
+      "replies": [
+        {
+          "status": 200,
+          "body": {
+            "id": "pi_1",
+            "object": "payment_intent",
+            "amount": 1990,
+            "amount_received": 0,
+            "currency": "brl",
+            "status": "requires_payment_method",
+            "client_secret": "pi_1_secret_fixture",
+            "customer": "cus_1",
+            "latest_charge": null,
+            "metadata": {},
+            "capture_method": "automatic"
+          },
+          "headers": {
+            "Request-Id": "req_1"
+          }
+        }
+      ],
+      "outcome": {
+        "error": "StripeObjectMismatchError",
+        "message": "Stripe returned object 'payment_intent' where 'event' was expected",
+        "status_code": 200,
+        "error_type": "",
+        "code": "",
+        "param": "",
+        "decline_code": "",
+        "request_id": "req_1",
+        "payload": {
+          "id": "pi_1",
+          "object": "payment_intent",
+          "amount": 1990,
+          "amount_received": 0,
+          "currency": "brl",
+          "status": "requires_payment_method",
+          "client_secret": "pi_1_secret_fixture",
+          "customer": "cus_1",
+          "latest_charge": null,
+          "metadata": {},
+          "capture_method": "automatic"
+        },
+        "expected_object": "event",
+        "received_object": "payment_intent"
+      },
+      "sent": [
+        [
+          "GET",
+          "/v1/events/evt_1",
+          {
+            "authorization": "Bearer sk_test_fixture",
+            "stripe-version": "2026-07-29.dahlia",
+            "accept": "application/json",
+            "idempotency-key": null,
+            "content-type": null,
+            "stripe-account": "acct_1"
+          },
+          ""
+        ]
+      ]
+    },
+    {
+      "resource": "events",
+      "verb": "retrieve",
+      "arguments": {
+        "id": "evt_1"
+      },
+      "replies": [
+        {
+          "status": 200,
+          "body": {
+            "object": 5
+          },
+          "headers": {}
+        }
+      ],
+      "outcome": {
+        "error": "StripeObjectMismatchError",
+        "message": "Stripe returned object '' where 'event' was expected",
+        "status_code": 200,
+        "error_type": "",
+        "code": "",
+        "param": "",
+        "decline_code": "",
+        "request_id": "",
+        "payload": {
+          "object": 5
+        },
+        "expected_object": "event",
+        "received_object": ""
+      },
+      "sent": [
+        [
+          "GET",
+          "/v1/events/evt_1",
+          {
+            "authorization": "Bearer sk_test_fixture",
+            "stripe-version": "2026-07-29.dahlia",
+            "accept": "application/json",
+            "idempotency-key": null,
+            "content-type": null,
+            "stripe-account": "acct_1"
+          },
+          ""
+        ]
+      ]
+    },
+    {
+      "resource": "events",
+      "verb": "retrieve",
+      "arguments": {
+        "id": "evt_1"
+      },
+      "replies": [
+        {
+          "status": 200,
+          "body": "<html>",
+          "headers": {}
+        }
+      ],
+      "outcome": {
+        "error": "StripeObjectMismatchError",
+        "message": "Stripe returned object '' where 'event' was expected",
+        "status_code": 200,
+        "error_type": "",
+        "code": "",
+        "param": "",
+        "decline_code": "",
+        "request_id": "",
+        "payload": {},
+        "expected_object": "event",
+        "received_object": ""
+      },
+      "sent": [
+        [
+          "GET",
+          "/v1/events/evt_1",
+          {
+            "authorization": "Bearer sk_test_fixture",
+            "stripe-version": "2026-07-29.dahlia",
+            "accept": "application/json",
+            "idempotency-key": null,
+            "content-type": null,
+            "stripe-account": "acct_1"
+          },
+          ""
+        ]
+      ]
+    },
+    {
+      "resource": "customers",
+      "verb": "retrieve",
+      "arguments": {
+        "id": "cus_1"
+      },
+      "replies": [
+        {
+          "status": 402,
+          "body": {
+            "error": {
+              "type": "card_error",
+              "code": "card_declined",
+              "decline_code": "insufficient_funds",
+              "message": "Your card was declined.",
+              "param": "payment_method"
+            }
+          },
+          "headers": {
+            "Request-Id": "req_2"
+          }
+        }
+      ],
+      "outcome": {
+        "error": "StripeError",
+        "message": "Your card was declined.",
+        "status_code": 402,
+        "error_type": "card_error",
+        "code": "card_declined",
+        "param": "payment_method",
+        "decline_code": "insufficient_funds",
+        "request_id": "req_2",
+        "payload": {
+          "error": {
+            "type": "card_error",
+            "code": "card_declined",
+            "decline_code": "insufficient_funds",
+            "message": "Your card was declined.",
+            "param": "payment_method"
+          }
+        }
+      },
+      "sent": [
+        [
+          "GET",
+          "/v1/customers/cus_1",
+          {
+            "authorization": "Bearer sk_test_fixture",
+            "stripe-version": "2026-07-29.dahlia",
+            "accept": "application/json",
+            "idempotency-key": null,
+            "content-type": null,
+            "stripe-account": "acct_1"
+          },
+          ""
+        ]
+      ]
+    },
+    {
+      "resource": "customers",
+      "verb": "retrieve",
+      "arguments": {
+        "id": "cus_1"
+      },
+      "replies": [
+        {
+          "status": 400,
+          "body": {
+            "error": {
+              "message": "",
+              "type": 5
+            }
+          },
+          "headers": {}
+        }
+      ],
+      "outcome": {
+        "error": "StripeError",
+        "message": "Stripe request failed (400)",
+        "status_code": 400,
+        "error_type": "5",
+        "code": "",
+        "param": "",
+        "decline_code": "",
+        "request_id": "",
+        "payload": {
+          "error": {
+            "message": "",
+            "type": 5
+          }
+        }
+      },
+      "sent": [
+        [
+          "GET",
+          "/v1/customers/cus_1",
+          {
+            "authorization": "Bearer sk_test_fixture",
+            "stripe-version": "2026-07-29.dahlia",
+            "accept": "application/json",
+            "idempotency-key": null,
+            "content-type": null,
+            "stripe-account": "acct_1"
+          },
+          ""
+        ]
+      ]
+    },
+    {
+      "resource": "customers",
+      "verb": "retrieve",
+      "arguments": {
+        "id": "cus_1"
+      },
+      "replies": [
+        {
+          "status": 401,
+          "body": {
+            "error": "nope"
+          },
+          "headers": {}
+        }
+      ],
+      "outcome": {
+        "error": "StripeError",
+        "message": "Stripe request failed (401)",
+        "status_code": 401,
+        "error_type": "",
+        "code": "",
+        "param": "",
+        "decline_code": "",
+        "request_id": "",
+        "payload": {
+          "error": "nope"
+        }
+      },
+      "sent": [
+        [
+          "GET",
+          "/v1/customers/cus_1",
+          {
+            "authorization": "Bearer sk_test_fixture",
+            "stripe-version": "2026-07-29.dahlia",
+            "accept": "application/json",
+            "idempotency-key": null,
+            "content-type": null,
+            "stripe-account": "acct_1"
+          },
+          ""
+        ]
+      ]
+    },
+    {
+      "resource": "customers",
+      "verb": "retrieve",
+      "arguments": {
+        "id": "cus_1"
+      },
+      "replies": [
+        {
+          "status": 502,
+          "body": "<html>bad gateway</html>",
+          "headers": {}
+        }
+      ],
+      "outcome": {
+        "error": "StripeError",
+        "message": "Stripe request failed (502)",
+        "status_code": 502,
+        "error_type": "",
+        "code": "",
+        "param": "",
+        "decline_code": "",
+        "request_id": "",
+        "payload": {}
+      },
+      "sent": [
+        [
+          "GET",
+          "/v1/customers/cus_1",
+          {
+            "authorization": "Bearer sk_test_fixture",
+            "stripe-version": "2026-07-29.dahlia",
+            "accept": "application/json",
+            "idempotency-key": null,
+            "content-type": null,
+            "stripe-account": "acct_1"
+          },
+          ""
+        ]
+      ]
+    },
+    {
+      "resource": "customers",
+      "verb": "retrieve",
+      "arguments": {
+        "id": "cus_1"
+      },
+      "replies": [
+        {
+          "status": 500,
+          "body": [
+            1
+          ],
+          "headers": {}
+        }
+      ],
+      "outcome": {
+        "error": "StripeError",
+        "message": "Stripe request failed (500)",
+        "status_code": 500,
+        "error_type": "",
+        "code": "",
+        "param": "",
+        "decline_code": "",
+        "request_id": "",
+        "payload": {}
+      },
+      "sent": [
+        [
+          "GET",
+          "/v1/customers/cus_1",
+          {
+            "authorization": "Bearer sk_test_fixture",
+            "stripe-version": "2026-07-29.dahlia",
+            "accept": "application/json",
+            "idempotency-key": null,
+            "content-type": null,
+            "stripe-account": "acct_1"
+          },
+          ""
+        ]
+      ]
+    },
+    {
+      "resource": "",
+      "verb": "request",
+      "arguments": {
+        "method": "POST",
+        "path": "/v1/payment_intents/pi_1/capture",
+        "data": {
+          "amount_to_capture": 5
+        },
+        "idempotency_key": "cap"
+      },
+      "replies": [
+        {
+          "status": 200,
+          "body": {
+            "id": "pi_1",
+            "object": "payment_intent",
+            "amount": 1990,
+            "amount_received": 0,
+            "currency": "brl",
+            "status": "requires_payment_method",
+            "client_secret": "pi_1_secret_fixture",
+            "customer": "cus_1",
+            "latest_charge": null,
+            "metadata": {},
+            "capture_method": "automatic"
+          },
+          "headers": {}
+        }
+      ],
+      "outcome": {
+        "ok": {
+          "id": "pi_1",
+          "object": "payment_intent",
+          "amount": 1990,
+          "amount_received": 0,
+          "currency": "brl",
+          "status": "requires_payment_method",
+          "client_secret": "pi_1_secret_fixture",
+          "customer": "cus_1",
+          "latest_charge": null,
+          "metadata": {},
+          "capture_method": "automatic"
+        }
+      },
+      "sent": [
+        [
+          "POST",
+          "/v1/payment_intents/pi_1/capture",
+          {
+            "authorization": "Bearer sk_test_fixture",
+            "stripe-version": "2026-07-29.dahlia",
+            "accept": "application/json",
+            "idempotency-key": "cap",
+            "content-type": "application/x-www-form-urlencoded",
+            "stripe-account": "acct_1"
+          },
+          "amount_to_capture=5"
+        ]
+      ]
+    },
+    {
+      "resource": "",
+      "verb": "request",
+      "arguments": {
+        "method": "GET",
+        "path": "/v1/balance",
+        "idempotency_key": "ignored"
+      },
+      "replies": [
+        {
+          "status": 200,
+          "body": [
+            1,
+            2
+          ],
+          "headers": {}
+        }
+      ],
+      "outcome": {
+        "ok": {
+          "data": [
+            1,
+            2
+          ]
+        }
+      },
+      "sent": [
+        [
+          "GET",
+          "/v1/balance",
+          {
+            "authorization": "Bearer sk_test_fixture",
+            "stripe-version": "2026-07-29.dahlia",
+            "accept": "application/json",
+            "idempotency-key": null,
+            "content-type": null,
+            "stripe-account": "acct_1"
+          },
+          ""
+        ]
+      ]
+    },
+    {
+      "resource": "",
+      "verb": "request",
+      "arguments": {
+        "method": "GET",
+        "path": "/v1/balance"
+      },
+      "replies": [
+        {
+          "status": 200,
+          "body": "plain",
+          "headers": {}
+        }
+      ],
+      "outcome": {
+        "ok": {}
+      },
+      "sent": [
+        [
+          "GET",
+          "/v1/balance",
+          {
+            "authorization": "Bearer sk_test_fixture",
+            "stripe-version": "2026-07-29.dahlia",
+            "accept": "application/json",
+            "idempotency-key": null,
+            "content-type": null,
+            "stripe-account": "acct_1"
+          },
+          ""
+        ]
+      ]
+    },
+    {
+      "resource": "",
+      "verb": "request",
+      "arguments": {
+        "method": "DELETE",
+        "path": "/v1/x",
+        "params": {
+          "a": [
+            1
+          ]
+        },
+        "idempotency_key": "k"
+      },
+      "replies": [
+        {
+          "status": 200,
+          "body": {},
+          "headers": {}
+        }
+      ],
+      "outcome": {
+        "ok": {}
+      },
+      "sent": [
+        [
+          "DELETE",
+          "/v1/x?a%5B0%5D=1",
+          {
+            "authorization": "Bearer sk_test_fixture",
+            "stripe-version": "2026-07-29.dahlia",
+            "accept": "application/json",
+            "idempotency-key": "k",
+            "content-type": null,
+            "stripe-account": "acct_1"
+          },
+          ""
+        ]
+      ]
+    }
+  ],
+  "bugs": {
+    "calls": [
+      {
+        "resource": "payment_intents",
+        "verb": "retrieve",
+        "arguments": {
+          "id": "pi_1",
+          "params": {
+            "expand": [
+              "customer"
+            ]
+          }
+        },
+        "replies": [
+          {
+            "status": 200,
+            "body": {
+              "id": "pi_1",
+              "object": "payment_intent",
+              "amount": 1990,
+              "amount_received": 0,
+              "currency": "brl",
+              "status": "requires_payment_method",
+              "client_secret": "pi_1_secret_fixture",
+              "customer": {
+                "id": "cus_1",
+                "object": "customer",
+                "livemode": false,
+                "email": " ana@example.com ",
+                "name": null,
+                "created": 1737052800,
+                "metadata": {
+                  "order": " 1042 "
+                },
+                "balance": 0,
+                "address": {
+                  "city": "Teresina"
+                }
+              },
+              "latest_charge": null,
+              "metadata": {},
+              "capture_method": "automatic"
+            },
+            "headers": {}
+          }
+        ],
+        "outcome": {
+          "error": "ValidationError",
+          "fields": [
+            [
+              "customer"
+            ]
+          ]
+        },
+        "sent": [
+          [
+            "GET",
+            "/v1/payment_intents/pi_1?expand%5B0%5D=customer",
+            {
+              "authorization": "Bearer sk_test_fixture",
+              "stripe-version": "2026-07-29.dahlia",
+              "accept": "application/json",
+              "idempotency-key": null,
+              "content-type": null,
+              "stripe-account": "acct_1"
+            },
+            ""
+          ]
+        ]
+      },
+      {
+        "resource": "refunds",
+        "verb": "retrieve",
+        "arguments": {
+          "id": "re_1"
+        },
+        "replies": [
+          {
+            "status": 200,
+            "body": {
+              "id": "refund_1",
+              "object": "refund",
+              "status": null
+            },
+            "headers": {}
+          }
+        ],
+        "outcome": {
+          "error": "ValidationError",
+          "fields": [
+            [
+              "status"
+            ]
+          ]
+        },
+        "sent": [
+          [
+            "GET",
+            "/v1/refunds/re_1",
+            {
+              "authorization": "Bearer sk_test_fixture",
+              "stripe-version": "2026-07-29.dahlia",
+              "accept": "application/json",
+              "idempotency-key": null,
+              "content-type": null,
+              "stripe-account": "acct_1"
+            },
+            ""
+          ]
+        ]
+      },
+      {
+        "resource": "checkout_sessions",
+        "verb": "retrieve",
+        "arguments": {
+          "id": "cs_1"
+        },
+        "replies": [
+          {
+            "status": 200,
+            "body": {
+              "id": "checkout.session_1",
+              "object": "checkout.session",
+              "status": null,
+              "metadata": null
+            },
+            "headers": {}
+          }
+        ],
+        "outcome": {
+          "error": "ValidationError",
+          "fields": [
+            [
+              "metadata"
+            ],
+            [
+              "status"
+            ]
+          ]
+        },
+        "sent": [
+          [
+            "GET",
+            "/v1/checkout/sessions/cs_1",
+            {
+              "authorization": "Bearer sk_test_fixture",
+              "stripe-version": "2026-07-29.dahlia",
+              "accept": "application/json",
+              "idempotency-key": null,
+              "content-type": null,
+              "stripe-account": "acct_1"
+            },
+            ""
+          ]
+        ]
+      },
+      {
+        "resource": "customers",
+        "verb": "retrieve",
+        "arguments": {
+          "id": "cus_1"
+        },
+        "replies": [
+          {
+            "status": 400,
+            "body": {
+              "error": {
+                "type": "api_error",
+                "code": null,
+                "param": null,
+                "message": "x"
+              }
+            },
+            "headers": {}
+          }
+        ],
+        "outcome": {
+          "error": "StripeError",
+          "message": "x",
+          "status_code": 400,
+          "error_type": "api_error",
+          "code": "None",
+          "param": "None",
+          "decline_code": "",
+          "request_id": "",
+          "payload": {
+            "error": {
+              "type": "api_error",
+              "code": null,
+              "param": null,
+              "message": "x"
+            }
+          }
+        },
+        "sent": [
+          [
+            "GET",
+            "/v1/customers/cus_1",
+            {
+              "authorization": "Bearer sk_test_fixture",
+              "stripe-version": "2026-07-29.dahlia",
+              "accept": "application/json",
+              "idempotency-key": null,
+              "content-type": null,
+              "stripe-account": "acct_1"
+            },
+            ""
+          ]
+        ]
+      }
+    ],
+    "null_event": [
+      "None",
+      "None"
+    ],
+    "ugx": 5
+  }
+}

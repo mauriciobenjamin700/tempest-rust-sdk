@@ -26,6 +26,20 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
 
 ### Adicionado
 
+- `integrations::payment` (D121): o contrato canônico de pagamento. Cobrança Pix
+  (`PixProvider`, `PixCharge`), estorno idempotente (`PixRefundProvider`),
+  cartão (`CardProvider`), webhook (`PixWebhookProvider`), migração gradual de
+  provedor (`PixProviderRouter`) e a confirmação que autoriza liberar o pedido
+  (`confirm_pix_payment`). Exceções `PixRefundExceedsBalanceException` e
+  `PixRefundReferenceConflictException`. O contrato de payout continua no mesmo
+  caminho.
+- `integrations::payment::stripe` (D122, feature `http`): `StripeClient` com nove
+  recursos, chave de idempotência em toda escrita e paginação; `to_minor_units`
+  e `from_minor_units` para qualquer moeda; webhook verificado pelo extrator
+  `StripeWebhookEvent` (com `api`) e os 265 tipos de evento em `StripeEvent`.
+- `decimal::Decimal`, sempre compilado: o `GridDecimal` do `geo` saiu de lá e
+  continua exportado com o nome antigo.
+- `http_client::form_encode`: corpo aninhado em notação de colchetes.
 - `integrations::scraping::apify` (D117), feature `http`: execução síncrona de
   qualquer actor (`ApifyClient`, `ApifyClientProtocol`, `apify_http_client`,
   `ApifyHttpClientOptions`, `normalize_actor_id`), o scraper do Instagram

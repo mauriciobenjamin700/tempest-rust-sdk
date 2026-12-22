@@ -232,7 +232,10 @@ Google Places (`GooglePlacesClient`) e o scraper do Google Maps
 numa pasta do Drive por conta de serviço (`GoogleDriveUploadStorage`); e, com
 `http`, `integrations::scraping::apify` (D117: `ApifyClient`,
 `InstagramApifyScraper`) e `integrations::social::linkedin` (D118:
-`LinkedInOAuthClient`, `LinkedInClient`).
+`LinkedInOAuthClient`, `LinkedInClient`); e o contrato de pagamento em
+`integrations::payment` (D121: `PixProvider`, `PixRefundProvider`,
+`CardProvider`, `PixProviderRouter`, `confirm_pix_payment`), sempre compilado,
+com `integrations::payment::stripe` (D122: `StripeClient`) atrás de `http`.
 
 ## 0.10.0 — IA
 

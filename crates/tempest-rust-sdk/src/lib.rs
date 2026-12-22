@@ -46,7 +46,8 @@
 //! always compiled, the ledger behind `db` and the router behind `api`
 //! too. The canonical payment contract (Pix charge, refund, card, payout,
 //! provider rollout, settlement check) lives under
-//! `tempest_rust_sdk::integrations::payment`, always compiled,
+//! `tempest_rust_sdk::integrations::payment`, always compiled, with Stripe
+//! in its `stripe` module behind `http`,
 //! and `PixKeyType` under `tempest_rust_sdk::pix`. `.xlsx` writing
 //! (`SheetWriter`) lives under `tempest_rust_sdk::spreadsheet`, behind
 //! `spreadsheet`; its number formats and theme always compile. Data-subject
@@ -100,6 +101,7 @@ pub mod controllers;
 pub mod core;
 #[cfg(feature = "db")]
 pub mod db;
+pub mod decimal;
 #[cfg(feature = "email")]
 pub mod email;
 mod encoding;
@@ -746,6 +748,14 @@ mod docs_examples {
     #[cfg(feature = "api")]
     #[doc = include_str!("../../../docs/payment.en.md")]
     struct PaymentEnUs;
+
+    #[cfg(all(feature = "http", feature = "api"))]
+    #[doc = include_str!("../../../docs/stripe.md")]
+    struct StripePtBr;
+
+    #[cfg(all(feature = "http", feature = "api"))]
+    #[doc = include_str!("../../../docs/stripe.en.md")]
+    struct StripeEnUs;
 }
 
 #[cfg(test)]

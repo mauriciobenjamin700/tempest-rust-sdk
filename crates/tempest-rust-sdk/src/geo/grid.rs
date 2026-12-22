@@ -10,8 +10,8 @@ use std::fmt;
 use serde::Serialize;
 use serde_json::{Map, Value};
 
-use super::decimal::GridDecimal;
 use super::schemas::{BoundingBox, Coordinate};
+use crate::decimal::Decimal as GridDecimal;
 use crate::schemas::Loc;
 use crate::schemas::input::{
     FromInput, InputErrors, InputKind, Schema, SchemaField, SchemaFields, field_loc, not_an_object,
