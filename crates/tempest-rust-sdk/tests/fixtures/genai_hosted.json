@@ -1,0 +1,4975 @@
+{
+  "constants": {
+    "urls": [
+      "https://api.anthropic.com",
+      "https://api.openai.com/v1",
+      "https://api.deepseek.com",
+      "https://generativelanguage.googleapis.com/v1beta/openai"
+    ],
+    "models": [
+      "claude-opus-5-5",
+      "deepseek-flash"
+    ],
+    "anthropic": [
+      "anthropic",
+      "2023-06-01",
+      16000
+    ],
+    "stop_reasons": [
+      [
+        [
+          "end_turn",
+          "end"
+        ],
+        [
+          "stop_sequence",
+          "end"
+        ],
+        [
+          "max_tokens",
+          "max_tokens"
+        ],
+        [
+          "refusal",
+          "refusal"
+        ],
+        [
+          "tool_use",
+          "tool_use"
+        ]
+      ],
+      [
+        [
+          "stop",
+          "end"
+        ],
+        [
+          "length",
+          "max_tokens"
+        ],
+        [
+          "content_filter",
+          "refusal"
+        ],
+        [
+          "tool_calls",
+          "tool_use"
+        ]
+      ]
+    ],
+    "providers": [
+      "anthropic",
+      "openai",
+      "google",
+      "deepseek"
+    ],
+    "prefixes": [
+      [
+        "claude-",
+        "anthropic"
+      ],
+      [
+        "gpt-",
+        "openai"
+      ],
+      [
+        "chatgpt-",
+        "openai"
+      ],
+      [
+        "o1",
+        "openai"
+      ],
+      [
+        "o3",
+        "openai"
+      ],
+      [
+        "o4",
+        "openai"
+      ],
+      [
+        "gemini-",
+        "google"
+      ],
+      [
+        "deepseek-",
+        "deepseek"
+      ]
+    ],
+    "google_effort": [
+      [
+        "low",
+        "low"
+      ],
+      [
+        "medium",
+        "medium"
+      ],
+      [
+        "high",
+        "high"
+      ],
+      [
+        "xhigh",
+        "high"
+      ],
+      [
+        "max",
+        "high"
+      ]
+    ],
+    "openai_max_tokens_field": "max_completion_tokens"
+  },
+  "resolved": [
+    [
+      "claude-x",
+      {
+        "ok": "anthropic"
+      }
+    ],
+    [
+      " GPT-5 ",
+      {
+        "ok": "openai"
+      }
+    ],
+    [
+      "chatgpt-4o",
+      {
+        "ok": "openai"
+      }
+    ],
+    [
+      "o1-mini",
+      {
+        "ok": "openai"
+      }
+    ],
+    [
+      "o3",
+      {
+        "ok": "openai"
+      }
+    ],
+    [
+      "o4-mini",
+      {
+        "ok": "openai"
+      }
+    ],
+    [
+      "gemini-pro",
+      {
+        "ok": "google"
+      }
+    ],
+    [
+      "DeepSeek-chat",
+      {
+        "ok": "deepseek"
+      }
+    ],
+    [
+      "llama",
+      {
+        "error": "cannot tell the provider of model 'llama' from its id; pass provider= explicitly (anthropic, openai, google, deepseek)."
+      }
+    ],
+    [
+      "",
+      {
+        "error": "cannot tell the provider of model '' from its id; pass provider= explicitly (anthropic, openai, google, deepseek)."
+      }
+    ],
+    [
+      "o2'",
+      {
+        "error": "cannot tell the provider of model \"o2'\" from its id; pass provider= explicitly (anthropic, openai, google, deepseek)."
+      }
+    ]
+  ],
+  "documents": [
+    [
+      "anthropic",
+      true
+    ],
+    [
+      "openai",
+      true
+    ],
+    [
+      "google",
+      false
+    ],
+    [
+      "deepseek",
+      false
+    ],
+    [
+      "OpenAI",
+      false
+    ],
+    [
+      "",
+      false
+    ]
+  ],
+  "translated": {
+    "messages": [
+      [
+        [
+          {
+            "role": "system",
+            "content": "Be brief."
+          },
+          {
+            "role": "user",
+            "content": "Olá, ção?"
+          }
+        ],
+        {
+          "ok": [
+            "Be brief.",
+            [
+              {
+                "role": "user",
+                "content": "Olá, ção?"
+              }
+            ]
+          ]
+        }
+      ],
+      [
+        [],
+        {
+          "ok": [
+            null,
+            []
+          ]
+        }
+      ],
+      [
+        [
+          {
+            "role": "system",
+            "content": ""
+          },
+          {
+            "role": "user",
+            "content": "x"
+          }
+        ],
+        {
+          "ok": [
+            null,
+            [
+              {
+                "role": "user",
+                "content": "x"
+              }
+            ]
+          ]
+        }
+      ],
+      [
+        [
+          {
+            "role": "system",
+            "content": "a"
+          },
+          {
+            "role": "user",
+            "content": "x"
+          },
+          {
+            "role": "system",
+            "content": "b"
+          }
+        ],
+        {
+          "ok": [
+            "a\n\nb",
+            [
+              {
+                "role": "user",
+                "content": "x"
+              }
+            ]
+          ]
+        }
+      ],
+      [
+        [
+          {
+            "role": "user",
+            "content": "weather?"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "a",
+                "type": "function",
+                "function": {
+                  "name": "weather",
+                  "arguments": {
+                    "city": "São Paulo"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "sunny",
+            "tool_call_id": "a",
+            "name": "weather"
+          },
+          {
+            "role": "assistant",
+            "content": "And",
+            "tool_calls": [
+              {
+                "function": {
+                  "name": "weather",
+                  "arguments": "{\"city\": \"X\"}"
+                }
+              },
+              {
+                "id": "b",
+                "function": {
+                  "name": "weather",
+                  "arguments": {}
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "rain"
+          }
+        ],
+        {
+          "ok": [
+            null,
+            [
+              {
+                "role": "user",
+                "content": "weather?"
+              },
+              {
+                "role": "assistant",
+                "content": [
+                  {
+                    "type": "tool_use",
+                    "id": "a",
+                    "name": "weather",
+                    "input": {
+                      "city": "São Paulo"
+                    }
+                  }
+                ]
+              },
+              {
+                "role": "user",
+                "content": [
+                  {
+                    "type": "tool_result",
+                    "tool_use_id": "a",
+                    "content": "sunny"
+                  }
+                ]
+              },
+              {
+                "role": "assistant",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "And"
+                  },
+                  {
+                    "type": "tool_use",
+                    "id": "call_1",
+                    "name": "weather",
+                    "input": {
+                      "city": "X"
+                    }
+                  },
+                  {
+                    "type": "tool_use",
+                    "id": "b",
+                    "name": "weather",
+                    "input": {}
+                  }
+                ]
+              },
+              {
+                "role": "user",
+                "content": [
+                  {
+                    "type": "tool_result",
+                    "tool_use_id": "call_1",
+                    "content": "rain"
+                  }
+                ]
+              }
+            ]
+          ]
+        }
+      ],
+      [
+        [
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "1",
+                "function": {
+                  "name": "weather",
+                  "arguments": "{"
+                }
+              },
+              {
+                "id": "2",
+                "function": {
+                  "name": "weather",
+                  "arguments": "[1]"
+                }
+              },
+              {
+                "id": "",
+                "function": {
+                  "name": "weather",
+                  "arguments": " "
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "tool_call_id": "2",
+            "content": "two"
+          },
+          {
+            "role": "tool",
+            "content": "one"
+          },
+          {
+            "role": "tool",
+            "content": "three"
+          },
+          {
+            "role": "tool",
+            "content": "nobody asked"
+          },
+          {
+            "role": "user",
+            "content": "ok"
+          },
+          {
+            "role": "tool",
+            "tool_call_id": "z",
+            "content": [
+              {
+                "type": "text",
+                "text": "p"
+              },
+              {
+                "type": "text",
+                "text": "q"
+              }
+            ]
+          }
+        ],
+        {
+          "ok": [
+            null,
+            [
+              {
+                "role": "assistant",
+                "content": [
+                  {
+                    "type": "tool_use",
+                    "id": "1",
+                    "name": "weather",
+                    "input": {}
+                  },
+                  {
+                    "type": "tool_use",
+                    "id": "2",
+                    "name": "weather",
+                    "input": {}
+                  },
+                  {
+                    "type": "tool_use",
+                    "id": "call_1",
+                    "name": "weather",
+                    "input": {}
+                  }
+                ]
+              },
+              {
+                "role": "user",
+                "content": [
+                  {
+                    "type": "tool_result",
+                    "tool_use_id": "2",
+                    "content": "two"
+                  },
+                  {
+                    "type": "tool_result",
+                    "tool_use_id": "1",
+                    "content": "one"
+                  },
+                  {
+                    "type": "tool_result",
+                    "tool_use_id": "call_1",
+                    "content": "three"
+                  },
+                  {
+                    "type": "tool_result",
+                    "tool_use_id": "call_2",
+                    "content": "nobody asked"
+                  }
+                ]
+              },
+              {
+                "role": "user",
+                "content": "ok"
+              },
+              {
+                "role": "user",
+                "content": [
+                  {
+                    "type": "tool_result",
+                    "tool_use_id": "z",
+                    "content": "pq"
+                  }
+                ]
+              }
+            ]
+          ]
+        }
+      ],
+      [
+        [
+          {
+            "role": "user",
+            "content": [
+              {
+                "type": "text",
+                "text": "look"
+              },
+              {
+                "type": "image_url",
+                "image_url": {
+                  "url": "data:image/png;base64,iVBORw0="
+                }
+              },
+              {
+                "type": "image_url",
+                "image_url": {
+                  "url": "https://x.example.com/a.png"
+                }
+              }
+            ]
+          }
+        ],
+        {
+          "ok": [
+            null,
+            [
+              {
+                "role": "user",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "look"
+                  },
+                  {
+                    "type": "image",
+                    "source": {
+                      "type": "base64",
+                      "media_type": "image/png",
+                      "data": "iVBORw0="
+                    }
+                  },
+                  {
+                    "type": "image",
+                    "source": {
+                      "type": "url",
+                      "url": "https://x.example.com/a.png"
+                    }
+                  }
+                ]
+              }
+            ]
+          ]
+        }
+      ],
+      [
+        [
+          {
+            "role": "user",
+            "content": [
+              {
+                "type": "text",
+                "text": "read"
+              },
+              {
+                "type": "file",
+                "file": {
+                  "filename": "nf.pdf",
+                  "file_data": "data:application/pdf;base64,JVBERi0="
+                }
+              }
+            ]
+          }
+        ],
+        {
+          "ok": [
+            null,
+            [
+              {
+                "role": "user",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "read"
+                  },
+                  {
+                    "type": "document",
+                    "source": {
+                      "type": "base64",
+                      "media_type": "application/pdf",
+                      "data": "JVBERi0="
+                    },
+                    "title": "nf.pdf"
+                  }
+                ]
+              }
+            ]
+          ]
+        }
+      ],
+      [
+        [
+          {
+            "role": "user",
+            "content": [
+              {
+                "type": "text",
+                "text": "a"
+              },
+              {
+                "type": "text",
+                "text": "b",
+                "cache_control": {}
+              }
+            ]
+          }
+        ],
+        {
+          "ok": [
+            null,
+            [
+              {
+                "role": "user",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "a"
+                  },
+                  {
+                    "type": "text",
+                    "text": "b",
+                    "cache_control": {}
+                  }
+                ]
+              }
+            ]
+          ]
+        }
+      ],
+      [
+        [
+          {
+            "role": "user",
+            "content": [
+              {
+                "text": "no type"
+              },
+              {
+                "type": "text",
+                "text": "b"
+              }
+            ]
+          }
+        ],
+        {
+          "ok": [
+            null,
+            [
+              {
+                "role": "user",
+                "content": "b"
+              }
+            ]
+          ]
+        }
+      ],
+      [
+        [
+          {
+            "role": "user",
+            "content": [
+              {
+                "type": "image_url",
+                "image_url": "data:image/png;base64,iVBORw0="
+              }
+            ]
+          }
+        ],
+        {
+          "ok": [
+            null,
+            [
+              {
+                "role": "user",
+                "content": [
+                  {
+                    "type": "image",
+                    "source": {
+                      "type": "base64",
+                      "media_type": "image/png",
+                      "data": "iVBORw0="
+                    }
+                  }
+                ]
+              }
+            ]
+          ]
+        }
+      ],
+      [
+        [
+          {
+            "role": "user",
+            "content": [
+              {
+                "type": "image_url",
+                "image_url": {
+                  "url": ""
+                }
+              }
+            ]
+          }
+        ],
+        {
+          "error": "image_url part without a url"
+        }
+      ],
+      [
+        [
+          {
+            "role": "user",
+            "content": [
+              {
+                "type": "image_url",
+                "image_url": {
+                  "url": "data:image/png,abc"
+                }
+              }
+            ]
+          }
+        ],
+        {
+          "error": "image data URL must be base64-encoded"
+        }
+      ],
+      [
+        [
+          {
+            "role": "user",
+            "content": [
+              {
+                "type": "image_url",
+                "image_url": {
+                  "url": "data:image/png;charset=x;base64,abc"
+                }
+              }
+            ]
+          }
+        ],
+        {
+          "error": "image data URL must be base64-encoded"
+        }
+      ],
+      [
+        [
+          {
+            "role": "user",
+            "content": [
+              {
+                "type": "image_url",
+                "image_url": {
+                  "url": "data:image/png;base64,"
+                }
+              }
+            ]
+          }
+        ],
+        {
+          "error": "image data URL must be base64-encoded"
+        }
+      ],
+      [
+        [
+          {
+            "role": "user",
+            "content": [
+              {
+                "type": "file",
+                "file": {
+                  "file_id": "f1"
+                }
+              }
+            ]
+          }
+        ],
+        {
+          "error": "file part without file_data; Anthropic cannot read an OpenAI file_id. Build the part with document_part(bytes)."
+        }
+      ],
+      [
+        [
+          {
+            "role": "user",
+            "content": [
+              {
+                "type": "file",
+                "file": {
+                  "file_data": "https://x.example.com/a.pdf"
+                }
+              }
+            ]
+          }
+        ],
+        {
+          "error": "file_data must be a data:<media_type>;base64 URL"
+        }
+      ],
+      [
+        [
+          {
+            "role": "user",
+            "content": [
+              {
+                "type": "file",
+                "file": {
+                  "file_data": "data:application/pdf;base64"
+                }
+              }
+            ]
+          }
+        ],
+        {
+          "error": "file_data URL must be base64-encoded"
+        }
+      ]
+    ],
+    "tools": [
+      [
+        {
+          "type": "function",
+          "function": {
+            "name": "weather",
+            "description": "The weather.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "city": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "city"
+              ]
+            }
+          }
+        },
+        {
+          "name": "weather",
+          "description": "The weather.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "city": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "city"
+            ]
+          }
+        },
+        {
+          "name": "kept",
+          "input_schema": {
+            "type": "object"
+          },
+          "cache_control": {
+            "type": "ephemeral"
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "bare",
+            "description": "",
+            "parameters": {}
+          }
+        },
+        {}
+      ],
+      [
+        {
+          "name": "weather",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "city": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "city"
+            ]
+          },
+          "description": "The weather."
+        },
+        {
+          "name": "weather",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "city": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "city"
+            ]
+          },
+          "description": "The weather."
+        },
+        {
+          "name": "kept",
+          "input_schema": {
+            "type": "object"
+          },
+          "cache_control": {
+            "type": "ephemeral"
+          }
+        },
+        {
+          "name": "bare",
+          "input_schema": {
+            "type": "object",
+            "properties": {}
+          }
+        },
+        {
+          "name": "",
+          "input_schema": {
+            "type": "object",
+            "properties": {}
+          }
+        }
+      ]
+    ],
+    "usage": [
+      [
+        null,
+        null
+      ],
+      [
+        {},
+        {
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "total_tokens": 0,
+          "cache_hit_tokens": 0,
+          "cache_write_tokens": 0
+        }
+      ],
+      [
+        [],
+        null
+      ],
+      [
+        {
+          "input_tokens": 3,
+          "output_tokens": 4
+        },
+        {
+          "input_tokens": 3,
+          "output_tokens": 4,
+          "total_tokens": 7,
+          "cache_hit_tokens": 0,
+          "cache_write_tokens": 0
+        }
+      ],
+      [
+        {
+          "input_tokens": 3,
+          "output_tokens": 4,
+          "cache_creation_input_tokens": 5,
+          "cache_read_input_tokens": 6,
+          "service_tier": "standard"
+        },
+        {
+          "input_tokens": 14,
+          "output_tokens": 4,
+          "total_tokens": 18,
+          "cache_hit_tokens": 6,
+          "cache_write_tokens": 5
+        }
+      ],
+      [
+        {
+          "input_tokens": null,
+          "output_tokens": 2,
+          "cache_read_input_tokens": null
+        },
+        {
+          "input_tokens": 0,
+          "output_tokens": 2,
+          "total_tokens": 2,
+          "cache_hit_tokens": 0,
+          "cache_write_tokens": 0
+        }
+      ]
+    ]
+  },
+  "built": [
+    [
+      {
+        "model": "claude-x"
+      },
+      {
+        "ok": {
+          "class": "AnthropicGenerator",
+          "retry_statuses": [
+            429,
+            500,
+            502,
+            503,
+            504,
+            529
+          ],
+          "retry_on_read_timeout": false,
+          "model": "claude-x",
+          "base_url": "https://api.anthropic.com",
+          "timeout": 120.0,
+          "max_tokens": 16000
+        }
+      }
+    ],
+    [
+      {
+        "model": "gpt-x"
+      },
+      {
+        "ok": {
+          "class": "OpenAICompatGenerator",
+          "retry_statuses": [
+            429,
+            500,
+            502,
+            503,
+            504
+          ],
+          "retry_on_read_timeout": false,
+          "model": "gpt-x",
+          "base_url": "https://api.openai.com/v1",
+          "timeout": 120.0,
+          "provider": "openai",
+          "max_tokens_field": "max_completion_tokens",
+          "structured_output": "json_schema",
+          "effort_field": "reasoning_effort",
+          "effort_values": {},
+          "accepts_documents": true
+        }
+      }
+    ],
+    [
+      {
+        "model": "gemini-x",
+        "timeout": 5.0
+      },
+      {
+        "ok": {
+          "class": "OpenAICompatGenerator",
+          "retry_statuses": [
+            429,
+            500,
+            502,
+            503,
+            504
+          ],
+          "retry_on_read_timeout": false,
+          "model": "gemini-x",
+          "base_url": "https://generativelanguage.googleapis.com/v1beta/openai",
+          "timeout": 5.0,
+          "provider": "google",
+          "max_tokens_field": "max_tokens",
+          "structured_output": "json_schema",
+          "effort_field": "reasoning_effort",
+          "effort_values": {
+            "low": "low",
+            "medium": "medium",
+            "high": "high",
+            "xhigh": "high",
+            "max": "high"
+          },
+          "accepts_documents": false
+        }
+      }
+    ],
+    [
+      {
+        "model": "deepseek-x"
+      },
+      {
+        "ok": {
+          "class": "OpenAICompatGenerator",
+          "retry_statuses": [
+            429,
+            500,
+            502,
+            503,
+            504
+          ],
+          "retry_on_read_timeout": false,
+          "model": "deepseek-x",
+          "base_url": "https://api.deepseek.com",
+          "timeout": 120.0,
+          "provider": "deepseek",
+          "max_tokens_field": "max_tokens",
+          "structured_output": "json_object",
+          "effort_field": null,
+          "effort_values": {},
+          "accepts_documents": false
+        }
+      }
+    ],
+    [
+      {
+        "model": "own",
+        "provider": "openai",
+        "base_url": "http://own.local/"
+      },
+      {
+        "ok": {
+          "class": "OpenAICompatGenerator",
+          "retry_statuses": [
+            429,
+            500,
+            502,
+            503,
+            504
+          ],
+          "retry_on_read_timeout": false,
+          "model": "own",
+          "base_url": "http://own.local",
+          "timeout": 120.0,
+          "provider": "openai",
+          "max_tokens_field": "max_completion_tokens",
+          "structured_output": "json_schema",
+          "effort_field": "reasoning_effort",
+          "effort_values": {},
+          "accepts_documents": true
+        }
+      }
+    ],
+    [
+      {
+        "model": "own",
+        "provider": "anthropic",
+        "base_url": ""
+      },
+      {
+        "ok": {
+          "class": "AnthropicGenerator",
+          "retry_statuses": [
+            429,
+            500,
+            502,
+            503,
+            504,
+            529
+          ],
+          "retry_on_read_timeout": false,
+          "model": "own",
+          "base_url": "https://api.anthropic.com",
+          "timeout": 120.0,
+          "max_tokens": 16000
+        }
+      }
+    ],
+    [
+      {
+        "model": "own"
+      },
+      {
+        "error": "cannot tell the provider of model 'own' from its id; pass provider= explicitly (anthropic, openai, google, deepseek)."
+      }
+    ],
+    [
+      {
+        "model": "claude-x",
+        "api_key": ""
+      },
+      {
+        "error": "AnthropicGenerator requires an api_key; it was empty. Read it from settings/environment at construction time."
+      }
+    ],
+    [
+      {
+        "model": "gpt-x",
+        "api_key": ""
+      },
+      {
+        "error": "OpenAICompatGenerator requires an api_key; it was empty. Read it from settings/environment at construction time."
+      }
+    ]
+  ],
+  "embedder_without_key": {
+    "error": "OpenAICompatEmbedder requires an api_key; it was empty."
+  },
+  "calls": {
+    "anthropic": [
+      {
+        "name": "chat",
+        "call": "chat_with_usage",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Be brief."
+          },
+          {
+            "role": "user",
+            "content": "Olá, ção?"
+          }
+        ],
+        "replies": [
+          {
+            "status": 200,
+            "body": "{\"type\": \"message\", \"content\": [{\"type\": \"text\", \"text\": \"O\"}, {\"type\": \"thinking\"}, {\"type\": \"text\", \"text\": \"i\"}], \"stop_reason\": \"end_turn\", \"usage\": {\"input_tokens\": 9, \"output_tokens\": 2, \"cache_read_input_tokens\": 4}}",
+            "headers": {}
+          }
+        ],
+        "sent": [
+          [
+            "POST",
+            "/v1/messages",
+            {
+              "x-api-key": "test-key",
+              "anthropic-version": "2023-06-01",
+              "content-type": "application/json"
+            },
+            "{\"model\":\"claude-x\",\"messages\":[{\"role\":\"user\",\"content\":\"Olá, ção?\"}],\"max_tokens\":16000,\"system\":\"Be brief.\"}"
+          ]
+        ],
+        "outcome": {
+          "ok": [
+            "Oi",
+            {
+              "input_tokens": 13,
+              "output_tokens": 2,
+              "total_tokens": 15,
+              "cache_hit_tokens": 4,
+              "cache_write_tokens": 0
+            }
+          ],
+          "pieces": []
+        }
+      },
+      {
+        "name": "generate",
+        "call": "generate",
+        "prompt": "Olá",
+        "replies": [
+          {
+            "status": 200,
+            "body": "{\"type\": \"message\", \"content\": [{\"type\": \"text\", \"text\": \"Oi\"}], \"stop_reason\": \"end_turn\", \"usage\": {\"input_tokens\": 9, \"output_tokens\": 2, \"cache_read_input_tokens\": 4}}",
+            "headers": {}
+          }
+        ],
+        "sent": [
+          [
+            "POST",
+            "/v1/messages",
+            {
+              "x-api-key": "test-key",
+              "anthropic-version": "2023-06-01",
+              "content-type": "application/json"
+            },
+            "{\"model\":\"claude-x\",\"messages\":[{\"role\":\"user\",\"content\":\"Olá\"}],\"max_tokens\":16000}"
+          ]
+        ],
+        "outcome": {
+          "ok": "Oi",
+          "pieces": []
+        }
+      },
+      {
+        "name": "generate with system",
+        "call": "generate_with_usage",
+        "prompt": "x",
+        "system": "S",
+        "replies": [
+          {
+            "status": 200,
+            "body": "{\"type\": \"message\", \"content\": [], \"stop_reason\": \"end_turn\", \"usage\": {\"input_tokens\": 9, \"output_tokens\": 2, \"cache_read_input_tokens\": 4}}",
+            "headers": {}
+          }
+        ],
+        "sent": [
+          [
+            "POST",
+            "/v1/messages",
+            {
+              "x-api-key": "test-key",
+              "anthropic-version": "2023-06-01",
+              "content-type": "application/json"
+            },
+            "{\"model\":\"claude-x\",\"messages\":[{\"role\":\"user\",\"content\":\"x\"}],\"max_tokens\":16000,\"system\":\"S\"}"
+          ]
+        ],
+        "outcome": {
+          "ok": [
+            "",
+            {
+              "input_tokens": 13,
+              "output_tokens": 2,
+              "total_tokens": 15,
+              "cache_hit_tokens": 4,
+              "cache_write_tokens": 0
+            }
+          ],
+          "pieces": []
+        }
+      },
+      {
+        "name": "every parameter",
+        "call": "chat",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Be brief."
+          },
+          {
+            "role": "user",
+            "content": "Olá, ção?"
+          }
+        ],
+        "config": {
+          "max_new_tokens": 50,
+          "temperature": 0.5,
+          "top_p": 0.9,
+          "top_k": 5,
+          "repetition_penalty": 1.1,
+          "do_sample": true,
+          "seed": 7,
+          "stop": [
+            "END"
+          ]
+        },
+        "replies": [
+          {
+            "status": 200,
+            "body": "{\"type\": \"message\", \"content\": [], \"stop_reason\": \"end_turn\", \"usage\": {\"input_tokens\": 9, \"output_tokens\": 2, \"cache_read_input_tokens\": 4}}",
+            "headers": {}
+          }
+        ],
+        "sent": [
+          [
+            "POST",
+            "/v1/messages",
+            {
+              "x-api-key": "test-key",
+              "anthropic-version": "2023-06-01",
+              "content-type": "application/json"
+            },
+            "{\"model\":\"claude-x\",\"messages\":[{\"role\":\"user\",\"content\":\"Olá, ção?\"}],\"max_tokens\":50,\"system\":\"Be brief.\",\"temperature\":0.5,\"top_p\":0.9,\"top_k\":5,\"stop_sequences\":[\"END\"]}"
+          ]
+        ],
+        "outcome": {
+          "ok": "",
+          "pieces": []
+        }
+      },
+      {
+        "name": "layers",
+        "call": "chat",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Be brief."
+          },
+          {
+            "role": "user",
+            "content": "Olá, ção?"
+          }
+        ],
+        "config": {
+          "temperature": 0.5
+        },
+        "options": {
+          "config": {
+            "temperature": 0.9,
+            "top_k": 4,
+            "max_new_tokens": 11
+          },
+          "max_tokens": 99,
+          "extra_body": {
+            "metadata": {
+              "user_id": "u"
+            },
+            "max_tokens": 1
+          },
+          "anthropic_version": "2024-01-01",
+          "extra_headers": {
+            "X-Extra": "1",
+            "x-api-key": "no",
+            "anthropic-version": "no"
+          }
+        },
+        "kwargs": {
+          "top_k": 2,
+          "stop": "",
+          "seed": 1,
+          "thinking": {
+            "type": "adaptive"
+          }
+        },
+        "replies": [
+          {
+            "status": 200,
+            "body": "{\"type\": \"message\", \"content\": [], \"stop_reason\": \"end_turn\", \"usage\": {\"input_tokens\": 9, \"output_tokens\": 2, \"cache_read_input_tokens\": 4}}",
+            "headers": {}
+          }
+        ],
+        "sent": [
+          [
+            "POST",
+            "/v1/messages",
+            {
+              "x-api-key": "test-key",
+              "anthropic-version": "2024-01-01",
+              "content-type": "application/json",
+              "x-extra": "1"
+            },
+            "{\"metadata\":{\"user_id\":\"u\"},\"max_tokens\":11,\"model\":\"claude-x\",\"messages\":[{\"role\":\"user\",\"content\":\"Olá, ção?\"}],\"system\":\"Be brief.\",\"temperature\":0.5,\"top_k\":2,\"thinking\":{\"type\":\"adaptive\"}}"
+          ]
+        ],
+        "outcome": {
+          "ok": "",
+          "pieces": []
+        }
+      },
+      {
+        "name": "history",
+        "call": "chat",
+        "messages": [
+          {
+            "role": "user",
+            "content": "weather?"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "a",
+                "type": "function",
+                "function": {
+                  "name": "weather",
+                  "arguments": {
+                    "city": "São Paulo"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "sunny",
+            "tool_call_id": "a",
+            "name": "weather"
+          },
+          {
+            "role": "assistant",
+            "content": "And",
+            "tool_calls": [
+              {
+                "function": {
+                  "name": "weather",
+                  "arguments": "{\"city\": \"X\"}"
+                }
+              },
+              {
+                "id": "b",
+                "function": {
+                  "name": "weather",
+                  "arguments": {}
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "rain"
+          }
+        ],
+        "replies": [
+          {
+            "status": 200,
+            "body": "{\"type\": \"message\", \"content\": [], \"stop_reason\": \"end_turn\", \"usage\": {\"input_tokens\": 9, \"output_tokens\": 2, \"cache_read_input_tokens\": 4}}",
+            "headers": {}
+          }
+        ],
+        "sent": [
+          [
+            "POST",
+            "/v1/messages",
+            {
+              "x-api-key": "test-key",
+              "anthropic-version": "2023-06-01",
+              "content-type": "application/json"
+            },
+            "{\"model\":\"claude-x\",\"messages\":[{\"role\":\"user\",\"content\":\"weather?\"},{\"role\":\"assistant\",\"content\":[{\"type\":\"tool_use\",\"id\":\"a\",\"name\":\"weather\",\"input\":{\"city\":\"São Paulo\"}}]},{\"role\":\"user\",\"content\":[{\"type\":\"tool_result\",\"tool_use_id\":\"a\",\"content\":\"sunny\"}]},{\"role\":\"assistant\",\"content\":[{\"type\":\"text\",\"text\":\"And\"},{\"type\":\"tool_use\",\"id\":\"call_1\",\"name\":\"weather\",\"input\":{\"city\":\"X\"}},{\"type\":\"tool_use\",\"id\":\"b\",\"name\":\"weather\",\"input\":{}}]},{\"role\":\"user\",\"content\":[{\"type\":\"tool_result\",\"tool_use_id\":\"call_1\",\"content\":\"rain\"}]}],\"max_tokens\":16000}"
+          ]
+        ],
+        "outcome": {
+          "ok": "",
+          "pieces": []
+        }
+      },
+      {
+        "name": "reserved",
+        "call": "chat",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Be brief."
+          },
+          {
+            "role": "user",
+            "content": "Olá, ção?"
+          }
+        ],
+        "kwargs": {
+          "tools": [],
+          "system": "x",
+          "stream": true
+        },
+        "sent": [],
+        "outcome": {
+          "error": {
+            "class": "TypeError",
+            "message": "['stream', 'system', 'tools'] cannot be passed as a generation keyword; the model is fixed at construction and the conversation, system prompt, tools and stream flag are set by the method you call."
+          },
+          "pieces": []
+        }
+      },
+      {
+        "name": "bad image",
+        "call": "chat",
+        "messages": [
+          {
+            "role": "user",
+            "content": [
+              {
+                "type": "image_url",
+                "image_url": {
+                  "url": ""
+                }
+              }
+            ]
+          }
+        ],
+        "sent": [],
+        "outcome": {
+          "error": {
+            "class": "ValueError",
+            "message": "image_url part without a url"
+          },
+          "pieces": []
+        }
+      },
+      {
+        "name": "no usage",
+        "call": "chat_with_usage",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Be brief."
+          },
+          {
+            "role": "user",
+            "content": "Olá, ção?"
+          }
+        ],
+        "replies": [
+          {
+            "status": 200,
+            "body": "{\"type\": \"message\", \"content\": [{\"type\": \"text\", \"text\": \"x\"}], \"stop_reason\": \"end_turn\", \"usage\": null}",
+            "headers": {}
+          }
+        ],
+        "sent": [
+          [
+            "POST",
+            "/v1/messages",
+            {
+              "x-api-key": "test-key",
+              "anthropic-version": "2023-06-01",
+              "content-type": "application/json"
+            },
+            "{\"model\":\"claude-x\",\"messages\":[{\"role\":\"user\",\"content\":\"Olá, ção?\"}],\"max_tokens\":16000,\"system\":\"Be brief.\"}"
+          ]
+        ],
+        "outcome": {
+          "ok": [
+            "x",
+            null
+          ],
+          "pieces": []
+        }
+      },
+      {
+        "name": "tools",
+        "call": "chat_with_tools",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Be brief."
+          },
+          {
+            "role": "user",
+            "content": "Olá, ção?"
+          }
+        ],
+        "tools": [
+          {
+            "type": "function",
+            "function": {
+              "name": "weather",
+              "description": "The weather.",
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "city": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "city"
+                ]
+              }
+            }
+          }
+        ],
+        "replies": [
+          {
+            "status": 200,
+            "body": "{\"type\": \"message\", \"content\": [{\"type\": \"text\", \"text\": \"Let me\"}, {\"type\": \"tool_use\", \"id\": \"t1\", \"name\": \"weather\", \"input\": {\"city\": \"\\u00e7\\u00e3o\"}}, {\"type\": \"tool_use\", \"name\": \"odd\", \"input\": \"{\\\"a\\\": 1}\"}, {\"type\": \"tool_use\", \"id\": \"t3\", \"name\": \"none\"}], \"stop_reason\": \"tool_use\", \"usage\": {\"input_tokens\": 9, \"output_tokens\": 2, \"cache_read_input_tokens\": 4}}",
+            "headers": {}
+          }
+        ],
+        "sent": [
+          [
+            "POST",
+            "/v1/messages",
+            {
+              "x-api-key": "test-key",
+              "anthropic-version": "2023-06-01",
+              "content-type": "application/json"
+            },
+            "{\"model\":\"claude-x\",\"messages\":[{\"role\":\"user\",\"content\":\"Olá, ção?\"}],\"max_tokens\":16000,\"system\":\"Be brief.\",\"tools\":[{\"name\":\"weather\",\"input_schema\":{\"type\":\"object\",\"properties\":{\"city\":{\"type\":\"string\"}},\"required\":[\"city\"]},\"description\":\"The weather.\"}]}"
+          ]
+        ],
+        "outcome": {
+          "ok": {
+            "role": "assistant",
+            "content": "Let me",
+            "tool_calls": [
+              {
+                "id": "t1",
+                "type": "function",
+                "function": {
+                  "name": "weather",
+                  "arguments": {
+                    "city": "ção"
+                  }
+                }
+              },
+              {
+                "id": "",
+                "type": "function",
+                "function": {
+                  "name": "odd",
+                  "arguments": {
+                    "a": 1
+                  }
+                }
+              },
+              {
+                "id": "t3",
+                "type": "function",
+                "function": {
+                  "name": "none",
+                  "arguments": {}
+                }
+              }
+            ]
+          },
+          "pieces": []
+        }
+      },
+      {
+        "name": "no tools",
+        "call": "chat_with_tools",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Be brief."
+          },
+          {
+            "role": "user",
+            "content": "Olá, ção?"
+          }
+        ],
+        "tools": [],
+        "replies": [
+          {
+            "status": 200,
+            "body": "{\"type\": \"message\", \"content\": [{\"type\": \"text\", \"text\": \"done\"}], \"stop_reason\": \"end_turn\", \"usage\": {\"input_tokens\": 9, \"output_tokens\": 2, \"cache_read_input_tokens\": 4}}",
+            "headers": {}
+          }
+        ],
+        "sent": [
+          [
+            "POST",
+            "/v1/messages",
+            {
+              "x-api-key": "test-key",
+              "anthropic-version": "2023-06-01",
+              "content-type": "application/json"
+            },
+            "{\"model\":\"claude-x\",\"messages\":[{\"role\":\"user\",\"content\":\"Olá, ção?\"}],\"max_tokens\":16000,\"system\":\"Be brief.\"}"
+          ]
+        ],
+        "outcome": {
+          "ok": {
+            "role": "assistant",
+            "content": "done",
+            "tool_calls": []
+          },
+          "pieces": []
+        }
+      },
+      {
+        "name": "structured",
+        "call": "chat_structured",
+        "schema": "Line",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Be brief."
+          },
+          {
+            "role": "user",
+            "content": "Olá, ção?"
+          }
+        ],
+        "replies": [
+          {
+            "status": 200,
+            "body": "{\"type\": \"message\", \"content\": [{\"type\": \"text\", \"text\": \"{\\\"sku\\\": \\\"ab\\\", \\\"amount\\\": 2.5}\"}], \"stop_reason\": \"end_turn\", \"usage\": {\"input_tokens\": 9, \"output_tokens\": 2, \"cache_read_input_tokens\": 4}}",
+            "headers": {}
+          }
+        ],
+        "sent": [
+          [
+            "POST",
+            "/v1/messages",
+            {
+              "x-api-key": "test-key",
+              "anthropic-version": "2023-06-01",
+              "content-type": "application/json"
+            },
+            "{\"model\":\"claude-x\",\"messages\":[{\"role\":\"user\",\"content\":\"Olá, ção?\"}],\"max_tokens\":16000,\"system\":\"Be brief.\",\"output_config\":{\"format\":{\"type\":\"json_schema\",\"schema\":{\"description\":\"One line.\",\"properties\":{\"sku\":{\"title\":\"Sku\",\"type\":\"string\"},\"amount\":{\"title\":\"Amount\",\"type\":\"number\"}},\"required\":[\"sku\",\"amount\"],\"title\":\"Line\",\"type\":\"object\",\"additionalProperties\":false}}}}"
+          ]
+        ],
+        "outcome": {
+          "ok": {
+            "sku": "ab",
+            "amount": 2.5
+          },
+          "pieces": []
+        }
+      },
+      {
+        "name": "structured, conflict",
+        "call": "chat_structured",
+        "schema": "Line",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Be brief."
+          },
+          {
+            "role": "user",
+            "content": "Olá, ção?"
+          }
+        ],
+        "kwargs": {
+          "output_config": {}
+        },
+        "sent": [],
+        "outcome": {
+          "error": {
+            "class": "TypeError",
+            "message": "chat_structured() sets output_config.format from the schema argument; set other output_config fields through extra_body."
+          },
+          "pieces": []
+        }
+      },
+      {
+        "name": "complete",
+        "call": "complete_structured",
+        "schema": "Line",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Be brief."
+          },
+          {
+            "role": "user",
+            "content": "Olá, ção?"
+          }
+        ],
+        "effort": "xhigh",
+        "max_tokens": 77,
+        "config": {
+          "max_new_tokens": 5
+        },
+        "cache_system": true,
+        "options": {
+          "extra_body": {
+            "output_config": {
+              "task_budget": 5,
+              "effort": "low"
+            }
+          }
+        },
+        "replies": [
+          {
+            "status": 200,
+            "body": "{\"type\": \"message\", \"content\": [{\"type\": \"text\", \"text\": \"{\\\"sku\\\": \\\"ab\\\", \\\"amount\\\": 2.5}\"}], \"stop_reason\": \"end_turn\", \"usage\": {\"input_tokens\": 9, \"output_tokens\": 2, \"cache_read_input_tokens\": 4}}",
+            "headers": {}
+          }
+        ],
+        "sent": [
+          [
+            "POST",
+            "/v1/messages",
+            {
+              "x-api-key": "test-key",
+              "anthropic-version": "2023-06-01",
+              "content-type": "application/json"
+            },
+            "{\"output_config\":{\"task_budget\":5,\"effort\":\"xhigh\",\"format\":{\"type\":\"json_schema\",\"schema\":{\"description\":\"One line.\",\"properties\":{\"sku\":{\"title\":\"Sku\",\"type\":\"string\"},\"amount\":{\"title\":\"Amount\",\"type\":\"number\"}},\"required\":[\"sku\",\"amount\"],\"title\":\"Line\",\"type\":\"object\",\"additionalProperties\":false}}},\"model\":\"claude-x\",\"messages\":[{\"role\":\"user\",\"content\":\"Olá, ção?\"}],\"max_tokens\":77,\"system\":[{\"type\":\"text\",\"text\":\"Be brief.\",\"cache_control\":{\"type\":\"ephemeral\"}}]}"
+          ]
+        ],
+        "outcome": {
+          "ok": {
+            "text": "{\"sku\": \"ab\", \"amount\": 2.5}",
+            "output": {
+              "sku": "ab",
+              "amount": 2.5
+            },
+            "error": false,
+            "usage": {
+              "input_tokens": 13,
+              "output_tokens": 2,
+              "total_tokens": 15,
+              "cache_hit_tokens": 4,
+              "cache_write_tokens": 0
+            },
+            "stop_reason": "end",
+            "provider_stop_reason": "end_turn"
+          },
+          "pieces": []
+        }
+      },
+      {
+        "name": "complete, no system to cache",
+        "call": "complete_structured",
+        "schema": "Line",
+        "cache_system": true,
+        "messages": [
+          {
+            "role": "user",
+            "content": "Olá, ção?"
+          }
+        ],
+        "replies": [
+          {
+            "status": 200,
+            "body": "{\"type\": \"message\", \"content\": [{\"type\": \"text\", \"text\": \"{\"}], \"stop_reason\": \"max_tokens\", \"usage\": {\"input_tokens\": 9, \"output_tokens\": 2, \"cache_read_input_tokens\": 4}}",
+            "headers": {}
+          }
+        ],
+        "sent": [
+          [
+            "POST",
+            "/v1/messages",
+            {
+              "x-api-key": "test-key",
+              "anthropic-version": "2023-06-01",
+              "content-type": "application/json"
+            },
+            "{\"model\":\"claude-x\",\"messages\":[{\"role\":\"user\",\"content\":\"Olá, ção?\"}],\"max_tokens\":16000,\"output_config\":{\"format\":{\"type\":\"json_schema\",\"schema\":{\"description\":\"One line.\",\"properties\":{\"sku\":{\"title\":\"Sku\",\"type\":\"string\"},\"amount\":{\"title\":\"Amount\",\"type\":\"number\"}},\"required\":[\"sku\",\"amount\"],\"title\":\"Line\",\"type\":\"object\",\"additionalProperties\":false}}}}"
+          ]
+        ],
+        "outcome": {
+          "ok": {
+            "text": "{",
+            "output": null,
+            "error": false,
+            "usage": {
+              "input_tokens": 13,
+              "output_tokens": 2,
+              "total_tokens": 15,
+              "cache_hit_tokens": 4,
+              "cache_write_tokens": 0
+            },
+            "stop_reason": "max_tokens",
+            "provider_stop_reason": "max_tokens"
+          },
+          "pieces": []
+        }
+      },
+      {
+        "name": "complete, refusal",
+        "call": "complete_structured",
+        "schema": "Line",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Be brief."
+          },
+          {
+            "role": "user",
+            "content": "Olá, ção?"
+          }
+        ],
+        "replies": [
+          {
+            "status": 200,
+            "body": "{\"type\": \"message\", \"content\": [], \"stop_reason\": \"refusal\", \"usage\": {\"input_tokens\": 9, \"output_tokens\": 2, \"cache_read_input_tokens\": 4}}",
+            "headers": {}
+          }
+        ],
+        "sent": [
+          [
+            "POST",
+            "/v1/messages",
+            {
+              "x-api-key": "test-key",
+              "anthropic-version": "2023-06-01",
+              "content-type": "application/json"
+            },
+            "{\"model\":\"claude-x\",\"messages\":[{\"role\":\"user\",\"content\":\"Olá, ção?\"}],\"max_tokens\":16000,\"system\":\"Be brief.\",\"output_config\":{\"format\":{\"type\":\"json_schema\",\"schema\":{\"description\":\"One line.\",\"properties\":{\"sku\":{\"title\":\"Sku\",\"type\":\"string\"},\"amount\":{\"title\":\"Amount\",\"type\":\"number\"}},\"required\":[\"sku\",\"amount\"],\"title\":\"Line\",\"type\":\"object\",\"additionalProperties\":false}}}}"
+          ]
+        ],
+        "outcome": {
+          "ok": {
+            "text": "",
+            "output": null,
+            "error": false,
+            "usage": {
+              "input_tokens": 13,
+              "output_tokens": 2,
+              "total_tokens": 15,
+              "cache_hit_tokens": 4,
+              "cache_write_tokens": 0
+            },
+            "stop_reason": "refusal",
+            "provider_stop_reason": "refusal"
+          },
+          "pieces": []
+        }
+      },
+      {
+        "name": "complete, unknown stop",
+        "call": "complete_structured",
+        "schema": "Line",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Be brief."
+          },
+          {
+            "role": "user",
+            "content": "Olá, ção?"
+          }
+        ],
+        "replies": [
+          {
+            "status": 200,
+            "body": "{\"type\": \"message\", \"content\": [{\"type\": \"text\", \"text\": \"{\\\"sku\\\": \\\"ab\\\", \\\"amount\\\": 2.5}\"}], \"stop_reason\": \"pause_turn\", \"usage\": {\"input_tokens\": 9, \"output_tokens\": 2, \"cache_read_input_tokens\": 4}}",
+            "headers": {}
+          }
+        ],
+        "sent": [
+          [
+            "POST",
+            "/v1/messages",
+            {
+              "x-api-key": "test-key",
+              "anthropic-version": "2023-06-01",
+              "content-type": "application/json"
+            },
+            "{\"model\":\"claude-x\",\"messages\":[{\"role\":\"user\",\"content\":\"Olá, ção?\"}],\"max_tokens\":16000,\"system\":\"Be brief.\",\"output_config\":{\"format\":{\"type\":\"json_schema\",\"schema\":{\"description\":\"One line.\",\"properties\":{\"sku\":{\"title\":\"Sku\",\"type\":\"string\"},\"amount\":{\"title\":\"Amount\",\"type\":\"number\"}},\"required\":[\"sku\",\"amount\"],\"title\":\"Line\",\"type\":\"object\",\"additionalProperties\":false}}}}"
+          ]
+        ],
+        "outcome": {
+          "ok": {
+            "text": "{\"sku\": \"ab\", \"amount\": 2.5}",
+            "output": null,
+            "error": false,
+            "usage": {
+              "input_tokens": 13,
+              "output_tokens": 2,
+              "total_tokens": 15,
+              "cache_hit_tokens": 4,
+              "cache_write_tokens": 0
+            },
+            "stop_reason": "other",
+            "provider_stop_reason": "pause_turn"
+          },
+          "pieces": []
+        }
+      },
+      {
+        "name": "complete, conflict",
+        "call": "complete_structured",
+        "schema": "Line",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Be brief."
+          },
+          {
+            "role": "user",
+            "content": "Olá, ção?"
+          }
+        ],
+        "kwargs": {
+          "output_config": {}
+        },
+        "sent": [],
+        "outcome": {
+          "error": {
+            "class": "TypeError",
+            "message": "complete_structured() sets output_config from the schema and effort arguments; set other output_config fields through extra_body."
+          },
+          "pieces": []
+        }
+      },
+      {
+        "name": "overloaded, retried",
+        "call": "chat",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Be brief."
+          },
+          {
+            "role": "user",
+            "content": "Olá, ção?"
+          }
+        ],
+        "replies": [
+          {
+            "status": 529,
+            "body": "{}",
+            "headers": {}
+          },
+          {
+            "status": 200,
+            "body": "{\"type\": \"message\", \"content\": [{\"type\": \"text\", \"text\": \"a\"}], \"stop_reason\": \"end_turn\", \"usage\": {\"input_tokens\": 9, \"output_tokens\": 2, \"cache_read_input_tokens\": 4}}",
+            "headers": {}
+          }
+        ],
+        "sent": [
+          [
+            "POST",
+            "/v1/messages",
+            {
+              "x-api-key": "test-key",
+              "anthropic-version": "2023-06-01",
+              "content-type": "application/json"
+            },
+            "{\"model\":\"claude-x\",\"messages\":[{\"role\":\"user\",\"content\":\"Olá, ção?\"}],\"max_tokens\":16000,\"system\":\"Be brief.\"}"
+          ],
+          [
+            "POST",
+            "/v1/messages",
+            {
+              "x-api-key": "test-key",
+              "anthropic-version": "2023-06-01",
+              "content-type": "application/json"
+            },
+            "{\"model\":\"claude-x\",\"messages\":[{\"role\":\"user\",\"content\":\"Olá, ção?\"}],\"max_tokens\":16000,\"system\":\"Be brief.\"}"
+          ]
+        ],
+        "outcome": {
+          "ok": "a",
+          "pieces": []
+        }
+      },
+      {
+        "name": "overloaded",
+        "call": "chat",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Be brief."
+          },
+          {
+            "role": "user",
+            "content": "Olá, ção?"
+          }
+        ],
+        "retry": {
+          "max_attempts": 1
+        },
+        "replies": [
+          {
+            "status": 529,
+            "body": "{\"type\": \"error\", \"error\": {\"type\": \"overloaded_error\", \"message\": \"Overloaded\"}, \"request_id\": \"q1\"}",
+            "headers": {}
+          }
+        ],
+        "sent": [
+          [
+            "POST",
+            "/v1/messages",
+            {
+              "x-api-key": "test-key",
+              "anthropic-version": "2023-06-01",
+              "content-type": "application/json"
+            },
+            "{\"model\":\"claude-x\",\"messages\":[{\"role\":\"user\",\"content\":\"Olá, ção?\"}],\"max_tokens\":16000,\"system\":\"Be brief.\"}"
+          ]
+        ],
+        "outcome": {
+          "error": {
+            "class": "HostedServerError",
+            "message": "anthropic answered 529 (overloaded_error: Overloaded)",
+            "provider": "anthropic",
+            "status_code": 529,
+            "error_type": "overloaded_error",
+            "detail": "Overloaded",
+            "request_id": "q1",
+            "retry_after": null
+          },
+          "pieces": []
+        }
+      },
+      {
+        "name": "refused key",
+        "call": "chat",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Be brief."
+          },
+          {
+            "role": "user",
+            "content": "Olá, ção?"
+          }
+        ],
+        "replies": [
+          {
+            "status": 401,
+            "body": "{\"type\": \"error\", \"error\": {\"type\": \"authentication_error\", \"message\": \"no\"}}",
+            "headers": {
+              "request-id": "q2"
+            }
+          }
+        ],
+        "sent": [
+          [
+            "POST",
+            "/v1/messages",
+            {
+              "x-api-key": "test-key",
+              "anthropic-version": "2023-06-01",
+              "content-type": "application/json"
+            },
+            "{\"model\":\"claude-x\",\"messages\":[{\"role\":\"user\",\"content\":\"Olá, ção?\"}],\"max_tokens\":16000,\"system\":\"Be brief.\"}"
+          ]
+        ],
+        "outcome": {
+          "error": {
+            "class": "HostedAuthenticationError",
+            "message": "anthropic answered 401 (authentication_error: no)",
+            "provider": "anthropic",
+            "status_code": 401,
+            "error_type": "authentication_error",
+            "detail": "no",
+            "request_id": "q2",
+            "retry_after": null
+          },
+          "pieces": []
+        }
+      },
+      {
+        "name": "stream",
+        "call": "stream_chat",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Be brief."
+          },
+          {
+            "role": "user",
+            "content": "Olá, ção?"
+          }
+        ],
+        "config": {
+          "temperature": 0.2
+        },
+        "replies": [
+          {
+            "status": 200,
+            "body": "event: message_start\ndata: {\"type\": \"message_start\", \"message\": {\"usage\": {\"input_tokens\": 3}}}\n\nevent: ping\ndata: {\"type\": \"ping\"}\n\nevent: content_block_delta\ndata: {\"type\": \"content_block_delta\", \"index\": 0, \"delta\": {\"type\": \"text_delta\", \"text\": \"Olá\"}}\n\nevent: content_block_delta\ndata: {\"type\": \"content_block_delta\", \"index\": 0, \"delta\": {\"type\": \"thinking_delta\", \"thinking\": \"hm\"}}\n\nevent: content_block_delta\ndata: {\"type\": \"content_block_delta\", \"index\": 0, \"delta\": {\"type\": \"text_delta\", \"text\": \"\"}}\n\nevent: content_block_delta\ndata: {\"type\": \"content_block_delta\", \"index\": 0, \"delta\": {\"type\": \"text_delta\", \"text\": \", ção\"}}\n\nevent: message_delta\ndata: {\"type\": \"message_delta\", \"delta\": {\"stop_reason\": \"end_turn\"}}\n\nevent: message_stop\ndata: {\"type\": \"message_stop\"}\n\nevent: content_block_delta\ndata: {\"type\": \"content_block_delta\", \"index\": 0, \"delta\": {\"type\": \"text_delta\", \"text\": \"after the end\"}}\n\n",
+            "headers": {
+              "content-type": "text/event-stream"
+            }
+          }
+        ],
+        "sent": [
+          [
+            "POST",
+            "/v1/messages",
+            {
+              "x-api-key": "test-key",
+              "anthropic-version": "2023-06-01",
+              "content-type": "application/json"
+            },
+            "{\"model\":\"claude-x\",\"messages\":[{\"role\":\"user\",\"content\":\"Olá, ção?\"}],\"max_tokens\":16000,\"system\":\"Be brief.\",\"stream\":true,\"temperature\":0.2}"
+          ]
+        ],
+        "outcome": {
+          "ok": null,
+          "pieces": [
+            "Olá",
+            ", ção"
+          ]
+        }
+      },
+      {
+        "name": "stream, error in the middle",
+        "call": "stream",
+        "prompt": "x",
+        "replies": [
+          {
+            "status": 200,
+            "body": "event: content_block_delta\ndata: {\"type\": \"content_block_delta\", \"index\": 0, \"delta\": {\"type\": \"text_delta\", \"text\": \"Par\"}}\n\nevent: error\ndata: {\"type\": \"error\", \"error\": {\"type\": \"overloaded_error\", \"message\": \"Overloaded\"}}\n\nevent: content_block_delta\ndata: {\"type\": \"content_block_delta\", \"index\": 0, \"delta\": {\"type\": \"text_delta\", \"text\": \"tial\"}}\n\n",
+            "headers": {
+              "content-type": "text/event-stream"
+            }
+          }
+        ],
+        "sent": [
+          [
+            "POST",
+            "/v1/messages",
+            {
+              "x-api-key": "test-key",
+              "anthropic-version": "2023-06-01",
+              "content-type": "application/json"
+            },
+            "{\"model\":\"claude-x\",\"messages\":[{\"role\":\"user\",\"content\":\"x\"}],\"max_tokens\":16000,\"stream\":true}"
+          ]
+        ],
+        "outcome": {
+          "error": {
+            "class": "HostedServerError",
+            "message": "anthropic failed mid-stream (overloaded_error: Overloaded)",
+            "provider": "anthropic",
+            "status_code": 529,
+            "error_type": "overloaded_error",
+            "detail": "Overloaded",
+            "request_id": null,
+            "retry_after": null
+          },
+          "pieces": [
+            "Par"
+          ]
+        }
+      },
+      {
+        "name": "stream, bare error",
+        "call": "stream",
+        "prompt": "x",
+        "replies": [
+          {
+            "status": 200,
+            "body": "event: error\ndata: {\"type\": \"error\"}\n\n",
+            "headers": {
+              "content-type": "text/event-stream"
+            }
+          }
+        ],
+        "sent": [
+          [
+            "POST",
+            "/v1/messages",
+            {
+              "x-api-key": "test-key",
+              "anthropic-version": "2023-06-01",
+              "content-type": "application/json"
+            },
+            "{\"model\":\"claude-x\",\"messages\":[{\"role\":\"user\",\"content\":\"x\"}],\"max_tokens\":16000,\"stream\":true}"
+          ]
+        ],
+        "outcome": {
+          "error": {
+            "class": "HostedServerError",
+            "message": "anthropic failed mid-stream (api_error: )",
+            "provider": "anthropic",
+            "status_code": 500,
+            "error_type": "api_error",
+            "detail": "",
+            "request_id": null,
+            "retry_after": null
+          },
+          "pieces": []
+        }
+      },
+      {
+        "name": "stream, refused",
+        "call": "stream",
+        "prompt": "x",
+        "replies": [
+          {
+            "status": 400,
+            "body": "{\"error\": {\"type\": \"invalid_request_error\", \"message\": \"no\"}}",
+            "headers": {}
+          }
+        ],
+        "sent": [
+          [
+            "POST",
+            "/v1/messages",
+            {
+              "x-api-key": "test-key",
+              "anthropic-version": "2023-06-01",
+              "content-type": "application/json"
+            },
+            "{\"model\":\"claude-x\",\"messages\":[{\"role\":\"user\",\"content\":\"x\"}],\"max_tokens\":16000,\"stream\":true}"
+          ]
+        ],
+        "outcome": {
+          "error": {
+            "class": "HostedAPIError",
+            "message": "anthropic answered 400 (invalid_request_error: no)",
+            "provider": "anthropic",
+            "status_code": 400,
+            "error_type": "invalid_request_error",
+            "detail": "no",
+            "request_id": null,
+            "retry_after": null
+          },
+          "pieces": []
+        }
+      }
+    ],
+    "openai": [
+      {
+        "name": "chat",
+        "call": "chat",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Be brief."
+          },
+          {
+            "role": "user",
+            "content": "Olá, ção?"
+          }
+        ],
+        "replies": [
+          {
+            "status": 200,
+            "body": "{\"id\": \"c1\", \"choices\": [{\"index\": 0, \"message\": {\"role\": \"assistant\", \"content\": \"Oi!\"}, \"finish_reason\": \"stop\"}], \"usage\": {\"prompt_tokens\": 9, \"completion_tokens\": 2, \"total_tokens\": 11, \"prompt_tokens_details\": {\"cached_tokens\": 4}}}",
+            "headers": {}
+          }
+        ],
+        "sent": [
+          [
+            "POST",
+            "/v1/chat/completions",
+            {
+              "authorization": "Bearer test-key",
+              "content-type": "application/json"
+            },
+            "{\"model\":\"gpt-x\",\"messages\":[{\"role\":\"system\",\"content\":\"Be brief.\"},{\"role\":\"user\",\"content\":\"Olá, ção?\"}],\"stream\":false}"
+          ]
+        ],
+        "outcome": {
+          "ok": "Oi!",
+          "pieces": []
+        }
+      },
+      {
+        "name": "generate",
+        "call": "generate",
+        "prompt": "Olá",
+        "replies": [
+          {
+            "status": 200,
+            "body": "{\"id\": \"c1\", \"choices\": [{\"index\": 0, \"message\": {\"role\": \"assistant\", \"content\": \"Oi!\"}, \"finish_reason\": \"stop\"}], \"usage\": {\"prompt_tokens\": 9, \"completion_tokens\": 2, \"total_tokens\": 11, \"prompt_tokens_details\": {\"cached_tokens\": 4}}}",
+            "headers": {}
+          }
+        ],
+        "sent": [
+          [
+            "POST",
+            "/v1/chat/completions",
+            {
+              "authorization": "Bearer test-key",
+              "content-type": "application/json"
+            },
+            "{\"model\":\"gpt-x\",\"messages\":[{\"role\":\"user\",\"content\":\"Olá\"}],\"stream\":false}"
+          ]
+        ],
+        "outcome": {
+          "ok": "Oi!",
+          "pieces": []
+        }
+      },
+      {
+        "name": "generate with system",
+        "call": "generate_with_usage",
+        "prompt": "x",
+        "system": "S",
+        "replies": [
+          {
+            "status": 200,
+            "body": "{\"id\": \"c1\", \"choices\": [{\"index\": 0, \"message\": {\"role\": \"assistant\", \"content\": \"Oi!\"}, \"finish_reason\": \"stop\"}], \"usage\": {\"prompt_tokens\": 9, \"completion_tokens\": 2, \"total_tokens\": 11, \"prompt_tokens_details\": {\"cached_tokens\": 4}}}",
+            "headers": {}
+          }
+        ],
+        "sent": [
+          [
+            "POST",
+            "/v1/chat/completions",
+            {
+              "authorization": "Bearer test-key",
+              "content-type": "application/json"
+            },
+            "{\"model\":\"gpt-x\",\"messages\":[{\"role\":\"system\",\"content\":\"S\"},{\"role\":\"user\",\"content\":\"x\"}],\"stream\":false}"
+          ]
+        ],
+        "outcome": {
+          "ok": [
+            "Oi!",
+            {
+              "input_tokens": 9,
+              "output_tokens": 2,
+              "total_tokens": 11,
+              "cache_hit_tokens": 4,
+              "cache_write_tokens": 0
+            }
+          ],
+          "pieces": []
+        }
+      },
+      {
+        "name": "generate, empty system",
+        "call": "generate_with_usage",
+        "prompt": "x",
+        "system": "",
+        "replies": [
+          {
+            "status": 200,
+            "body": "{\"id\": \"c1\", \"choices\": [{\"index\": 0, \"message\": {\"role\": \"assistant\", \"content\": \"Oi!\"}, \"finish_reason\": \"stop\"}], \"usage\": {\"prompt_tokens\": 9, \"completion_tokens\": 2, \"total_tokens\": 11, \"prompt_tokens_details\": {\"cached_tokens\": 4}}}",
+            "headers": {}
+          }
+        ],
+        "sent": [
+          [
+            "POST",
+            "/v1/chat/completions",
+            {
+              "authorization": "Bearer test-key",
+              "content-type": "application/json"
+            },
+            "{\"model\":\"gpt-x\",\"messages\":[{\"role\":\"user\",\"content\":\"x\"}],\"stream\":false}"
+          ]
+        ],
+        "outcome": {
+          "ok": [
+            "Oi!",
+            {
+              "input_tokens": 9,
+              "output_tokens": 2,
+              "total_tokens": 11,
+              "cache_hit_tokens": 4,
+              "cache_write_tokens": 0
+            }
+          ],
+          "pieces": []
+        }
+      },
+      {
+        "name": "every parameter",
+        "call": "chat_with_usage",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Be brief."
+          },
+          {
+            "role": "user",
+            "content": "Olá, ção?"
+          }
+        ],
+        "config": {
+          "max_new_tokens": 50,
+          "temperature": 0.5,
+          "top_p": 0.9,
+          "top_k": 5,
+          "repetition_penalty": 1.1,
+          "do_sample": true,
+          "seed": 7,
+          "stop": [
+            "END"
+          ]
+        },
+        "replies": [
+          {
+            "status": 200,
+            "body": "{\"id\": \"c1\", \"choices\": [{\"index\": 0, \"message\": {\"role\": \"assistant\", \"content\": \"Oi!\"}, \"finish_reason\": \"stop\"}], \"usage\": {\"prompt_tokens\": 9, \"completion_tokens\": 2, \"total_tokens\": 11, \"prompt_tokens_details\": {\"cached_tokens\": 4}}}",
+            "headers": {}
+          }
+        ],
+        "sent": [
+          [
+            "POST",
+            "/v1/chat/completions",
+            {
+              "authorization": "Bearer test-key",
+              "content-type": "application/json"
+            },
+            "{\"model\":\"gpt-x\",\"messages\":[{\"role\":\"system\",\"content\":\"Be brief.\"},{\"role\":\"user\",\"content\":\"Olá, ção?\"}],\"stream\":false,\"max_tokens\":50,\"temperature\":0.5,\"top_p\":0.9,\"seed\":7,\"stop\":[\"END\"]}"
+          ]
+        ],
+        "outcome": {
+          "ok": [
+            "Oi!",
+            {
+              "input_tokens": 9,
+              "output_tokens": 2,
+              "total_tokens": 11,
+              "cache_hit_tokens": 4,
+              "cache_write_tokens": 0
+            }
+          ],
+          "pieces": []
+        }
+      },
+      {
+        "name": "overrides win",
+        "call": "chat",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Be brief."
+          },
+          {
+            "role": "user",
+            "content": "Olá, ção?"
+          }
+        ],
+        "config": {
+          "max_new_tokens": 50,
+          "temperature": 0.5,
+          "top_p": 0.9,
+          "top_k": 5,
+          "repetition_penalty": 1.1,
+          "do_sample": true,
+          "seed": 7,
+          "stop": [
+            "END"
+          ]
+        },
+        "kwargs": {
+          "temperature": 0.1,
+          "seed": null,
+          "logit_bias": {
+            "5": 1
+          },
+          "top_k": 3,
+          "stop": []
+        },
+        "replies": [
+          {
+            "status": 200,
+            "body": "{\"id\": \"c1\", \"choices\": [{\"index\": 0, \"message\": {\"role\": \"assistant\", \"content\": \"Oi!\"}, \"finish_reason\": \"stop\"}], \"usage\": {\"prompt_tokens\": 9, \"completion_tokens\": 2, \"total_tokens\": 11, \"prompt_tokens_details\": {\"cached_tokens\": 4}}}",
+            "headers": {}
+          }
+        ],
+        "sent": [
+          [
+            "POST",
+            "/v1/chat/completions",
+            {
+              "authorization": "Bearer test-key",
+              "content-type": "application/json"
+            },
+            "{\"model\":\"gpt-x\",\"messages\":[{\"role\":\"system\",\"content\":\"Be brief.\"},{\"role\":\"user\",\"content\":\"Olá, ção?\"}],\"stream\":false,\"max_tokens\":50,\"temperature\":0.1,\"top_p\":0.9,\"logit_bias\":{\"5\":1}}"
+          ]
+        ],
+        "outcome": {
+          "ok": "Oi!",
+          "pieces": []
+        }
+      },
+      {
+        "name": "greedy",
+        "call": "chat",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Be brief."
+          },
+          {
+            "role": "user",
+            "content": "Olá, ção?"
+          }
+        ],
+        "config": {
+          "do_sample": false
+        },
+        "replies": [
+          {
+            "status": 200,
+            "body": "{\"id\": \"c1\", \"choices\": [{\"index\": 0, \"message\": {\"role\": \"assistant\", \"content\": \"Oi!\"}, \"finish_reason\": \"stop\"}], \"usage\": {\"prompt_tokens\": 9, \"completion_tokens\": 2, \"total_tokens\": 11, \"prompt_tokens_details\": {\"cached_tokens\": 4}}}",
+            "headers": {}
+          }
+        ],
+        "sent": [
+          [
+            "POST",
+            "/v1/chat/completions",
+            {
+              "authorization": "Bearer test-key",
+              "content-type": "application/json"
+            },
+            "{\"model\":\"gpt-x\",\"messages\":[{\"role\":\"system\",\"content\":\"Be brief.\"},{\"role\":\"user\",\"content\":\"Olá, ção?\"}],\"stream\":false,\"temperature\":0.0}"
+          ]
+        ],
+        "outcome": {
+          "ok": "Oi!",
+          "pieces": []
+        }
+      },
+      {
+        "name": "greedy with a temperature",
+        "call": "chat",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Be brief."
+          },
+          {
+            "role": "user",
+            "content": "Olá, ção?"
+          }
+        ],
+        "config": {
+          "do_sample": false,
+          "temperature": 0.7
+        },
+        "replies": [
+          {
+            "status": 200,
+            "body": "{\"id\": \"c1\", \"choices\": [{\"index\": 0, \"message\": {\"role\": \"assistant\", \"content\": \"Oi!\"}, \"finish_reason\": \"stop\"}], \"usage\": {\"prompt_tokens\": 9, \"completion_tokens\": 2, \"total_tokens\": 11, \"prompt_tokens_details\": {\"cached_tokens\": 4}}}",
+            "headers": {}
+          }
+        ],
+        "sent": [
+          [
+            "POST",
+            "/v1/chat/completions",
+            {
+              "authorization": "Bearer test-key",
+              "content-type": "application/json"
+            },
+            "{\"model\":\"gpt-x\",\"messages\":[{\"role\":\"system\",\"content\":\"Be brief.\"},{\"role\":\"user\",\"content\":\"Olá, ção?\"}],\"stream\":false,\"temperature\":0.7}"
+          ]
+        ],
+        "outcome": {
+          "ok": "Oi!",
+          "pieces": []
+        }
+      },
+      {
+        "name": "forwarded",
+        "call": "chat",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Be brief."
+          },
+          {
+            "role": "user",
+            "content": "Olá, ção?"
+          }
+        ],
+        "config": {
+          "max_new_tokens": 50,
+          "temperature": 0.5,
+          "top_p": 0.9,
+          "top_k": 5,
+          "repetition_penalty": 1.1,
+          "do_sample": true,
+          "seed": 7,
+          "stop": [
+            "END"
+          ]
+        },
+        "options": {
+          "forward_params": [
+            "top_k",
+            "do_sample"
+          ]
+        },
+        "replies": [
+          {
+            "status": 200,
+            "body": "{\"id\": \"c1\", \"choices\": [{\"index\": 0, \"message\": {\"role\": \"assistant\", \"content\": \"Oi!\"}, \"finish_reason\": \"stop\"}], \"usage\": {\"prompt_tokens\": 9, \"completion_tokens\": 2, \"total_tokens\": 11, \"prompt_tokens_details\": {\"cached_tokens\": 4}}}",
+            "headers": {}
+          }
+        ],
+        "sent": [
+          [
+            "POST",
+            "/v1/chat/completions",
+            {
+              "authorization": "Bearer test-key",
+              "content-type": "application/json"
+            },
+            "{\"model\":\"gpt-x\",\"messages\":[{\"role\":\"system\",\"content\":\"Be brief.\"},{\"role\":\"user\",\"content\":\"Olá, ção?\"}],\"stream\":false,\"max_tokens\":50,\"temperature\":0.5,\"top_p\":0.9,\"top_k\":5,\"do_sample\":true,\"seed\":7,\"stop\":[\"END\"]}"
+          ]
+        ],
+        "outcome": {
+          "ok": "Oi!",
+          "pieces": []
+        }
+      },
+      {
+        "name": "extras",
+        "call": "chat",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Be brief."
+          },
+          {
+            "role": "user",
+            "content": "Olá, ção?"
+          }
+        ],
+        "config": {
+          "temperature": 0.2
+        },
+        "options": {
+          "extra_body": {
+            "temperature": 0.9,
+            "model": "no",
+            "user": "u1"
+          },
+          "extra_headers": {
+            "X-Extra": "1",
+            "Authorization": "no"
+          },
+          "max_tokens_field": "max_completion_tokens"
+        },
+        "kwargs": {
+          "max_new_tokens": 5
+        },
+        "replies": [
+          {
+            "status": 200,
+            "body": "{\"id\": \"c1\", \"choices\": [{\"index\": 0, \"message\": {\"role\": \"assistant\", \"content\": \"Oi!\"}, \"finish_reason\": \"stop\"}], \"usage\": {\"prompt_tokens\": 9, \"completion_tokens\": 2, \"total_tokens\": 11, \"prompt_tokens_details\": {\"cached_tokens\": 4}}}",
+            "headers": {}
+          }
+        ],
+        "sent": [
+          [
+            "POST",
+            "/v1/chat/completions",
+            {
+              "authorization": "Bearer test-key",
+              "content-type": "application/json",
+              "x-extra": "1"
+            },
+            "{\"temperature\":0.2,\"model\":\"gpt-x\",\"user\":\"u1\",\"messages\":[{\"role\":\"system\",\"content\":\"Be brief.\"},{\"role\":\"user\",\"content\":\"Olá, ção?\"}],\"stream\":false,\"max_completion_tokens\":5}"
+          ]
+        ],
+        "outcome": {
+          "ok": "Oi!",
+          "pieces": []
+        }
+      },
+      {
+        "name": "history",
+        "call": "chat",
+        "messages": [
+          {
+            "role": "user",
+            "content": "weather?"
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "a",
+                "type": "function",
+                "function": {
+                  "name": "weather",
+                  "arguments": {
+                    "city": "São Paulo"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "sunny",
+            "tool_call_id": "a",
+            "name": "weather"
+          },
+          {
+            "role": "assistant",
+            "content": "And",
+            "tool_calls": [
+              {
+                "function": {
+                  "name": "weather",
+                  "arguments": "{\"city\": \"X\"}"
+                }
+              },
+              {
+                "id": "b",
+                "function": {
+                  "name": "weather",
+                  "arguments": {}
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "rain"
+          }
+        ],
+        "replies": [
+          {
+            "status": 200,
+            "body": "{\"id\": \"c1\", \"choices\": [{\"index\": 0, \"message\": {\"role\": \"assistant\", \"content\": \"Oi!\"}, \"finish_reason\": \"stop\"}], \"usage\": {\"prompt_tokens\": 9, \"completion_tokens\": 2, \"total_tokens\": 11, \"prompt_tokens_details\": {\"cached_tokens\": 4}}}",
+            "headers": {}
+          }
+        ],
+        "sent": [
+          [
+            "POST",
+            "/v1/chat/completions",
+            {
+              "authorization": "Bearer test-key",
+              "content-type": "application/json"
+            },
+            "{\"model\":\"gpt-x\",\"messages\":[{\"role\":\"user\",\"content\":\"weather?\"},{\"role\":\"assistant\",\"content\":\"\",\"tool_calls\":[{\"id\":\"a\",\"type\":\"function\",\"function\":{\"name\":\"weather\",\"arguments\":\"{\\\"city\\\": \\\"S\\\\u00e3o Paulo\\\"}\"}}]},{\"role\":\"tool\",\"content\":\"sunny\",\"tool_call_id\":\"a\",\"name\":\"weather\"},{\"role\":\"assistant\",\"content\":\"And\",\"tool_calls\":[{\"function\":{\"name\":\"weather\",\"arguments\":\"{\\\"city\\\": \\\"X\\\"}\"},\"type\":\"function\"},{\"id\":\"b\",\"function\":{\"name\":\"weather\",\"arguments\":\"{}\"},\"type\":\"function\"}]},{\"role\":\"tool\",\"content\":\"rain\"}],\"stream\":false}"
+          ]
+        ],
+        "outcome": {
+          "ok": "Oi!",
+          "pieces": []
+        }
+      },
+      {
+        "name": "reserved",
+        "call": "chat",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Be brief."
+          },
+          {
+            "role": "user",
+            "content": "Olá, ção?"
+          }
+        ],
+        "kwargs": {
+          "stream": true,
+          "model": "x",
+          "seed": 1
+        },
+        "sent": [],
+        "outcome": {
+          "error": {
+            "class": "TypeError",
+            "message": "['model', 'stream'] cannot be passed as a generation keyword; the model is fixed at construction and the messages and stream flag are set by the method you call."
+          },
+          "pieces": []
+        }
+      },
+      {
+        "name": "document refused",
+        "call": "chat",
+        "options": {
+          "provider": "google",
+          "accepts_documents": false
+        },
+        "messages": [
+          {
+            "role": "user",
+            "content": [
+              {
+                "type": "file",
+                "file": {
+                  "filename": "a.pdf",
+                  "file_data": "data:application/pdf;base64,JVBERi0="
+                }
+              }
+            ]
+          }
+        ],
+        "sent": [],
+        "outcome": {
+          "error": {
+            "class": "ValueError",
+            "message": "provider 'google' documents no PDF input on its OpenAI-compatible chat endpoint, so the document_part was not sent. Check supports_documents(provider) at boot, or use a provider that accepts documents (anthropic, openai)."
+          },
+          "pieces": []
+        }
+      },
+      {
+        "name": "document",
+        "call": "chat",
+        "replies": [
+          {
+            "status": 200,
+            "body": "{\"id\": \"c1\", \"choices\": [{\"index\": 0, \"message\": {\"role\": \"assistant\", \"content\": \"Oi!\"}, \"finish_reason\": \"stop\"}], \"usage\": {\"prompt_tokens\": 9, \"completion_tokens\": 2, \"total_tokens\": 11, \"prompt_tokens_details\": {\"cached_tokens\": 4}}}",
+            "headers": {}
+          }
+        ],
+        "messages": [
+          {
+            "role": "user",
+            "content": [
+              {
+                "type": "file",
+                "file": {
+                  "filename": "a.pdf",
+                  "file_data": "data:application/pdf;base64,JVBERi0="
+                }
+              },
+              {
+                "type": "image_url",
+                "image_url": {
+                  "url": "data:image/png;base64,iVBORw0="
+                }
+              }
+            ]
+          }
+        ],
+        "sent": [
+          [
+            "POST",
+            "/v1/chat/completions",
+            {
+              "authorization": "Bearer test-key",
+              "content-type": "application/json"
+            },
+            "{\"model\":\"gpt-x\",\"messages\":[{\"role\":\"user\",\"content\":[{\"type\":\"file\",\"file\":{\"filename\":\"a.pdf\",\"file_data\":\"data:application/pdf;base64,JVBERi0=\"}},{\"type\":\"image_url\",\"image_url\":{\"url\":\"data:image/png;base64,iVBORw0=\"}}]}],\"stream\":false}"
+          ]
+        ],
+        "outcome": {
+          "ok": "Oi!",
+          "pieces": []
+        }
+      },
+      {
+        "name": "no choices",
+        "call": "chat_with_usage",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Be brief."
+          },
+          {
+            "role": "user",
+            "content": "Olá, ção?"
+          }
+        ],
+        "replies": [
+          {
+            "status": 200,
+            "body": "{\"choices\": []}",
+            "headers": {}
+          }
+        ],
+        "sent": [
+          [
+            "POST",
+            "/v1/chat/completions",
+            {
+              "authorization": "Bearer test-key",
+              "content-type": "application/json"
+            },
+            "{\"model\":\"gpt-x\",\"messages\":[{\"role\":\"system\",\"content\":\"Be brief.\"},{\"role\":\"user\",\"content\":\"Olá, ção?\"}],\"stream\":false}"
+          ]
+        ],
+        "outcome": {
+          "ok": [
+            "",
+            null
+          ],
+          "pieces": []
+        }
+      },
+      {
+        "name": "empty object",
+        "call": "chat_with_usage",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Be brief."
+          },
+          {
+            "role": "user",
+            "content": "Olá, ção?"
+          }
+        ],
+        "replies": [
+          {
+            "status": 200,
+            "body": "{}",
+            "headers": {}
+          }
+        ],
+        "sent": [
+          [
+            "POST",
+            "/v1/chat/completions",
+            {
+              "authorization": "Bearer test-key",
+              "content-type": "application/json"
+            },
+            "{\"model\":\"gpt-x\",\"messages\":[{\"role\":\"system\",\"content\":\"Be brief.\"},{\"role\":\"user\",\"content\":\"Olá, ção?\"}],\"stream\":false}"
+          ]
+        ],
+        "outcome": {
+          "ok": [
+            "",
+            null
+          ],
+          "pieces": []
+        }
+      },
+      {
+        "name": "null content",
+        "call": "chat",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Be brief."
+          },
+          {
+            "role": "user",
+            "content": "Olá, ção?"
+          }
+        ],
+        "replies": [
+          {
+            "status": 200,
+            "body": "{\"id\": \"c1\", \"choices\": [{\"index\": 0, \"message\": {\"role\": \"assistant\", \"content\": null}, \"finish_reason\": \"stop\"}], \"usage\": {\"prompt_tokens\": 9, \"completion_tokens\": 2, \"total_tokens\": 11, \"prompt_tokens_details\": {\"cached_tokens\": 4}}}",
+            "headers": {}
+          }
+        ],
+        "sent": [
+          [
+            "POST",
+            "/v1/chat/completions",
+            {
+              "authorization": "Bearer test-key",
+              "content-type": "application/json"
+            },
+            "{\"model\":\"gpt-x\",\"messages\":[{\"role\":\"system\",\"content\":\"Be brief.\"},{\"role\":\"user\",\"content\":\"Olá, ção?\"}],\"stream\":false}"
+          ]
+        ],
+        "outcome": {
+          "ok": "",
+          "pieces": []
+        }
+      },
+      {
+        "name": "tools",
+        "call": "chat_with_tools",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Be brief."
+          },
+          {
+            "role": "user",
+            "content": "Olá, ção?"
+          }
+        ],
+        "tools": [
+          {
+            "type": "function",
+            "function": {
+              "name": "weather",
+              "description": "The weather.",
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "city": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "city"
+                ]
+              }
+            }
+          }
+        ],
+        "replies": [
+          {
+            "status": 200,
+            "body": "{\"id\": \"c1\", \"choices\": [{\"index\": 0, \"message\": {\"role\": \"assistant\", \"content\": null, \"reasoning_content\": \"hm\", \"tool_calls\": [{\"id\": \"c1\", \"type\": \"function\", \"function\": {\"name\": \"weather\", \"arguments\": \"{\\\"city\\\":\\\"X\\\"}\"}}]}, \"finish_reason\": \"tool_calls\"}], \"usage\": {\"prompt_tokens\": 9, \"completion_tokens\": 2, \"total_tokens\": 11, \"prompt_tokens_details\": {\"cached_tokens\": 4}}}",
+            "headers": {}
+          }
+        ],
+        "sent": [
+          [
+            "POST",
+            "/v1/chat/completions",
+            {
+              "authorization": "Bearer test-key",
+              "content-type": "application/json"
+            },
+            "{\"model\":\"gpt-x\",\"messages\":[{\"role\":\"system\",\"content\":\"Be brief.\"},{\"role\":\"user\",\"content\":\"Olá, ção?\"}],\"stream\":false,\"tools\":[{\"type\":\"function\",\"function\":{\"name\":\"weather\",\"description\":\"The weather.\",\"parameters\":{\"type\":\"object\",\"properties\":{\"city\":{\"type\":\"string\"}},\"required\":[\"city\"]}}}]}"
+          ]
+        ],
+        "outcome": {
+          "ok": {
+            "role": "assistant",
+            "content": "",
+            "reasoning_content": "hm",
+            "tool_calls": [
+              {
+                "id": "c1",
+                "type": "function",
+                "function": {
+                  "name": "weather",
+                  "arguments": "{\"city\":\"X\"}"
+                }
+              }
+            ]
+          },
+          "pieces": []
+        }
+      },
+      {
+        "name": "no tools",
+        "call": "chat_with_tools",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Be brief."
+          },
+          {
+            "role": "user",
+            "content": "Olá, ção?"
+          }
+        ],
+        "tools": [],
+        "replies": [
+          {
+            "status": 200,
+            "body": "{\"id\": \"c1\", \"choices\": [{\"index\": 0, \"message\": {\"role\": \"assistant\", \"content\": \"done\"}, \"finish_reason\": \"stop\"}], \"usage\": {\"prompt_tokens\": 9, \"completion_tokens\": 2, \"total_tokens\": 11, \"prompt_tokens_details\": {\"cached_tokens\": 4}}}",
+            "headers": {}
+          }
+        ],
+        "sent": [
+          [
+            "POST",
+            "/v1/chat/completions",
+            {
+              "authorization": "Bearer test-key",
+              "content-type": "application/json"
+            },
+            "{\"model\":\"gpt-x\",\"messages\":[{\"role\":\"system\",\"content\":\"Be brief.\"},{\"role\":\"user\",\"content\":\"Olá, ção?\"}],\"stream\":false}"
+          ]
+        ],
+        "outcome": {
+          "ok": {
+            "role": "assistant",
+            "content": "done",
+            "tool_calls": []
+          },
+          "pieces": []
+        }
+      },
+      {
+        "name": "tools, no choices",
+        "call": "chat_with_tools",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Be brief."
+          },
+          {
+            "role": "user",
+            "content": "Olá, ção?"
+          }
+        ],
+        "tools": [
+          {
+            "type": "function",
+            "function": {
+              "name": "weather",
+              "description": "The weather.",
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "city": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "city"
+                ]
+              }
+            }
+          }
+        ],
+        "replies": [
+          {
+            "status": 200,
+            "body": "{}",
+            "headers": {}
+          }
+        ],
+        "sent": [
+          [
+            "POST",
+            "/v1/chat/completions",
+            {
+              "authorization": "Bearer test-key",
+              "content-type": "application/json"
+            },
+            "{\"model\":\"gpt-x\",\"messages\":[{\"role\":\"system\",\"content\":\"Be brief.\"},{\"role\":\"user\",\"content\":\"Olá, ção?\"}],\"stream\":false,\"tools\":[{\"type\":\"function\",\"function\":{\"name\":\"weather\",\"description\":\"The weather.\",\"parameters\":{\"type\":\"object\",\"properties\":{\"city\":{\"type\":\"string\"}},\"required\":[\"city\"]}}}]}"
+          ]
+        ],
+        "outcome": {
+          "ok": {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": []
+          },
+          "pieces": []
+        }
+      },
+      {
+        "name": "structured",
+        "call": "chat_structured",
+        "schema": "Line",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Be brief."
+          },
+          {
+            "role": "user",
+            "content": "Olá, ção?"
+          }
+        ],
+        "replies": [
+          {
+            "status": 200,
+            "body": "{\"id\": \"c1\", \"choices\": [{\"index\": 0, \"message\": {\"role\": \"assistant\", \"content\": \"{\\\"sku\\\": \\\"ab\\\", \\\"amount\\\": 2.5}\"}, \"finish_reason\": \"stop\"}], \"usage\": {\"prompt_tokens\": 9, \"completion_tokens\": 2, \"total_tokens\": 11, \"prompt_tokens_details\": {\"cached_tokens\": 4}}}",
+            "headers": {}
+          }
+        ],
+        "sent": [
+          [
+            "POST",
+            "/v1/chat/completions",
+            {
+              "authorization": "Bearer test-key",
+              "content-type": "application/json"
+            },
+            "{\"model\":\"gpt-x\",\"messages\":[{\"role\":\"system\",\"content\":\"Be brief.\"},{\"role\":\"user\",\"content\":\"Olá, ção?\"}],\"stream\":false,\"response_format\":{\"type\":\"json_schema\",\"json_schema\":{\"name\":\"Line\",\"schema\":{\"description\":\"One line.\",\"properties\":{\"sku\":{\"maxLength\":8,\"minLength\":2,\"title\":\"Sku\",\"type\":\"string\"},\"amount\":{\"exclusiveMinimum\":0,\"maximum\":10.5,\"title\":\"Amount\",\"type\":\"number\"}},\"required\":[\"sku\",\"amount\"],\"title\":\"Line\",\"type\":\"object\"}}}}"
+          ]
+        ],
+        "outcome": {
+          "ok": {
+            "sku": "ab",
+            "amount": 2.5
+          },
+          "pieces": []
+        }
+      },
+      {
+        "name": "structured, odd name",
+        "call": "chat_structured",
+        "schema": "Ação",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Be brief."
+          },
+          {
+            "role": "user",
+            "content": "Olá, ção?"
+          }
+        ],
+        "replies": [
+          {
+            "status": 200,
+            "body": "{\"id\": \"c1\", \"choices\": [{\"index\": 0, \"message\": {\"role\": \"assistant\", \"content\": \"{\\\"nome\\\": \\\"\\u00e9\\\"}\"}, \"finish_reason\": \"stop\"}], \"usage\": {\"prompt_tokens\": 9, \"completion_tokens\": 2, \"total_tokens\": 11, \"prompt_tokens_details\": {\"cached_tokens\": 4}}}",
+            "headers": {}
+          }
+        ],
+        "sent": [
+          [
+            "POST",
+            "/v1/chat/completions",
+            {
+              "authorization": "Bearer test-key",
+              "content-type": "application/json"
+            },
+            "{\"model\":\"gpt-x\",\"messages\":[{\"role\":\"system\",\"content\":\"Be brief.\"},{\"role\":\"user\",\"content\":\"Olá, ção?\"}],\"stream\":false,\"response_format\":{\"type\":\"json_schema\",\"json_schema\":{\"name\":\"A__o\",\"schema\":{\"description\":\"A schema whose name the wire does not take.\",\"properties\":{\"nome\":{\"description\":\"O nome, com acento: é\",\"title\":\"Nome\",\"type\":\"string\"}},\"required\":[\"nome\"],\"title\":\"Ação\",\"type\":\"object\"}}}}"
+          ]
+        ],
+        "outcome": {
+          "ok": {
+            "nome": "é"
+          },
+          "pieces": []
+        }
+      },
+      {
+        "name": "structured, json object",
+        "call": "chat_structured",
+        "schema": "Ação",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Be brief."
+          },
+          {
+            "role": "user",
+            "content": "Olá, ção?"
+          }
+        ],
+        "options": {
+          "structured_output": "json_object"
+        },
+        "replies": [
+          {
+            "status": 200,
+            "body": "{\"id\": \"c1\", \"choices\": [{\"index\": 0, \"message\": {\"role\": \"assistant\", \"content\": \"{\\\"nome\\\": \\\"\\u00e9\\\"}\"}, \"finish_reason\": \"stop\"}], \"usage\": {\"prompt_tokens\": 9, \"completion_tokens\": 2, \"total_tokens\": 11, \"prompt_tokens_details\": {\"cached_tokens\": 4}}}",
+            "headers": {}
+          }
+        ],
+        "sent": [
+          [
+            "POST",
+            "/v1/chat/completions",
+            {
+              "authorization": "Bearer test-key",
+              "content-type": "application/json"
+            },
+            "{\"model\":\"gpt-x\",\"messages\":[{\"role\":\"system\",\"content\":\"Be brief.\"},{\"role\":\"user\",\"content\":\"Olá, ção?\"},{\"role\":\"system\",\"content\":\"Answer with a single JSON object that validates against this JSON schema, and nothing else:\\n{\\\"description\\\": \\\"A schema whose name the wire does not take.\\\", \\\"properties\\\": {\\\"nome\\\": {\\\"description\\\": \\\"O nome, com acento: \\\\u00e9\\\", \\\"title\\\": \\\"Nome\\\", \\\"type\\\": \\\"string\\\"}}, \\\"required\\\": [\\\"nome\\\"], \\\"title\\\": \\\"A\\\\u00e7\\\\u00e3o\\\", \\\"type\\\": \\\"object\\\"}\"}],\"stream\":false,\"response_format\":{\"type\":\"json_object\"}}"
+          ]
+        ],
+        "outcome": {
+          "ok": {
+            "nome": "é"
+          },
+          "pieces": []
+        }
+      },
+      {
+        "name": "structured, conflict",
+        "call": "chat_structured",
+        "schema": "Line",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Be brief."
+          },
+          {
+            "role": "user",
+            "content": "Olá, ção?"
+          }
+        ],
+        "kwargs": {
+          "response_format": {}
+        },
+        "sent": [],
+        "outcome": {
+          "error": {
+            "class": "TypeError",
+            "message": "chat_structured() sets response_format from the schema argument; passing it as a keyword would replace it."
+          },
+          "pieces": []
+        }
+      },
+      {
+        "name": "complete",
+        "call": "complete_structured",
+        "schema": "Line",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Be brief."
+          },
+          {
+            "role": "user",
+            "content": "Olá, ção?"
+          }
+        ],
+        "effort": "xhigh",
+        "max_tokens": 77,
+        "config": {
+          "max_new_tokens": 5
+        },
+        "cache_system": true,
+        "replies": [
+          {
+            "status": 200,
+            "body": "{\"id\": \"c1\", \"choices\": [{\"index\": 0, \"message\": {\"role\": \"assistant\", \"content\": \"{\\\"sku\\\": \\\"ab\\\", \\\"amount\\\": 2.5}\"}, \"finish_reason\": \"stop\"}], \"usage\": {\"prompt_tokens\": 9, \"completion_tokens\": 2, \"total_tokens\": 11, \"prompt_tokens_details\": {\"cached_tokens\": 4}}}",
+            "headers": {}
+          }
+        ],
+        "sent": [
+          [
+            "POST",
+            "/v1/chat/completions",
+            {
+              "authorization": "Bearer test-key",
+              "content-type": "application/json"
+            },
+            "{\"model\":\"gpt-x\",\"messages\":[{\"role\":\"system\",\"content\":\"Be brief.\"},{\"role\":\"user\",\"content\":\"Olá, ção?\"}],\"stream\":false,\"max_tokens\":77,\"response_format\":{\"type\":\"json_schema\",\"json_schema\":{\"name\":\"Line\",\"schema\":{\"description\":\"One line.\",\"properties\":{\"sku\":{\"maxLength\":8,\"minLength\":2,\"title\":\"Sku\",\"type\":\"string\"},\"amount\":{\"exclusiveMinimum\":0,\"maximum\":10.5,\"title\":\"Amount\",\"type\":\"number\"}},\"required\":[\"sku\",\"amount\"],\"title\":\"Line\",\"type\":\"object\"}}},\"reasoning_effort\":\"xhigh\"}"
+          ]
+        ],
+        "outcome": {
+          "ok": {
+            "text": "{\"sku\": \"ab\", \"amount\": 2.5}",
+            "output": {
+              "sku": "ab",
+              "amount": 2.5
+            },
+            "error": false,
+            "usage": {
+              "input_tokens": 9,
+              "output_tokens": 2,
+              "total_tokens": 11,
+              "cache_hit_tokens": 4,
+              "cache_write_tokens": 0
+            },
+            "stop_reason": "end",
+            "provider_stop_reason": "stop"
+          },
+          "pieces": []
+        }
+      },
+      {
+        "name": "complete, translated effort",
+        "call": "complete_structured",
+        "schema": "Line",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Be brief."
+          },
+          {
+            "role": "user",
+            "content": "Olá, ção?"
+          }
+        ],
+        "effort": "max",
+        "options": {
+          "effort_values": {
+            "max": "high"
+          }
+        },
+        "replies": [
+          {
+            "status": 200,
+            "body": "{\"id\": \"c1\", \"choices\": [{\"index\": 0, \"message\": {\"role\": \"assistant\", \"content\": \"{\\\"sku\\\": \\\"ab\\\", \\\"amount\\\": 2.5}\"}, \"finish_reason\": \"length\"}], \"usage\": {\"prompt_tokens\": 9, \"completion_tokens\": 2, \"total_tokens\": 11, \"prompt_tokens_details\": {\"cached_tokens\": 4}}}",
+            "headers": {}
+          }
+        ],
+        "sent": [
+          [
+            "POST",
+            "/v1/chat/completions",
+            {
+              "authorization": "Bearer test-key",
+              "content-type": "application/json"
+            },
+            "{\"model\":\"gpt-x\",\"messages\":[{\"role\":\"system\",\"content\":\"Be brief.\"},{\"role\":\"user\",\"content\":\"Olá, ção?\"}],\"stream\":false,\"response_format\":{\"type\":\"json_schema\",\"json_schema\":{\"name\":\"Line\",\"schema\":{\"description\":\"One line.\",\"properties\":{\"sku\":{\"maxLength\":8,\"minLength\":2,\"title\":\"Sku\",\"type\":\"string\"},\"amount\":{\"exclusiveMinimum\":0,\"maximum\":10.5,\"title\":\"Amount\",\"type\":\"number\"}},\"required\":[\"sku\",\"amount\"],\"title\":\"Line\",\"type\":\"object\"}}},\"reasoning_effort\":\"high\"}"
+          ]
+        ],
+        "outcome": {
+          "ok": {
+            "text": "{\"sku\": \"ab\", \"amount\": 2.5}",
+            "output": null,
+            "error": false,
+            "usage": {
+              "input_tokens": 9,
+              "output_tokens": 2,
+              "total_tokens": 11,
+              "cache_hit_tokens": 4,
+              "cache_write_tokens": 0
+            },
+            "stop_reason": "max_tokens",
+            "provider_stop_reason": "length"
+          },
+          "pieces": []
+        }
+      },
+      {
+        "name": "complete, no effort field",
+        "call": "complete_structured",
+        "schema": "Line",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Be brief."
+          },
+          {
+            "role": "user",
+            "content": "Olá, ção?"
+          }
+        ],
+        "effort": "max",
+        "options": {
+          "effort_field": null
+        },
+        "replies": [
+          {
+            "status": 200,
+            "body": "{\"id\": \"c1\", \"choices\": [{\"index\": 0, \"message\": {\"role\": \"assistant\", \"content\": \"not json\"}, \"finish_reason\": null}], \"usage\": {\"prompt_tokens\": 9, \"completion_tokens\": 2, \"total_tokens\": 11, \"prompt_tokens_details\": {\"cached_tokens\": 4}}}",
+            "headers": {}
+          }
+        ],
+        "sent": [
+          [
+            "POST",
+            "/v1/chat/completions",
+            {
+              "authorization": "Bearer test-key",
+              "content-type": "application/json"
+            },
+            "{\"model\":\"gpt-x\",\"messages\":[{\"role\":\"system\",\"content\":\"Be brief.\"},{\"role\":\"user\",\"content\":\"Olá, ção?\"}],\"stream\":false,\"response_format\":{\"type\":\"json_schema\",\"json_schema\":{\"name\":\"Line\",\"schema\":{\"description\":\"One line.\",\"properties\":{\"sku\":{\"maxLength\":8,\"minLength\":2,\"title\":\"Sku\",\"type\":\"string\"},\"amount\":{\"exclusiveMinimum\":0,\"maximum\":10.5,\"title\":\"Amount\",\"type\":\"number\"}},\"required\":[\"sku\",\"amount\"],\"title\":\"Line\",\"type\":\"object\"}}}}"
+          ]
+        ],
+        "outcome": {
+          "ok": {
+            "text": "not json",
+            "output": null,
+            "error": false,
+            "usage": {
+              "input_tokens": 9,
+              "output_tokens": 2,
+              "total_tokens": 11,
+              "cache_hit_tokens": 4,
+              "cache_write_tokens": 0
+            },
+            "stop_reason": "other",
+            "provider_stop_reason": null
+          },
+          "pieces": []
+        }
+      },
+      {
+        "name": "complete, not a line",
+        "call": "complete_structured",
+        "schema": "Line",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Be brief."
+          },
+          {
+            "role": "user",
+            "content": "Olá, ção?"
+          }
+        ],
+        "replies": [
+          {
+            "status": 200,
+            "body": "{\"id\": \"c1\", \"choices\": [{\"index\": 0, \"message\": {\"role\": \"assistant\", \"content\": \"{\\\"sku\\\": \\\"a\\\", \\\"amount\\\": 1}\"}, \"finish_reason\": \"stop\"}], \"usage\": {\"prompt_tokens\": 9, \"completion_tokens\": 2, \"total_tokens\": 11, \"prompt_tokens_details\": {\"cached_tokens\": 4}}}",
+            "headers": {}
+          }
+        ],
+        "sent": [
+          [
+            "POST",
+            "/v1/chat/completions",
+            {
+              "authorization": "Bearer test-key",
+              "content-type": "application/json"
+            },
+            "{\"model\":\"gpt-x\",\"messages\":[{\"role\":\"system\",\"content\":\"Be brief.\"},{\"role\":\"user\",\"content\":\"Olá, ção?\"}],\"stream\":false,\"response_format\":{\"type\":\"json_schema\",\"json_schema\":{\"name\":\"Line\",\"schema\":{\"description\":\"One line.\",\"properties\":{\"sku\":{\"maxLength\":8,\"minLength\":2,\"title\":\"Sku\",\"type\":\"string\"},\"amount\":{\"exclusiveMinimum\":0,\"maximum\":10.5,\"title\":\"Amount\",\"type\":\"number\"}},\"required\":[\"sku\",\"amount\"],\"title\":\"Line\",\"type\":\"object\"}}}}"
+          ]
+        ],
+        "outcome": {
+          "ok": {
+            "text": "{\"sku\": \"a\", \"amount\": 1}",
+            "output": null,
+            "error": true,
+            "usage": {
+              "input_tokens": 9,
+              "output_tokens": 2,
+              "total_tokens": 11,
+              "cache_hit_tokens": 4,
+              "cache_write_tokens": 0
+            },
+            "stop_reason": "end",
+            "provider_stop_reason": "stop"
+          },
+          "pieces": []
+        }
+      },
+      {
+        "name": "complete, refusal",
+        "call": "complete_structured",
+        "schema": "Line",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Be brief."
+          },
+          {
+            "role": "user",
+            "content": "Olá, ção?"
+          }
+        ],
+        "replies": [
+          {
+            "status": 200,
+            "body": "{\"id\": \"c1\", \"choices\": [{\"index\": 0, \"message\": {\"role\": \"assistant\", \"content\": null, \"refusal\": \"no\"}, \"finish_reason\": \"stop\"}], \"usage\": {\"prompt_tokens\": 9, \"completion_tokens\": 2, \"total_tokens\": 11, \"prompt_tokens_details\": {\"cached_tokens\": 4}}}",
+            "headers": {}
+          }
+        ],
+        "sent": [
+          [
+            "POST",
+            "/v1/chat/completions",
+            {
+              "authorization": "Bearer test-key",
+              "content-type": "application/json"
+            },
+            "{\"model\":\"gpt-x\",\"messages\":[{\"role\":\"system\",\"content\":\"Be brief.\"},{\"role\":\"user\",\"content\":\"Olá, ção?\"}],\"stream\":false,\"response_format\":{\"type\":\"json_schema\",\"json_schema\":{\"name\":\"Line\",\"schema\":{\"description\":\"One line.\",\"properties\":{\"sku\":{\"maxLength\":8,\"minLength\":2,\"title\":\"Sku\",\"type\":\"string\"},\"amount\":{\"exclusiveMinimum\":0,\"maximum\":10.5,\"title\":\"Amount\",\"type\":\"number\"}},\"required\":[\"sku\",\"amount\"],\"title\":\"Line\",\"type\":\"object\"}}}}"
+          ]
+        ],
+        "outcome": {
+          "ok": {
+            "text": "",
+            "output": null,
+            "error": false,
+            "usage": {
+              "input_tokens": 9,
+              "output_tokens": 2,
+              "total_tokens": 11,
+              "cache_hit_tokens": 4,
+              "cache_write_tokens": 0
+            },
+            "stop_reason": "refusal",
+            "provider_stop_reason": "stop"
+          },
+          "pieces": []
+        }
+      },
+      {
+        "name": "complete, filtered",
+        "call": "complete_structured",
+        "schema": "Line",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Be brief."
+          },
+          {
+            "role": "user",
+            "content": "Olá, ção?"
+          }
+        ],
+        "replies": [
+          {
+            "status": 200,
+            "body": "{\"id\": \"c1\", \"choices\": [{\"index\": 0, \"message\": {\"role\": \"assistant\", \"content\": \"\"}, \"finish_reason\": \"content_filter\"}], \"usage\": {\"prompt_tokens\": 9, \"completion_tokens\": 2, \"total_tokens\": 11, \"prompt_tokens_details\": {\"cached_tokens\": 4}}}",
+            "headers": {}
+          }
+        ],
+        "sent": [
+          [
+            "POST",
+            "/v1/chat/completions",
+            {
+              "authorization": "Bearer test-key",
+              "content-type": "application/json"
+            },
+            "{\"model\":\"gpt-x\",\"messages\":[{\"role\":\"system\",\"content\":\"Be brief.\"},{\"role\":\"user\",\"content\":\"Olá, ção?\"}],\"stream\":false,\"response_format\":{\"type\":\"json_schema\",\"json_schema\":{\"name\":\"Line\",\"schema\":{\"description\":\"One line.\",\"properties\":{\"sku\":{\"maxLength\":8,\"minLength\":2,\"title\":\"Sku\",\"type\":\"string\"},\"amount\":{\"exclusiveMinimum\":0,\"maximum\":10.5,\"title\":\"Amount\",\"type\":\"number\"}},\"required\":[\"sku\",\"amount\"],\"title\":\"Line\",\"type\":\"object\"}}}}"
+          ]
+        ],
+        "outcome": {
+          "ok": {
+            "text": "",
+            "output": null,
+            "error": false,
+            "usage": {
+              "input_tokens": 9,
+              "output_tokens": 2,
+              "total_tokens": 11,
+              "cache_hit_tokens": 4,
+              "cache_write_tokens": 0
+            },
+            "stop_reason": "refusal",
+            "provider_stop_reason": "content_filter"
+          },
+          "pieces": []
+        }
+      },
+      {
+        "name": "complete, unknown stop",
+        "call": "complete_structured",
+        "schema": "Line",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Be brief."
+          },
+          {
+            "role": "user",
+            "content": "Olá, ção?"
+          }
+        ],
+        "replies": [
+          {
+            "status": 200,
+            "body": "{\"id\": \"c1\", \"choices\": [{\"index\": 0, \"message\": {\"role\": \"assistant\", \"content\": \"{\\\"sku\\\": \\\"a\\\", \\\"amount\\\": 1}\"}, \"finish_reason\": \"paused\"}], \"usage\": {\"prompt_tokens\": 9, \"completion_tokens\": 2, \"total_tokens\": 11, \"prompt_tokens_details\": {\"cached_tokens\": 4}}}",
+            "headers": {}
+          }
+        ],
+        "sent": [
+          [
+            "POST",
+            "/v1/chat/completions",
+            {
+              "authorization": "Bearer test-key",
+              "content-type": "application/json"
+            },
+            "{\"model\":\"gpt-x\",\"messages\":[{\"role\":\"system\",\"content\":\"Be brief.\"},{\"role\":\"user\",\"content\":\"Olá, ção?\"}],\"stream\":false,\"response_format\":{\"type\":\"json_schema\",\"json_schema\":{\"name\":\"Line\",\"schema\":{\"description\":\"One line.\",\"properties\":{\"sku\":{\"maxLength\":8,\"minLength\":2,\"title\":\"Sku\",\"type\":\"string\"},\"amount\":{\"exclusiveMinimum\":0,\"maximum\":10.5,\"title\":\"Amount\",\"type\":\"number\"}},\"required\":[\"sku\",\"amount\"],\"title\":\"Line\",\"type\":\"object\"}}}}"
+          ]
+        ],
+        "outcome": {
+          "ok": {
+            "text": "{\"sku\": \"a\", \"amount\": 1}",
+            "output": null,
+            "error": false,
+            "usage": {
+              "input_tokens": 9,
+              "output_tokens": 2,
+              "total_tokens": 11,
+              "cache_hit_tokens": 4,
+              "cache_write_tokens": 0
+            },
+            "stop_reason": "other",
+            "provider_stop_reason": "paused"
+          },
+          "pieces": []
+        }
+      },
+      {
+        "name": "complete, conflict",
+        "call": "complete_structured",
+        "schema": "Line",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Be brief."
+          },
+          {
+            "role": "user",
+            "content": "Olá, ção?"
+          }
+        ],
+        "kwargs": {
+          "response_format": {}
+        },
+        "sent": [],
+        "outcome": {
+          "error": {
+            "class": "TypeError",
+            "message": "complete_structured() sets response_format from the schema argument; passing it as a keyword would replace it."
+          },
+          "pieces": []
+        }
+      },
+      {
+        "name": "retried",
+        "call": "chat",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Be brief."
+          },
+          {
+            "role": "user",
+            "content": "Olá, ção?"
+          }
+        ],
+        "replies": [
+          {
+            "status": 429,
+            "body": "{\"error\": {\"message\": \"slow down\", \"type\": \"rate_limit_error\", \"code\": \"x\"}}",
+            "headers": {}
+          },
+          {
+            "status": 503,
+            "body": "{}",
+            "headers": {}
+          },
+          {
+            "status": 200,
+            "body": "{\"id\": \"c1\", \"choices\": [{\"index\": 0, \"message\": {\"role\": \"assistant\", \"content\": \"Oi!\"}, \"finish_reason\": \"stop\"}], \"usage\": {\"prompt_tokens\": 9, \"completion_tokens\": 2, \"total_tokens\": 11, \"prompt_tokens_details\": {\"cached_tokens\": 4}}}",
+            "headers": {}
+          }
+        ],
+        "sent": [
+          [
+            "POST",
+            "/v1/chat/completions",
+            {
+              "authorization": "Bearer test-key",
+              "content-type": "application/json"
+            },
+            "{\"model\":\"gpt-x\",\"messages\":[{\"role\":\"system\",\"content\":\"Be brief.\"},{\"role\":\"user\",\"content\":\"Olá, ção?\"}],\"stream\":false}"
+          ],
+          [
+            "POST",
+            "/v1/chat/completions",
+            {
+              "authorization": "Bearer test-key",
+              "content-type": "application/json"
+            },
+            "{\"model\":\"gpt-x\",\"messages\":[{\"role\":\"system\",\"content\":\"Be brief.\"},{\"role\":\"user\",\"content\":\"Olá, ção?\"}],\"stream\":false}"
+          ],
+          [
+            "POST",
+            "/v1/chat/completions",
+            {
+              "authorization": "Bearer test-key",
+              "content-type": "application/json"
+            },
+            "{\"model\":\"gpt-x\",\"messages\":[{\"role\":\"system\",\"content\":\"Be brief.\"},{\"role\":\"user\",\"content\":\"Olá, ção?\"}],\"stream\":false}"
+          ]
+        ],
+        "outcome": {
+          "ok": "Oi!",
+          "pieces": []
+        }
+      },
+      {
+        "name": "rate limited",
+        "call": "chat",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Be brief."
+          },
+          {
+            "role": "user",
+            "content": "Olá, ção?"
+          }
+        ],
+        "retry": {
+          "max_attempts": 1
+        },
+        "options": {
+          "provider": "openai"
+        },
+        "replies": [
+          {
+            "status": 429,
+            "body": "{\"error\": {\"message\": \"slow down\", \"type\": \"rate_limit_error\", \"code\": \"x\"}}",
+            "headers": {
+              "retry-after": "3",
+              "x-request-id": "r1"
+            }
+          }
+        ],
+        "sent": [
+          [
+            "POST",
+            "/v1/chat/completions",
+            {
+              "authorization": "Bearer test-key",
+              "content-type": "application/json"
+            },
+            "{\"model\":\"gpt-x\",\"messages\":[{\"role\":\"system\",\"content\":\"Be brief.\"},{\"role\":\"user\",\"content\":\"Olá, ção?\"}],\"stream\":false}"
+          ]
+        ],
+        "outcome": {
+          "error": {
+            "class": "HostedRateLimitError",
+            "message": "openai answered 429 (rate_limit_error: slow down)",
+            "provider": "openai",
+            "status_code": 429,
+            "error_type": "rate_limit_error",
+            "detail": "slow down",
+            "request_id": null,
+            "retry_after": 3.0
+          },
+          "pieces": []
+        }
+      },
+      {
+        "name": "refused key",
+        "call": "chat",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Be brief."
+          },
+          {
+            "role": "user",
+            "content": "Olá, ção?"
+          }
+        ],
+        "replies": [
+          {
+            "status": 401,
+            "body": "{\"error\": {\"message\": \"bad key\"}}",
+            "headers": {}
+          }
+        ],
+        "sent": [
+          [
+            "POST",
+            "/v1/chat/completions",
+            {
+              "authorization": "Bearer test-key",
+              "content-type": "application/json"
+            },
+            "{\"model\":\"gpt-x\",\"messages\":[{\"role\":\"system\",\"content\":\"Be brief.\"},{\"role\":\"user\",\"content\":\"Olá, ção?\"}],\"stream\":false}"
+          ]
+        ],
+        "outcome": {
+          "error": {
+            "class": "HostedAuthenticationError",
+            "message": "openai-compatible answered 401 (bad key)",
+            "provider": "openai-compatible",
+            "status_code": 401,
+            "error_type": null,
+            "detail": "bad key",
+            "request_id": null,
+            "retry_after": null
+          },
+          "pieces": []
+        }
+      },
+      {
+        "name": "bad request",
+        "call": "chat",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Be brief."
+          },
+          {
+            "role": "user",
+            "content": "Olá, ção?"
+          }
+        ],
+        "replies": [
+          {
+            "status": 400,
+            "body": "{\"error\": {\"message\": \"slow down\", \"type\": \"rate_limit_error\", \"code\": \"x\"}}",
+            "headers": {}
+          }
+        ],
+        "sent": [
+          [
+            "POST",
+            "/v1/chat/completions",
+            {
+              "authorization": "Bearer test-key",
+              "content-type": "application/json"
+            },
+            "{\"model\":\"gpt-x\",\"messages\":[{\"role\":\"system\",\"content\":\"Be brief.\"},{\"role\":\"user\",\"content\":\"Olá, ção?\"}],\"stream\":false}"
+          ]
+        ],
+        "outcome": {
+          "error": {
+            "class": "HostedAPIError",
+            "message": "openai-compatible answered 400 (rate_limit_error: slow down)",
+            "provider": "openai-compatible",
+            "status_code": 400,
+            "error_type": "rate_limit_error",
+            "detail": "slow down",
+            "request_id": null,
+            "retry_after": null
+          },
+          "pieces": []
+        }
+      },
+      {
+        "name": "stream",
+        "call": "stream_chat",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Be brief."
+          },
+          {
+            "role": "user",
+            "content": "Olá, ção?"
+          }
+        ],
+        "config": {
+          "temperature": 0.2
+        },
+        "replies": [
+          {
+            "status": 200,
+            "body": "data: {\"choices\": [{\"index\": 0, \"delta\": {\"role\": \"assistant\", \"content\": \"\"}, \"finish_reason\": null}]}\n\n: keep-alive\n\ndata: {\"choices\": [{\"index\": 0, \"delta\": {\"content\": \"Olá\"}, \"finish_reason\": null}]}\n\ndata: {\"choices\": [{\"index\": 0, \"delta\": {\"content\": \", ção\"}, \"finish_reason\": null}]}\n\ndata: not json\n\ndata: {\"choices\": [{\"index\": 0, \"delta\": {\"content\": null}, \"finish_reason\": null}]}\n\ndata: {\"choices\": [], \"usage\": {\"total_tokens\": 3}}\n\ndata: [DONE]\n\n",
+            "headers": {
+              "content-type": "text/event-stream"
+            }
+          }
+        ],
+        "sent": [
+          [
+            "POST",
+            "/v1/chat/completions",
+            {
+              "authorization": "Bearer test-key",
+              "content-type": "application/json"
+            },
+            "{\"model\":\"gpt-x\",\"messages\":[{\"role\":\"system\",\"content\":\"Be brief.\"},{\"role\":\"user\",\"content\":\"Olá, ção?\"}],\"stream\":true,\"temperature\":0.2}"
+          ]
+        ],
+        "outcome": {
+          "ok": null,
+          "pieces": [
+            "Olá",
+            ", ção"
+          ]
+        }
+      },
+      {
+        "name": "stream prompt",
+        "call": "stream",
+        "prompt": "x",
+        "replies": [
+          {
+            "status": 200,
+            "body": "data: {\"choices\": [{\"index\": 0, \"delta\": {\"content\": \"a\"}, \"finish_reason\": null}]}\n\n",
+            "headers": {
+              "content-type": "text/event-stream"
+            }
+          }
+        ],
+        "sent": [
+          [
+            "POST",
+            "/v1/chat/completions",
+            {
+              "authorization": "Bearer test-key",
+              "content-type": "application/json"
+            },
+            "{\"model\":\"gpt-x\",\"messages\":[{\"role\":\"user\",\"content\":\"x\"}],\"stream\":true}"
+          ]
+        ],
+        "outcome": {
+          "ok": null,
+          "pieces": [
+            "a"
+          ]
+        }
+      },
+      {
+        "name": "stream, crlf",
+        "call": "stream",
+        "prompt": "x",
+        "replies": [
+          {
+            "status": 200,
+            "body": "data:{\"choices\":[{\"delta\":{\"content\":\"a\"}}]}\r\n\r\ndata: {\"choices\":[{\"delta\":{\"content\":\"b\"}}]}",
+            "headers": {
+              "content-type": "text/event-stream"
+            }
+          }
+        ],
+        "sent": [
+          [
+            "POST",
+            "/v1/chat/completions",
+            {
+              "authorization": "Bearer test-key",
+              "content-type": "application/json"
+            },
+            "{\"model\":\"gpt-x\",\"messages\":[{\"role\":\"user\",\"content\":\"x\"}],\"stream\":true}"
+          ]
+        ],
+        "outcome": {
+          "ok": null,
+          "pieces": [
+            "a",
+            "b"
+          ]
+        }
+      },
+      {
+        "name": "stream, empty",
+        "call": "stream",
+        "prompt": "x",
+        "replies": [
+          {
+            "status": 200,
+            "body": "data: [DONE]\n\n",
+            "headers": {
+              "content-type": "text/event-stream"
+            }
+          }
+        ],
+        "sent": [
+          [
+            "POST",
+            "/v1/chat/completions",
+            {
+              "authorization": "Bearer test-key",
+              "content-type": "application/json"
+            },
+            "{\"model\":\"gpt-x\",\"messages\":[{\"role\":\"user\",\"content\":\"x\"}],\"stream\":true}"
+          ]
+        ],
+        "outcome": {
+          "ok": null,
+          "pieces": []
+        }
+      },
+      {
+        "name": "stream, reserved",
+        "call": "stream",
+        "prompt": "x",
+        "kwargs": {
+          "model": "y"
+        },
+        "sent": [],
+        "outcome": {
+          "error": {
+            "class": "TypeError",
+            "message": "['model'] cannot be passed as a generation keyword; the model is fixed at construction and the messages and stream flag are set by the method you call."
+          },
+          "pieces": []
+        }
+      },
+      {
+        "name": "stream, refused",
+        "call": "stream",
+        "prompt": "x",
+        "retry": {
+          "max_attempts": 1
+        },
+        "replies": [
+          {
+            "status": 429,
+            "body": "{\"error\": {\"message\": \"slow down\", \"type\": \"rate_limit_error\", \"code\": \"x\"}}",
+            "headers": {
+              "retry-after": "2"
+            }
+          }
+        ],
+        "sent": [
+          [
+            "POST",
+            "/v1/chat/completions",
+            {
+              "authorization": "Bearer test-key",
+              "content-type": "application/json"
+            },
+            "{\"model\":\"gpt-x\",\"messages\":[{\"role\":\"user\",\"content\":\"x\"}],\"stream\":true}"
+          ]
+        ],
+        "outcome": {
+          "error": {
+            "class": "HostedRateLimitError",
+            "message": "openai-compatible answered 429 (rate_limit_error: slow down)",
+            "provider": "openai-compatible",
+            "status_code": 429,
+            "error_type": "rate_limit_error",
+            "detail": "slow down",
+            "request_id": null,
+            "retry_after": 2.0
+          },
+          "pieces": []
+        }
+      },
+      {
+        "name": "stream, retried on open",
+        "call": "stream",
+        "prompt": "x",
+        "replies": [
+          {
+            "status": 503,
+            "body": "{}",
+            "headers": {}
+          },
+          {
+            "status": 200,
+            "body": "data: {\"choices\": [{\"index\": 0, \"delta\": {\"content\": \"a\"}, \"finish_reason\": null}]}\n\ndata: [DONE]\n\n",
+            "headers": {
+              "content-type": "text/event-stream"
+            }
+          }
+        ],
+        "sent": [
+          [
+            "POST",
+            "/v1/chat/completions",
+            {
+              "authorization": "Bearer test-key",
+              "content-type": "application/json"
+            },
+            "{\"model\":\"gpt-x\",\"messages\":[{\"role\":\"user\",\"content\":\"x\"}],\"stream\":true}"
+          ],
+          [
+            "POST",
+            "/v1/chat/completions",
+            {
+              "authorization": "Bearer test-key",
+              "content-type": "application/json"
+            },
+            "{\"model\":\"gpt-x\",\"messages\":[{\"role\":\"user\",\"content\":\"x\"}],\"stream\":true}"
+          ]
+        ],
+        "outcome": {
+          "ok": null,
+          "pieces": [
+            "a"
+          ]
+        }
+      },
+      {
+        "name": "stream tools",
+        "call": "stream_chat_with_tools",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Be brief."
+          },
+          {
+            "role": "user",
+            "content": "Olá, ção?"
+          }
+        ],
+        "tools": [
+          {
+            "type": "function",
+            "function": {
+              "name": "weather",
+              "description": "The weather.",
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "city": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "city"
+                ]
+              }
+            }
+          }
+        ],
+        "replies": [
+          {
+            "status": 200,
+            "body": "data: {\"choices\": [{\"index\": 0, \"delta\": {\"content\": \"Let me\"}, \"finish_reason\": null}]}\n\ndata: {\"choices\": [{\"index\": 0, \"delta\": {\"tool_calls\": [{\"index\": 1, \"id\": \"b\", \"type\": \"function\", \"function\": {\"name\": \"weather\", \"arguments\": \"\"}}]}, \"finish_reason\": null}]}\n\ndata: {\"choices\": [{\"index\": 0, \"delta\": {\"tool_calls\": [{\"index\": 0, \"id\": \"a\", \"function\": {\"name\": \"wea\", \"arguments\": \"{\\\"ci\"}}]}, \"finish_reason\": null}]}\n\ndata: {\"choices\": [{\"index\": 0, \"delta\": {\"tool_calls\": [{\"index\": 0, \"id\": \"\", \"function\": {\"name\": \"ther\", \"arguments\": \"ty\\\": \\\"ção\\\"}\"}}]}, \"finish_reason\": null}]}\n\ndata: {\"choices\": [{\"index\": 0, \"delta\": {\"tool_calls\": [{\"index\": 1, \"function\": {\"name\": null, \"arguments\": {\"city\": \"ção\"}}}], \"content\": \" see\"}, \"finish_reason\": null}]}\n\ndata: {\"choices\": [{\"delta\": {}, \"finish_reason\": \"tool_calls\"}]}\n\ndata: {\"choices\": [], \"usage\": {\"total_tokens\": 3}}\n\ndata: [DONE]\n\n",
+            "headers": {
+              "content-type": "text/event-stream"
+            }
+          }
+        ],
+        "sent": [
+          [
+            "POST",
+            "/v1/chat/completions",
+            {
+              "authorization": "Bearer test-key",
+              "content-type": "application/json"
+            },
+            "{\"model\":\"gpt-x\",\"messages\":[{\"role\":\"system\",\"content\":\"Be brief.\"},{\"role\":\"user\",\"content\":\"Olá, ção?\"}],\"stream\":true,\"tools\":[{\"type\":\"function\",\"function\":{\"name\":\"weather\",\"description\":\"The weather.\",\"parameters\":{\"type\":\"object\",\"properties\":{\"city\":{\"type\":\"string\"}},\"required\":[\"city\"]}}}]}"
+          ]
+        ],
+        "outcome": {
+          "ok": null,
+          "pieces": [
+            {
+              "text": "Let me"
+            },
+            {
+              "text": " see"
+            },
+            {
+              "tool_calls": [
+                {
+                  "type": "function",
+                  "function": {
+                    "name": "weather",
+                    "arguments": "{\"city\": \"ção\"}"
+                  },
+                  "id": "a"
+                },
+                {
+                  "type": "function",
+                  "function": {
+                    "name": "weather",
+                    "arguments": "{\"city\": \"\\u00e7\\u00e3o\"}"
+                  },
+                  "id": "b"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "name": "stream tools, no index",
+        "call": "stream_chat_with_tools",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Be brief."
+          },
+          {
+            "role": "user",
+            "content": "Olá, ção?"
+          }
+        ],
+        "tools": [
+          {
+            "type": "function",
+            "function": {
+              "name": "weather",
+              "description": "The weather.",
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "city": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "city"
+                ]
+              }
+            }
+          }
+        ],
+        "replies": [
+          {
+            "status": 200,
+            "body": "data: {\"choices\": [{\"index\": 0, \"delta\": {\"tool_calls\": [{\"id\": \"a\", \"function\": {\"name\": \"x\", \"arguments\": \"{}\"}}]}, \"finish_reason\": null}]}\n\ndata: {\"choices\": [{\"index\": 0, \"delta\": {\"tool_calls\": [{\"id\": \"b\", \"function\": {\"name\": \"y\", \"arguments\": \"{}\"}}]}, \"finish_reason\": null}]}\n\ndata: [DONE]\n\n",
+            "headers": {
+              "content-type": "text/event-stream"
+            }
+          }
+        ],
+        "sent": [
+          [
+            "POST",
+            "/v1/chat/completions",
+            {
+              "authorization": "Bearer test-key",
+              "content-type": "application/json"
+            },
+            "{\"model\":\"gpt-x\",\"messages\":[{\"role\":\"system\",\"content\":\"Be brief.\"},{\"role\":\"user\",\"content\":\"Olá, ção?\"}],\"stream\":true,\"tools\":[{\"type\":\"function\",\"function\":{\"name\":\"weather\",\"description\":\"The weather.\",\"parameters\":{\"type\":\"object\",\"properties\":{\"city\":{\"type\":\"string\"}},\"required\":[\"city\"]}}}]}"
+          ]
+        ],
+        "outcome": {
+          "ok": null,
+          "pieces": [
+            {
+              "tool_calls": [
+                {
+                  "type": "function",
+                  "function": {
+                    "name": "xy",
+                    "arguments": "{}{}"
+                  },
+                  "id": "b"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "name": "stream tools, none called",
+        "call": "stream_chat_with_tools",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Be brief."
+          },
+          {
+            "role": "user",
+            "content": "Olá, ção?"
+          }
+        ],
+        "tools": [],
+        "replies": [
+          {
+            "status": 200,
+            "body": "data: {\"choices\": [{\"index\": 0, \"delta\": {\"content\": \"a\"}, \"finish_reason\": null}]}\n\ndata: [DONE]\n\n",
+            "headers": {
+              "content-type": "text/event-stream"
+            }
+          }
+        ],
+        "sent": [
+          [
+            "POST",
+            "/v1/chat/completions",
+            {
+              "authorization": "Bearer test-key",
+              "content-type": "application/json"
+            },
+            "{\"model\":\"gpt-x\",\"messages\":[{\"role\":\"system\",\"content\":\"Be brief.\"},{\"role\":\"user\",\"content\":\"Olá, ção?\"}],\"stream\":true}"
+          ]
+        ],
+        "outcome": {
+          "ok": null,
+          "pieces": [
+            {
+              "text": "a"
+            }
+          ]
+        }
+      }
+    ],
+    "embedder": [
+      {
+        "name": "embed",
+        "call": "embed",
+        "texts": [
+          "a",
+          "ção"
+        ],
+        "replies": [
+          {
+            "status": 200,
+            "body": "{\"data\": [{\"index\": 1, \"embedding\": [1, 1.5]}, {\"index\": 0, \"embedding\": [0, 0.5]}]}",
+            "headers": {}
+          }
+        ],
+        "sent": [
+          [
+            "POST",
+            "/v1/embeddings",
+            {
+              "authorization": "Bearer test-key",
+              "content-type": "application/json"
+            },
+            "{\"model\":\"embed-x\",\"input\":[\"a\",\"ção\"]}"
+          ]
+        ],
+        "outcome": {
+          "ok": [
+            [
+              0.0,
+              0.5
+            ],
+            [
+              1.0,
+              1.5
+            ]
+          ],
+          "pieces": []
+        }
+      },
+      {
+        "name": "nothing",
+        "call": "embed",
+        "texts": [],
+        "sent": [],
+        "outcome": {
+          "ok": [],
+          "pieces": []
+        }
+      },
+      {
+        "name": "batches",
+        "call": "embed",
+        "texts": [
+          "a",
+          "b",
+          "c"
+        ],
+        "batch_size": 2,
+        "replies": [
+          {
+            "status": 200,
+            "body": "{\"data\": [{\"index\": 0, \"embedding\": [0, 0.5]}, {\"index\": 1, \"embedding\": [1, 1.5]}]}",
+            "headers": {}
+          },
+          {
+            "status": 200,
+            "body": "{\"data\": [{\"index\": 0, \"embedding\": [0, 0.5]}]}",
+            "headers": {}
+          }
+        ],
+        "sent": [
+          [
+            "POST",
+            "/v1/embeddings",
+            {
+              "authorization": "Bearer test-key",
+              "content-type": "application/json"
+            },
+            "{\"model\":\"embed-x\",\"input\":[\"a\",\"b\"]}"
+          ],
+          [
+            "POST",
+            "/v1/embeddings",
+            {
+              "authorization": "Bearer test-key",
+              "content-type": "application/json"
+            },
+            "{\"model\":\"embed-x\",\"input\":[\"c\"]}"
+          ]
+        ],
+        "outcome": {
+          "ok": [
+            [
+              0.0,
+              0.5
+            ],
+            [
+              1.0,
+              1.5
+            ],
+            [
+              0.0,
+              0.5
+            ]
+          ],
+          "pieces": []
+        }
+      },
+      {
+        "name": "batch zero",
+        "call": "embed",
+        "texts": [
+          "a"
+        ],
+        "batch_size": 0,
+        "sent": [],
+        "outcome": {
+          "error": {
+            "class": "ValueError",
+            "message": "batch_size must be between 1 and 2048"
+          },
+          "pieces": []
+        }
+      },
+      {
+        "name": "batch too large",
+        "call": "embed",
+        "texts": [],
+        "batch_size": 2049,
+        "sent": [],
+        "outcome": {
+          "error": {
+            "class": "ValueError",
+            "message": "batch_size must be between 1 and 2048"
+          },
+          "pieces": []
+        }
+      },
+      {
+        "name": "query",
+        "call": "embed_query",
+        "texts": [
+          "a"
+        ],
+        "replies": [
+          {
+            "status": 200,
+            "body": "{\"data\": [{\"index\": 0, \"embedding\": [0, 0.5]}]}",
+            "headers": {}
+          }
+        ],
+        "options": {
+          "query_prefix": "query: ",
+          "passage_prefix": "passage: ",
+          "dimensions": 2,
+          "extra_headers": {
+            "X-Extra": "1"
+          }
+        },
+        "sent": [
+          [
+            "POST",
+            "/v1/embeddings",
+            {
+              "authorization": "Bearer test-key",
+              "content-type": "application/json",
+              "x-extra": "1"
+            },
+            "{\"model\":\"embed-x\",\"input\":[\"query: a\"],\"dimensions\":2}"
+          ]
+        ],
+        "outcome": {
+          "ok": [
+            [
+              0.0,
+              0.5
+            ]
+          ],
+          "pieces": []
+        }
+      },
+      {
+        "name": "passages",
+        "call": "embed_passages",
+        "texts": [
+          "a"
+        ],
+        "replies": [
+          {
+            "status": 200,
+            "body": "{\"data\": [{\"index\": 0, \"embedding\": [0, 0.5]}]}",
+            "headers": {}
+          }
+        ],
+        "options": {
+          "query_prefix": "query: ",
+          "passage_prefix": "passage: "
+        },
+        "sent": [
+          [
+            "POST",
+            "/v1/embeddings",
+            {
+              "authorization": "Bearer test-key",
+              "content-type": "application/json"
+            },
+            "{\"model\":\"embed-x\",\"input\":[\"passage: a\"]}"
+          ]
+        ],
+        "outcome": {
+          "ok": [
+            [
+              0.0,
+              0.5
+            ]
+          ],
+          "pieces": []
+        }
+      },
+      {
+        "name": "no data",
+        "call": "embed",
+        "texts": [
+          "a"
+        ],
+        "replies": [
+          {
+            "status": 200,
+            "body": "{\"data\": null}",
+            "headers": {}
+          }
+        ],
+        "sent": [
+          [
+            "POST",
+            "/v1/embeddings",
+            {
+              "authorization": "Bearer test-key",
+              "content-type": "application/json"
+            },
+            "{\"model\":\"embed-x\",\"input\":[\"a\"]}"
+          ]
+        ],
+        "outcome": {
+          "ok": [],
+          "pieces": []
+        }
+      },
+      {
+        "name": "retried",
+        "call": "embed",
+        "texts": [
+          "a"
+        ],
+        "replies": [
+          {
+            "status": 500,
+            "body": "{}",
+            "headers": {}
+          },
+          {
+            "status": 200,
+            "body": "{\"data\": [{\"index\": 0, \"embedding\": [0, 0.5]}]}",
+            "headers": {}
+          }
+        ],
+        "sent": [
+          [
+            "POST",
+            "/v1/embeddings",
+            {
+              "authorization": "Bearer test-key",
+              "content-type": "application/json"
+            },
+            "{\"model\":\"embed-x\",\"input\":[\"a\"]}"
+          ],
+          [
+            "POST",
+            "/v1/embeddings",
+            {
+              "authorization": "Bearer test-key",
+              "content-type": "application/json"
+            },
+            "{\"model\":\"embed-x\",\"input\":[\"a\"]}"
+          ]
+        ],
+        "outcome": {
+          "ok": [
+            [
+              0.0,
+              0.5
+            ]
+          ],
+          "pieces": []
+        }
+      },
+      {
+        "name": "refused",
+        "call": "embed",
+        "texts": [
+          "a"
+        ],
+        "replies": [
+          {
+            "status": 403,
+            "body": "{\"error\": {\"message\": \"slow down\", \"type\": \"rate_limit_error\", \"code\": \"x\"}}",
+            "headers": {}
+          }
+        ],
+        "sent": [
+          [
+            "POST",
+            "/v1/embeddings",
+            {
+              "authorization": "Bearer test-key",
+              "content-type": "application/json"
+            },
+            "{\"model\":\"embed-x\",\"input\":[\"a\"]}"
+          ]
+        ],
+        "outcome": {
+          "error": {
+            "class": "HostedAuthenticationError",
+            "message": "openai-compatible answered 403 (rate_limit_error: slow down)",
+            "provider": "openai-compatible",
+            "status_code": 403,
+            "error_type": "rate_limit_error",
+            "detail": "slow down",
+            "request_id": null,
+            "retry_after": null
+          },
+          "pieces": []
+        }
+      }
+    ]
+  },
+  "settings": {
+    "anthropic": {
+      "class": "AnthropicGenerator",
+      "retry_statuses": [
+        429,
+        500,
+        502,
+        503,
+        504,
+        529
+      ],
+      "retry_on_read_timeout": false,
+      "model": "claude-opus-5-5",
+      "base_url": "https://api.anthropic.com",
+      "timeout": 120.0,
+      "max_tokens": 16000
+    },
+    "openai": {
+      "class": "OpenAICompatGenerator",
+      "retry_statuses": [
+        429,
+        500,
+        502,
+        503,
+        504
+      ],
+      "retry_on_read_timeout": false,
+      "model": "gpt-x",
+      "base_url": "https://api.openai.com/v1",
+      "timeout": 120.0,
+      "provider": "openai",
+      "max_tokens_field": "max_completion_tokens",
+      "structured_output": "json_schema",
+      "effort_field": "reasoning_effort",
+      "effort_values": {},
+      "accepts_documents": true
+    },
+    "deepseek": {
+      "class": "OpenAICompatGenerator",
+      "retry_statuses": [
+        429,
+        500,
+        502,
+        503,
+        504
+      ],
+      "retry_on_read_timeout": false,
+      "model": "deepseek-flash",
+      "base_url": "https://api.deepseek.com",
+      "timeout": 120.0,
+      "provider": "deepseek",
+      "max_tokens_field": "max_tokens",
+      "structured_output": "json_object",
+      "effort_field": null,
+      "effort_values": {},
+      "accepts_documents": false
+    },
+    "google": {
+      "class": "OpenAICompatGenerator",
+      "retry_statuses": [
+        429,
+        500,
+        502,
+        503,
+        504
+      ],
+      "retry_on_read_timeout": false,
+      "model": "gemini-x",
+      "base_url": "https://generativelanguage.googleapis.com/v1beta/openai",
+      "timeout": 120.0,
+      "provider": "google",
+      "max_tokens_field": "max_tokens",
+      "structured_output": "json_schema",
+      "effort_field": "reasoning_effort",
+      "effort_values": {
+        "low": "low",
+        "medium": "medium",
+        "high": "high",
+        "xhigh": "high",
+        "max": "high"
+      },
+      "accepts_documents": false
+    },
+    "hosted": {
+      "class": "OpenAICompatGenerator",
+      "retry_statuses": [
+        429,
+        500,
+        502,
+        503,
+        504
+      ],
+      "retry_on_read_timeout": false,
+      "model": "gemini-x",
+      "base_url": "https://generativelanguage.googleapis.com/v1beta/openai",
+      "timeout": 120.0,
+      "provider": "google",
+      "max_tokens_field": "max_tokens",
+      "structured_output": "json_schema",
+      "effort_field": "reasoning_effort",
+      "effort_values": {
+        "low": "low",
+        "medium": "medium",
+        "high": "high",
+        "xhigh": "high",
+        "max": "high"
+      },
+      "accepts_documents": false
+    }
+  },
+  "spans": [
+    {
+      "name": "chat claude-x",
+      "scope": "tempest.genai",
+      "attributes": {
+        "gen_ai.system": "tempest",
+        "gen_ai.operation.name": "chat",
+        "gen_ai.request.model": "claude-x",
+        "gen_ai.usage.input_tokens": 13,
+        "gen_ai.usage.output_tokens": 2
+      },
+      "error": false
+    },
+    {
+      "name": "chat claude-x",
+      "scope": "tempest.genai",
+      "attributes": {
+        "gen_ai.system": "tempest",
+        "gen_ai.operation.name": "chat",
+        "gen_ai.request.model": "claude-x"
+      },
+      "error": true
+    }
+  ]
+}

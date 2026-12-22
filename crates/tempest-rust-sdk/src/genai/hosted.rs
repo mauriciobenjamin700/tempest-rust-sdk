@@ -87,6 +87,16 @@ impl HostedApiError {
     }
 }
 
+#[cfg(feature = "genai-hosted")]
+impl HostedApiError {
+    /// The error with `secret` masked, for a provider that repeats the key
+    /// it refused.
+    pub(super) fn masking(mut self, secret: &str) -> Self {
+        self.detail = self.detail.replace(secret, "***");
+        self
+    }
+}
+
 impl fmt::Display for HostedApiError {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
         if self.mid_stream {

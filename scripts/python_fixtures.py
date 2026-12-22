@@ -88,6 +88,7 @@ from python_core_fixtures import record_core
 from python_db_fixtures import record_db
 from python_cors_fixtures import record_cors
 from python_genai_fixtures import record_genai
+from python_genai_hosted_fixtures import record_genai_hosted
 from python_google_drive_fixtures import record_google_drive
 from python_guards_fixtures import record_guards
 from python_http_fixtures import record_http
@@ -621,6 +622,7 @@ def main() -> None:
         ("zap_inbox.json", record_zap_inbox),
         ("zap_stream.json", record_zap_stream),
         ("testing_fakes.json", record_testing_fakes),
+        ("genai_hosted.json", record_genai_hosted),
     ]
     for name, record in recorders:
         (tests_dir / name).write_text(json.dumps(record(), ensure_ascii=False, indent=2) + "\n")

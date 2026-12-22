@@ -16,9 +16,16 @@
 //! cache ([`cached_generate`]), request batching ([`BatchScheduler`]) and
 //! OpenTelemetry spans ([`GenAiSpan`]).
 //!
+//! The feature `genai-hosted` adds the backends of the hosted providers:
+//! `AnthropicGenerator`, `OpenAiCompatGenerator` (`OpenAI`, Gemini,
+//! DeepSeek, vLLM), `OpenAiCompatEmbedder` and `hosted_generator`, which
+//! picks one by the model id.
+//!
 //! Nothing here logs a prompt, a completion or a key, and no error shows
 //! one: [`GenAiError`] says what failed and where to look.
 
+#[cfg(feature = "genai-hosted")]
+mod backends;
 mod batching;
 mod completion;
 mod error;
@@ -26,6 +33,7 @@ mod generation_cache;
 mod hosted;
 mod message;
 mod protocols;
+mod providers;
 #[cfg(feature = "cache")]
 mod redis_cache;
 mod schemas;
@@ -34,6 +42,15 @@ mod structured;
 mod tokens;
 mod tracing;
 
+#[cfg(feature = "genai-hosted")]
+pub use backends::{
+    ANTHROPIC_PROVIDER, ANTHROPIC_STOP_REASONS, ANTHROPIC_VERSION, AnthropicGenerator,
+    AnthropicGeneratorOptions, DEFAULT_ANTHROPIC_MAX_TOKENS, GenerateWithUsageOptions,
+    HostedGenerator, HostedGeneratorOptions, OPENAI_FINISH_REASONS, OpenAiCompatEmbedder,
+    OpenAiCompatEmbedderOptions, OpenAiCompatGenerator, OpenAiCompatGeneratorOptions,
+    StructuredOutputMode, anthropic_usage, hosted_generator, to_anthropic_document,
+    to_anthropic_image, to_anthropic_messages, to_anthropic_tools,
+};
 pub use batching::{BatchError, BatchScheduler, BatchSchedulerOptions};
 pub use completion::{
     BuildStructuredCompletionOptions, DEFAULT_DOCUMENT_FILENAME, DOCUMENT_MEDIA_TYPES,
@@ -56,6 +73,12 @@ pub use protocols::{
     ChatBackend, ChatStreamingBackend, CompleteStructuredOptions, GenAiFuture, GenerationOptions,
     StructuredCompletionBackend, StructuredTextBackend, SupportsEmbed, SupportsGenerate,
     SupportsRetrieve, TextBackend, ToolCallingBackend, ToolStreamingBackend,
+};
+pub use providers::{
+    DEFAULT_ANTHROPIC_MODEL, DEFAULT_ANTHROPIC_URL, DEFAULT_DEEPSEEK_MODEL, DEFAULT_DEEPSEEK_URL,
+    DEFAULT_GOOGLE_OPENAI_URL, DEFAULT_OPENAI_URL, DOCUMENT_PROVIDERS, GOOGLE_EFFORT_VALUES,
+    HOSTED_PROVIDERS, HostedProvider, MODEL_PREFIXES, OPENAI_MAX_TOKENS_FIELD, resolve_provider,
+    supports_documents,
 };
 #[cfg(feature = "cache")]
 pub use redis_cache::{RedisGenerationCache, RedisGenerationCacheOptions};

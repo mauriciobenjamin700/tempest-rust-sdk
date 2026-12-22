@@ -94,7 +94,7 @@ pub struct LocalStorageKwargs {
 }
 
 /// `AnthropicKwargs`: the Anthropic generator's options.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Clone, PartialEq, Eq, Serialize)]
 pub struct AnthropicKwargs {
     /// `ANTHROPIC_MODEL`.
     pub model: String,
@@ -105,7 +105,7 @@ pub struct AnthropicKwargs {
 }
 
 /// `OpenAIKwargs`: the OpenAI-compatible generator's options for OpenAI.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Clone, PartialEq, Eq, Serialize)]
 pub struct OpenAiKwargs {
     /// `OPENAI_MODEL`.
     pub model: String,
@@ -122,7 +122,7 @@ pub struct OpenAiKwargs {
 }
 
 /// `OpenAISpeechKwargs`: the OpenAI-compatible transcriber's options.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Clone, PartialEq, Eq, Serialize)]
 pub struct OpenAiSpeechKwargs {
     /// `OPENAI_STT_MODEL`.
     pub model: String,
@@ -136,7 +136,7 @@ pub struct OpenAiSpeechKwargs {
 
 /// `DeepSeekKwargs`: the OpenAI-compatible generator's options for
 /// DeepSeek.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Clone, PartialEq, Eq, Serialize)]
 pub struct DeepSeekKwargs {
     /// `DEEPSEEK_MODEL`.
     pub model: String,
@@ -155,7 +155,7 @@ pub struct DeepSeekKwargs {
 }
 
 /// `GeminiKwargs`: the OpenAI-compatible generator's options for Gemini.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Clone, PartialEq, Eq, Serialize)]
 pub struct GeminiKwargs {
     /// `GOOGLE_MODEL`.
     pub model: String,
@@ -174,7 +174,7 @@ pub struct GeminiKwargs {
 }
 
 /// `HostedGenAIKwargs`: `hosted_generator`'s options.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Clone, PartialEq, Eq, Serialize)]
 pub struct HostedGenAiKwargs {
     /// The model id.
     pub model: String,
@@ -219,4 +219,28 @@ pub struct RemoteHostBridgeKwargs {
     pub token: String,
     /// `HOST_COMMAND_TIMEOUT`.
     pub default_command_timeout: i64,
+}
+
+/// `Debug` of keyword arguments that carry a key, which it masks.
+macro_rules! debug_without_key {
+    ($($name:ident { $($field:ident),* };)*) => {$(
+        impl std::fmt::Debug for $name {
+            fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter
+                    .debug_struct(stringify!($name))
+                    .field("api_key", &"***")
+                    $(.field(stringify!($field), &self.$field))*
+                    .finish()
+            }
+        }
+    )*};
+}
+
+debug_without_key! {
+    AnthropicKwargs { model, base_url };
+    OpenAiKwargs { model, base_url, provider, max_tokens_field, structured_output };
+    OpenAiSpeechKwargs { model, base_url, provider };
+    DeepSeekKwargs { model, base_url, provider, structured_output, effort_field, accepts_documents };
+    GeminiKwargs { model, base_url, provider, structured_output, effort_values, accepts_documents };
+    HostedGenAiKwargs { model, base_url, provider };
 }

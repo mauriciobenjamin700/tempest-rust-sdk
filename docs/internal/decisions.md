@@ -5523,6 +5523,91 @@ cabeçalho extra repetido substituem o anterior. `Debug` não mostra
 e as requisições são comparadas com as do Python (método, URL, cabeçalhos e
 corpo).
 
+## D123 — `genai`: contratos de geração e provedores hospedados (2026-12-22)
+
+**Contexto.** O `genai` do Python mistura três coisas: contratos que todo backend
+compartilha, provedores por HTTP e inferência local (transformers, diffusers).
+Agentes, Ollama, chat pipeline, MCP e os fakes dependem só dos contratos. No
+Python eles são `Protocol`s, e o agente descobre se o backend chama ferramentas
+com `isinstance` em tempo de execução.
+
+**Decisão.**
+
+- **A capacidade é um método, não um `isinstance`.** `ChatBackend` é
+  object-safe e tem `tool_calling(&self) -> Option<&dyn ToolCallingBackend>`,
+  `None` por padrão. O agente guarda um só `Arc<dyn ChatBackend>` e pergunta a
+  ele. `TextBackend` faz o mesmo com `chat_streaming()` e `tool_streaming()`. Um
+  invólucro repassa a pergunta ao backend de dentro, o que uma checagem de tipo
+  não permitiria. Quem implementa `ToolCallingBackend` e esquece o método
+  responde `None`: o esquecimento degrada para chat simples.
+- **Futuros em caixa** (`GenAiFuture`) nos traits object-safe. Os dois de saída
+  estruturada são genéricos no tipo da resposta, então usam `async fn` e ficam
+  fora do `dyn`.
+- **`GenAiStream` é do crate**, sem `futures` na API pública: `next()`,
+  `collect()`, e um trait `StreamSource` para backends próprios. Nada sai antes
+  do primeiro `next()`; descartar fecha a conexão.
+- **`kwargs` vira `GenerationOptions { config, overrides }`.** `overrides` é um
+  mapa JSON, porque cada provedor tem campos próprios.
+- **Mensagens tipadas com escape.** `ChatMessage` e `ToolCall` têm os campos do
+  contrato e um `extra` com o resto (`reasoning_content`), que volta ao fio.
+- **JSON Schema no `derive(Schema)`.** A saída estruturada e as ferramentas
+  precisam do `model_json_schema()`. O derive o gera com as mesmas chaves e a
+  mesma ordem do Pydantic, comparado como texto.
+- **Provedores atrás de `genai-hosted = ["http"]`.** `HostedGenerator` é um enum
+  que implementa todos os traits e delega. O que não precisa de HTTP
+  (`HostedProvider`, `resolve_provider`, URLs e modelos padrão) compila sempre em
+  `genai::providers`, e as settings usam dali.
+- **Uma leitura que estourou o tempo não é repetida** na geração, que já foi
+  cobrada; no embedder é. A Anthropic também repete `529`. Como no Python.
+- **Segredos.** A chave sai do `Debug` das opções, dos geradores e dos
+  `*Kwargs`, e vira `***` se o provedor a repetir na mensagem de erro.
+
+**Divergências conscientes.**
+
+- **Erro no meio de um stream da API da OpenAI.** O Python v1.0.0 ignora
+  `data: {"error": ...}`: a resposta cortada parece completa. Aqui é um
+  `HostedApiError` com `mid_stream`, como o Python já faz com a Anthropic.
+- **`tool_calls` vazio não vai para o fio.** O `chat_with_tools` do Python devolve
+  `tool_calls: []`; guardado no histórico, ele volta à API, e há servidor que
+  recusa a lista vazia.
+- **Header extra de mesmo nome com outra caixa** (`X-API-Key`) é descartado. No
+  Python ele se junta ao da chave (`"no, test-key"`), e o provedor recusa.
+- Erros não mostram a resposta do modelo, o corpo cru nem as entradas da
+  validação. O texto do `StructuredFormatError` perde a última saída.
+- Uma resposta `200` que não é um objeto JSON é `GenAiError::NoJson`.
+- `stop` vazio ou `None` na chamada não apaga o da configuração base; para
+  apagar, mande `null` em `overrides`.
+- Um só trait `GenerationCache`, assíncrono, no lugar do par síncrono e
+  assíncrono.
+- `NaN` e `Infinity` no JSON da resposta são recusados. `content` ausente e nulo
+  são o mesmo.
+- Cada span tem um evento de exceção, não dois.
+- Dois structs de mesmo nome no mesmo schema viram `Nome` e `Nome__2`. Um tipo
+  com `FromInput` escrito à mão e sem `json_schema` gera `{}`.
+- Um `BatchScheduler` cujo lote entrou em pânico responde `BatchError::Cancelled`.
+- `max_tokens` da Anthropic é `NonZeroU32`: o `ValueError` do Python não existe.
+  `load`, `unload`, `is_loaded` e `aclose` não existem: não há o que carregar, e
+  o `Drop` fecha as conexões. `metrics=` fica para a fatia do `GenAIMetrics`.
+- As chaves de uma mensagem saem em ordem fixa, não na de inserção.
+
+**Mantido por paridade.** Fragmentos de ferramenta sem `index` caem todos no
+índice 0 e se misturam (`"xy"`, `"{}{}"`). O gerador compatível com a OpenAI não
+abre span, embora a doc do Python diga que os geradores abrem. O embedder não
+confere se vieram tantos vetores quantos textos. `count_message_tokens` conta
+`"None"` quando o `content` é nulo.
+
+**Consequências.** `tokio` ganha as features `sync` e `time` na base, por causa do
+`BatchScheduler`. `genai-hosted,settings` e `genai-hosted,otel` entram no
+`check_features.sh`. Contratos `genai.json` (`scripts/python_genai_fixtures.py`)
+e `genai_hosted.json` (`scripts/python_genai_hosted_fixtures.py`): as requisições
+são comparadas byte a byte, e cada stream é relido cortado de 1, 2 e 7 em 7
+bytes. Ficam de fora: `ModelDtypeEnum`, `GPUInfo`, `HardwareInfo`,
+`CapacityReport`, `precision_kwarg` e as configurações e resultados de imagem e
+áudio (inferência local); `openai_compat_speech`; o `lmformatenforcer`;
+`GenAIRequestLimits` (vai com o `make_genai_router`); `GenAIMetrics`;
+`embedding_prefixes`; `SupportsImageGeneration`, `SupportsVisionGenerate` e
+`SupportsWebRetrieve`.
+
 ## D125 — `testing::fakes`: o cliente real, respondido dentro do processo (2026-12-22)
 
 **Contexto.** No Python o fake substitui qualquer coisa por *duck typing*. Aqui
