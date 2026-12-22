@@ -26,6 +26,16 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
 
 ### Adicionado
 
+- Trânsito da frota em `geo` (D113): `TrafficAggregator`
+  (`TrafficAggregatorOptions`, `TrafficPrivacy`, `TrafficError`,
+  `TrafficDelivery` com `sse`) publica a velocidade por trecho só com k
+  aparelhos (`TrafficSnapshotSchema`, `TrafficEdgeSchema`), nos stores
+  `InMemoryTrafficSnapshotStore` e `RedisTrafficSnapshotStore` (`cache`). A
+  qualidade do casamento (`MatchQualityOptions`, `MatchQualityTracker`,
+  `QualityHistogram`, `match_quality_references`) sai por janela. Com `api`,
+  `make_traffic_router` e `make_match_quality_router`; e
+  `LivePositionRouterOptions::traffic` alimenta o agregador. Contrato em
+  `tests/geo_traffic_contract.rs`.
 - Rede viária e casamento de GPS em `geo` (D112): `RoadGraph` (`RoadEdge`,
   `RoadCandidate`, `ShortestPaths`, `RoadGraphError`), os leitores de
   OpenStreetMap `road_graph_from_overpass`, `road_graph_from_geojson`,
@@ -551,6 +561,12 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
     endurecidos contra IPv4 abreviado, IPv4 mapeado e NAT64; redação de
     segredo não para em `]`/`}`; CSRF troca cookie vazio; Web Push
     descarta chave inutilizável (`Gone`); cotas recusam janela não finita.
+
+### Corrigido
+
+- `#[derive(Schema)]`: um campo com `ge` e `le` reporta só o primeiro limite
+  que falha, na ordem do pydantic-core (`le`, `lt`, `ge`, `gt`). `NaN` dava
+  dois erros; o Python dá um.
 
 ## [0.1.0] — 2026-12-08
 

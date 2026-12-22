@@ -198,7 +198,8 @@ free-text lookup, and `render_br_map_svg`, the map of Brazil by state,
 byte for byte equal to Python's) behind the `geo` feature, live position
 (`LivePositionStore`, `make_live_position_router`) behind `geo` + `cache` +
 `sse`, the OpenStreetMap road graph and map-matching (`RoadGraph`,
-`match_to_roads`) behind `geo`,
+`match_to_roads`) and k-anonymous fleet traffic (`TrafficAggregator`,
+`make_traffic_router`) behind `geo`,
 and `#[derive(Schema)]`, which coerces and rejects input as Pydantic does.
 The release order is in
 [`ROADMAP.md`](./ROADMAP.md), and the module-by-module parity map is in

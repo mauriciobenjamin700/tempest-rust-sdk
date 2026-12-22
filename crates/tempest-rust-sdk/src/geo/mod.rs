@@ -37,9 +37,12 @@
 //! - the road network: [`RoadGraph`], built by hand or from an
 //!   OpenStreetMap extract ([`road_graph_from_osm_json`],
 //!   [`load_road_graph`]), and [`match_to_roads`], which puts a GPS trace on
-//!   the roads it drove (D112).
-//!
-//! Traffic over the road network is not ported yet (D112).
+//!   the roads it drove (D112);
+//! - the fleet's traffic: [`TrafficAggregator`] turns live positions into
+//!   k-anonymous speed per road ([`TrafficSnapshotSchema`], kept in a
+//!   [`TrafficSnapshotStore`]), measures the map-matching
+//!   ([`MatchQualityOptions`]) and, with `api`, is read through
+//!   `make_traffic_router` and `make_match_quality_router` (D113).
 
 mod br;
 mod br_map;
@@ -63,6 +66,8 @@ mod location;
 mod location_db;
 mod location_schema;
 mod map_matching;
+mod match_quality;
+mod match_quality_schemas;
 mod municipalities;
 mod osm;
 mod polyline;
@@ -71,6 +76,11 @@ mod routing;
 mod schemas;
 mod support;
 mod text_search;
+mod traffic;
+mod traffic_privacy;
+#[cfg(feature = "api")]
+mod traffic_router;
+mod traffic_store;
 mod trip_dates;
 mod trip_index;
 mod trip_intent;
@@ -127,7 +137,8 @@ pub use live::{
 #[cfg(all(feature = "cache", feature = "sse"))]
 pub use live_router::{
     LIVE_POSITION_INACTIVE_ERROR, LivePositionAuthorize, LivePositionChannelActive,
-    LivePositionPublishResponseSchema, LivePositionRouterOptions, make_live_position_router,
+    LivePositionPublishResponseSchema, LivePositionRouterOptions, LivePositionTraffic,
+    TrafficDimensionsResolver, make_live_position_router,
 };
 pub use live_schemas::{
     DEFAULT_LIVE_POSITION_CLEARED_EVENT, DEFAULT_LIVE_POSITION_EVENT,
@@ -145,6 +156,17 @@ pub use location_schema::BrLocationSchema;
 pub use map_matching::{
     MatchedFix, MatchedRoute, ROAD_MATCH_DEFAULTS, RoadMatchError, RoadMatchOptions,
     RoadMatchResult, RoadTraversal, match_to_roads,
+};
+pub use match_quality::{
+    DEFAULT_MATCH_QUALITY_WINDOW_SECONDS, MATCH_QUALITY_MAX_DIMENSIONS, MatchQualityError,
+    MatchQualityOptions, MatchQualityTracker, PARALLEL_MAX_DEG, PARALLEL_MIN_OFFSET_M,
+    QualityHistogram, QualityTrackPoint, SAMPLING_INTERVAL_BUCKETS_S, SNAP_DISTANCE_BUCKETS_M,
+    STRAIGHT_HALF_M, STRAIGHT_MAX_TURN_DEG, UNKNOWN_DIMENSION_VALUE,
+};
+pub use match_quality_schemas::{
+    MatchQualityCellSchema, MatchQualityIndicatorsSchema, MatchQualityReferenceSchema,
+    MatchQualityReportSchema, MatchQualitySnapshotSchema, match_quality_reference_brazil_osm,
+    match_quality_reference_kubicka, match_quality_references,
 };
 pub use municipalities::{
     BR_CITY_NICKNAMES, BRASILIA_IBGE_CODE, FUZZY_EDGE_STOPWORDS, FindMunicipalitiesInTextOptions,
@@ -173,6 +195,25 @@ pub use routing::{OsrmBackend, OsrmBackendOptions};
 pub use schemas::{
     BoundingBox, Coordinate, DistanceMatrix, GeocodeAddress, GeocodeResult, RouteThroughResult,
     TravelEstimate,
+};
+#[cfg(feature = "sse")]
+pub use traffic::TrafficDelivery;
+pub use traffic::{
+    DEFAULT_TRAFFIC_EVENT, TrafficAggregator, TrafficAggregatorOptions, TrafficAudienceResolver,
+};
+pub use traffic_privacy::{
+    DEFAULT_TRAFFIC_PRIVACY, TRAFFIC_MIN_DEVICES_FLOOR, TrafficError, TrafficPrivacy,
+};
+#[cfg(feature = "api")]
+pub use traffic_router::{
+    MatchQualityRouterOptions, RoadGraphTileSchema, TRAFFIC_INVALID_BBOX_ERROR, TrafficAuthorize,
+    TrafficRouterOptions, make_match_quality_router, make_traffic_router,
+};
+#[cfg(feature = "cache")]
+pub use traffic_store::RedisTrafficSnapshotStore;
+pub use traffic_store::{
+    DEFAULT_TRAFFIC_SNAPSHOT_KEY, InMemoryTrafficSnapshotStore, TrafficEdgeSchema,
+    TrafficSnapshotSchema, TrafficSnapshotStore,
 };
 pub use trip_dates::{day_of_month, next_weekday};
 pub use trip_index::{TripCityIndex, build_trip_city_index, spoken_names, vocalized_key};

@@ -30,7 +30,7 @@ pub use alerting::{
     DEFAULT_ALERT_WINDOW_SECONDS,
 };
 pub(crate) use backend::monotonic_clock;
-#[cfg(any(feature = "api", feature = "http"))]
+#[cfg(any(feature = "api", feature = "http", feature = "geo"))]
 pub(crate) use backend::unix_clock;
 pub use backend::{
     BoxError, BoxFuture, Clock, UtcClock, UuidFactory, monotonic, unix_time, utc_clock,

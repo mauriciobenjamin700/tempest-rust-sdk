@@ -115,6 +115,10 @@ fn field_info(ty: &syn::Type, name: &str, root: &TokenStream2, args: &FieldArgs)
     }
 }
 
+/// The order pydantic-core checks the bounds in, reporting only the first
+/// that fails (a NaN fails them all).
+const BOUND_ORDER: [&str; 4] = ["le", "lt", "ge", "gt"];
+
 /// The bound as Pydantic prints it in the message: the literal, no spaces.
 fn bound_text(bound: &Expr) -> String {
     quote!(#bound).to_string().replace(' ', "")
@@ -131,7 +135,9 @@ pub fn field_parse(
 ) -> TokenStream2 {
     let ty: &syn::Type = &field.ty;
     let mut checks: Vec<TokenStream2> = Vec::new();
-    for (kind, bound) in &args.bounds {
+    let mut bounds: Vec<&(&'static str, Expr)> = args.bounds.iter().collect();
+    bounds.sort_by_key(|(kind, _)| BOUND_ORDER.iter().position(|name| name == kind));
+    for (kind, bound) in bounds {
         let function: syn::Ident = syn::Ident::new(kind, proc_macro2::Span::call_site());
         let text: String = bound_text(bound);
         checks.push(quote! {
@@ -177,9 +183,7 @@ pub fn field_parse(
                     return true;
                 };
                 #finite
-                let mut passed: bool = true;
-                #(passed &= #checks;)*
-                passed
+                true #(&& #checks)*
             })
         }
     };
