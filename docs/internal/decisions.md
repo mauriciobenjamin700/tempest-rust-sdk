@@ -6349,3 +6349,92 @@ exigência entre as dependências, com todas as features ligadas.
 **Consequências.** Quem usa um Rust mais antigo recebe do cargo a versão que falta. A
 conferência é por metadado do cargo: o gate roda no `stable`, não na 1.94. As menções a
 1.88 em decisões anteriores valem para a data delas.
+
+## D134 — `integrations.payment.openpix` e o gerador de clientes (2026-12-22)
+
+**Contexto.** O Python gera `schemas.py` e `client.py` da OpenPix e do Mercado Pago a partir do
+OpenAPI, com correções aplicadas sobre o documento. São quase mil tipos e 257 operações nos dois
+provedores: digitar à mão não é revisável. O módulo da OpenPix traz ainda ambiente, eventos,
+dinheiro e webhook, escritos à mão.
+
+**Decisão.**
+
+- **O Rust é gerado do Python v1.0.0**, não do documento: as correções do Python fazem parte do
+  contrato. `scripts/generate_payment_clients.py` lê os modelos pelo Pydantic e os métodos pela
+  árvore sintática, e para diante de qualquer construção que não conhece. As saídas entram no
+  `GENERATED` do `check_fixtures.py`.
+- **Uma feature por provedor**: `openpix = ["http", ...]`. Na base, todo usuário de `http`
+  compilaria os tipos dos dois. O extrator do webhook pede também `api`.
+- **Tipos por macro** (`wire_model!`, `wire_union!`, `wire_enum!`, em `integrations/wire`, que
+  nasceu no zap): leitura com as regras do Pydantic, campo não definido fora do corpo enviado,
+  `null` definido enviado como `null`, campo desconhecido guardado em `extra` quando o Python o
+  guarda. Tipo enviado tem `new` com os obrigatórios e um método por campo, para que um campo
+  novo não quebre quem usa.
+- **Enum fechado como no Python**: valor desconhecido falha, exceto em `Charge.status` e
+  `Payment.status`, que o Python tipa `E | str` e aqui são `OpenEnum<E>`.
+- **`PaymentClientError`** separa o que não foi enviado (`InvalidPathSegment`, `InvalidBody`), o
+  que foi respondido (`Status`) e o que ficou em aberto (`Http`, `UnexpectedBody`). Em
+  `PaymentError`, só os dois primeiros viram `Invalid`; `Http` e `UnexpectedBody` viram
+  `Failed`, com o erro como origem, porque a chamada pode ter sido aplicada. É a mesma divisão
+  da carteira, que só devolve o débito em `PayoutError::Rejected`.
+- **Envio único.** Um `POST`, `PUT` ou `PATCH` só é repetido quando o provedor documenta que
+  reconhece a repetição, quando define um estado, ou quando só lê. O resto sai uma vez, mova
+  dinheiro ou não, qualquer que seja a `RetryPolicy`; o circuit breaker conta a falha como
+  sempre. As tabelas, com o motivo de cada operação, ficam em
+  `scripts/payment_codegen/writes.py`, e o gerador para se uma escrita não estiver em exatamente
+  uma delas. Na OpenPix são 27 operações de envio único, 5 que dependem de chave
+  (`return_existing=true` ou o `correlationId`/`correlationID` preenchido) e 23 repetíveis.
+  `create_payment`, `refund_charge` e `create_refund` ficam no envio único mesmo com
+  `correlationID`: a receita do Python registra que ninguém mediu nem documentou a recusa de um
+  valor repetido.
+- **Segredo e dado pessoal**: o `Debug` esconde AppID, `client_secret`, certificado, senha, nome,
+  documento, contato, endereço, conta, chave Pix, código de pagamento, link que abre sem login e
+  texto livre. O dos `...Params` mostra só o nome dos argumentos usados. Texto de erro não traz
+  corpo, URL nem valor recusado; dois textos do Pydantic que citam caracteres da entrada (UUID e
+  e-mail) são cortados. Em `PaymentError::Status`, a `url` continua completa, como na D122.
+- **`RsaWebhookSignatureVerifier`** entra em `webhooks`, com o crate `rsa` que já existia. A
+  RUSTSEC-2023-0071 é sobre operações com a chave privada; aqui só entra a pública.
+- **`OpenPixEnvironmentEnum`** é um tipo só, usado pelo cliente e pelo `OpenPixSettings`.
+
+**Bugs do Python v1.0.0.**
+
+- Doze rotas começam com `//` (na OpenPix, `get_receipt`; no Mercado Pago, onze). O `httpx`
+  descarta o primeiro segmento, e o pedido sai sem `/api` ou `/v1`. Aqui a rota sai inteira; a
+  fixture guarda o alvo errado em `python_target`.
+- Toda chamada é repetida até três vezes depois de timeout, conexão cortada ou `503`, inclusive
+  `create_payment` e `refund_charge`. Aqui, ver "Envio único".
+- `event` igual a `null` vira o texto `"None"`. Aqui vira `""`, como na D122.
+- `to_cents(True)` responde `1`. Aqui booleano é recusado.
+
+**Divergências conscientes.**
+
+- Envio único, acima. Inclui criação que não move dinheiro (`create_customer`, `create_webhook`):
+  a repetição duplicaria o registro ou esconderia o primeiro resultado atrás de uma recusa.
+- O verificador lê a chave ao ser criado: chave vazia, truncada, privada ou de outro algoritmo é
+  erro ali. O Python responde `401` a toda entrega.
+- Conexão cortada não é repetida, por decisão anterior do `HttpClient`; o Python repete.
+- `upload_file` recebe `FilePart`: o Python tipa `bytes`, que sai como `upload` e
+  `application/octet-stream`. `pcks12` é `String`: é texto base64, e `bytes` fora do UTF-8 estoura
+  no Python.
+- Data e hora são `DateTime<Utc>`. Valor acima de `i64` é `OutOfRange`.
+- O corpo é validado ao enviar, não ao construir. A mensagem de `decode_public_key` não traz o
+  detalhe do `binascii`.
+- Na localização de um erro dentro de união, o enum aparece como `enum`; o Pydantic escreve o nome
+  do validador Python.
+
+**Mantido por paridade.** O base64 da assinatura é lido sem rigor: espaço, quebra de linha, símbolo
+fora do alfabeto e último símbolo não canônico passam. Isso só reescreve a mesma assinatura, mas o
+texto do cabeçalho não serve como chave de deduplicação. Com cabeçalho repetido, vale o primeiro.
+Chaves de `dict[str, Any]` são aparadas como o Pydantic apara (`trim`), que **não** remove
+`\x1c`–`\x1f`; duas chaves que ficam iguais guardam a primeira posição e o último valor.
+
+**Limite conhecido.** O `serde_json` recusa um surrogate solto (`"\ud83d"`), que o Python aceita. Um
+comentário cortado no meio de um emoji deixa `payload` vazio e `event` em `None` no webhook, e vira
+`UnexpectedBody` numa resposta. `body` traz os bytes. Vale para toda a crate.
+
+**Consequências.** `openpix_client.json` (`scripts/python_payment_client_fixtures.py`): as 125
+operações em 282 chamadas (só obrigatórios, tudo, cada forma de união e `null` em cada campo que
+aceita), comparadas byte a byte, e 686 tipos lidos e escritos, inclusive os erros. As mesmas 282
+chamadas são refeitas contra um servidor que só responde `503`, contando os envios. `openpix.json`
+(`scripts/python_openpix_fixtures.py`): o resto. Entram no `check_features.sh` `openpix,api` e
+`openpix,settings`. Os adapters ficam para a D136.

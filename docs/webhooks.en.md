@@ -252,9 +252,11 @@ internal services you register yourself. The address rules are in
   first value sees the forged one.
 - The transport error text is `reqwest`'s; the class follows `httpx`
   (`ConnectError`, `ReadTimeout`), and the rest is `TransportError`.
-- `RSAWebhookSignatureVerifier` is not ported: it needs an RSA crate, and
-  `rsa` carries RUSTSEC-2023-0071 with no fix. The inbox
-  (`db/webhook_inbox.py`) comes with the database phase.
+- `RSAWebhookSignatureVerifier` is `RsaWebhookSignatureVerifier` and needs the
+  `openpix` feature, the only one that uses it. The key is read when the
+  verifier is built: an invalid key fails there, not as a signature that never
+  matches. RUSTSEC-2023-0071 of the `rsa` crate is about the private key, which
+  is never here.
 
 ## Recap
 

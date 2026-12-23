@@ -639,6 +639,19 @@ impl HttpClient {
         url: &str,
         options: RequestOptions,
     ) -> Result<HttpResponse, HttpClientError> {
+        self.request_limited(method, url, options, u32::MAX).await
+    }
+
+    /// [`request`](Self::request) with at most `limit` attempts, for a call
+    /// that must not reach the server twice. The breaker counts it as any
+    /// other.
+    pub(crate) async fn request_limited(
+        &self,
+        method: Method,
+        url: &str,
+        options: RequestOptions,
+        limit: u32,
+    ) -> Result<HttpResponse, HttpClientError> {
         let inner: &Inner = &self.inner;
         let mut prepared: Prepared = self.prepare(method, url, options)?;
         inner
@@ -646,7 +659,7 @@ impl HttpClient {
             .check(&prepared.host)
             .map_err(HttpClientError::CircuitOpen)?;
         let max_attempts: u32 = if prepared.body.replayable() {
-            inner.policy.max_attempts.get()
+            inner.policy.max_attempts.get().min(limit)
         } else {
             1
         };

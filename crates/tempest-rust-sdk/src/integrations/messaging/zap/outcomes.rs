@@ -4,7 +4,7 @@
 use serde::{Deserialize, Serialize, Serializer};
 
 use super::webhooks::{ZapInboundMessage, ZapJidServerEnum};
-use crate::integrations::messaging::wire::wire_enum;
+use crate::integrations::wire::wire_enum;
 use crate::schemas::{BaseResponseSchema, strip_whitespace};
 
 wire_enum! {

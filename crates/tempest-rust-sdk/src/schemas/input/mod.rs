@@ -39,6 +39,35 @@ pub(crate) use timedelta::serialize_time_delta;
 pub struct InputErrors {
     items: Vec<ValidationErrorItem>,
     app: Option<Box<AppError>>,
+    #[cfg(feature = "openpix")]
+    fields_set: usize,
+}
+
+#[cfg(feature = "openpix")]
+impl InputErrors {
+    /// Whether nothing was recorded.
+    pub(crate) fn is_empty(&self) -> bool {
+        self.items.is_empty() && self.app.is_none()
+    }
+
+    /// Append what `other` recorded.
+    pub(crate) fn merge(&mut self, other: Self) {
+        self.items.extend(other.items);
+        if self.app.is_none() {
+            self.app = other.app;
+        }
+    }
+
+    /// Count the fields an object set, pydantic-core's `fields_set_count`:
+    /// what a smart union compares its members by.
+    pub(crate) const fn count_set(&mut self, fields: usize) {
+        self.fields_set += fields;
+    }
+
+    /// How many fields the input set so far.
+    pub(crate) const fn fields_set(&self) -> usize {
+        self.fields_set
+    }
 }
 
 impl InputErrors {

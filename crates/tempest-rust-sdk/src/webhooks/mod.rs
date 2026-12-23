@@ -6,6 +6,8 @@
 //! `api` feature, [`VerifiedWebhook`] is the extractor of Python's
 //! `verifier.dependency(...)`; with the `http` feature, [`WebhookSender`]
 //! signs a JSON event with the same verifier and delivers it with retries.
+//! With the `openpix` feature, `RsaWebhookSignatureVerifier` checks the RSA
+//! signature of a provider that publishes a public key.
 //! Signatures, headers and bodies are compared byte for byte with the
 //! Python SDK in `tests/webhooks_contract.rs`.
 //!
@@ -31,6 +33,8 @@
 
 #[cfg(feature = "api")]
 mod extract;
+#[cfg(feature = "openpix")]
+mod rsa;
 #[cfg(feature = "http")]
 mod sender;
 
@@ -45,6 +49,10 @@ use sha2::{Sha224, Sha256, Sha384, Sha512};
 pub use extract::{
     DEFAULT_MAX_AGE_SECONDS, INVALID_SIGNATURE_MESSAGE, VerifiedWebhook, WebhookVerification,
     WebhookVerificationOptions,
+};
+#[cfg(feature = "openpix")]
+pub use rsa::{
+    RsaWebhookAlgorithm, RsaWebhookSignatureVerifier, RsaWebhookSignatureVerifierOptions,
 };
 #[cfg(feature = "http")]
 pub use sender::{WebhookDelivery, WebhookSendOptions, WebhookSender, WebhookSenderOptions};

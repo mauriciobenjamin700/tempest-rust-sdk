@@ -14,8 +14,8 @@ use crate::exceptions::{
 /// everything else is a logged `500`, as an unhandled Python exception.
 #[non_exhaustive]
 pub enum PaymentError {
-    /// An argument the provider refuses, or an answer that cannot be read:
-    /// Python's `ValueError`.
+    /// An argument refused before the call, or a delivery or an answer that
+    /// lacks what was asked for: Python's `ValueError`.
     Invalid(String),
     /// The provider answered a status that is not `2xx`:
     /// `httpx.HTTPStatusError`.
@@ -38,8 +38,9 @@ pub enum PaymentError {
     /// The provider of the charge does not implement
     /// [`PixRefundProvider`](super::PixRefundProvider): Python's `TypeError`.
     CannotRefund(String),
-    /// Anything else (timeout, connection error): whether the provider
-    /// applied the call is an open question.
+    /// Anything else (timeout, connection cut, a `2xx` whose body cannot be
+    /// read): **the provider may have applied the call**. Look the operation
+    /// up before sending it again, or it charges, refunds or pays twice.
     Failed(BoxError),
 }
 

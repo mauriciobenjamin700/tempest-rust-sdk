@@ -17,7 +17,7 @@ use super::schemas::{
 use crate::http_client::{
     FilePart, HttpClient, HttpClientError, HttpResponse, RequestBody as HttpBody, RequestOptions,
 };
-use crate::integrations::messaging::wire::describe;
+use crate::integrations::wire::describe;
 use crate::python::{quote, repr_str};
 use crate::schemas::ValidateError;
 

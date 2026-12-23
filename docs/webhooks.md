@@ -249,9 +249,10 @@ estão em [Cliente HTTP](http-client.md#guard-de-egress).
   primeiro valor vê o falso.
 - O texto do erro de transporte é o do `reqwest`; a classe segue o `httpx`
   (`ConnectError`, `ReadTimeout`), e o resto sai como `TransportError`.
-- O `RSAWebhookSignatureVerifier` não foi portado: pede um crate de RSA, e o
-  `rsa` tem a RUSTSEC-2023-0071 sem correção. A caixa de entrada
-  (`db/webhook_inbox.py`) vem com a fase de banco.
+- O `RSAWebhookSignatureVerifier` é `RsaWebhookSignatureVerifier` e pede a
+  feature `openpix`, a única que o usa. A chave é lida ao criar o verificador:
+  uma chave inválida falha ali, e não como assinatura que nunca bate. A
+  RUSTSEC-2023-0071 do crate `rsa` é sobre a chave privada, que não entra aqui.
 
 ## Recapitulando
 

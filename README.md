@@ -110,6 +110,8 @@ Apify actor runs and Instagram profiles (`ApifyClient`,
 the provider-neutral payment contract (`PixProvider`, `CardProvider`,
 `PixProviderRouter`, `confirm_pix_payment`), always compiled, and Stripe
 (`StripeClient`, `StripeWebhookEvent`) behind `http`,
+the `OpenPix` API (`OpenPixClient`, all 125 operations, and its signed webhook)
+behind the `openpix` feature,
 the zap-api `WhatsApp` gateway (`ZapClient`) behind `http`, with its webhook
 router behind `api` and the `ZapInbox` behind `db`,
 an MCP endpoint over agent tools and chosen routes (`mount_mcp`) and an MCP

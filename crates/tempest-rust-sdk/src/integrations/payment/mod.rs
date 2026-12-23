@@ -16,14 +16,21 @@
 //! - **Settlement**: [`confirm_pix_payment`] re-reads a charge before an
 //!   order is released.
 //!
-//! - **Providers**: `stripe`, behind `http`.
+//! - **Providers**: `stripe`, behind `http`, and `openpix`, behind the
+//!   feature of its name.
 //!
 //! Every amount is an integer number of cents (`i64`). Always compiled; a
 //! provider lives behind the feature of its Python extra.
 
+#[cfg(feature = "openpix")]
+mod api;
 mod card;
 mod charge;
+#[cfg(any(feature = "openpix", feature = "settings"))]
+pub(crate) mod environment;
 mod error;
+#[cfg(feature = "openpix")]
+pub mod openpix;
 mod payout;
 mod refund;
 mod routing;
@@ -31,6 +38,8 @@ mod settlement;
 #[cfg(feature = "http")]
 pub mod stripe;
 
+#[cfg(feature = "openpix")]
+pub use api::PaymentClientError;
 pub use card::{CardCharge, CardChargeRequest, CardProvider};
 pub use charge::{
     PaymentStatusEnum, PixCharge, PixChargeRequest, PixEventTypeEnum, PixPayer, PixPaymentEvent,
