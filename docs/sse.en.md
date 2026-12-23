@@ -17,7 +17,7 @@ same bytes on the wire:
 
 ```toml
 [dependencies]
-tempest-rust-sdk = { version = "0.2", features = ["sse", "auth"] }
+tempest-rust-sdk = { version = "0.3", features = ["sse", "auth"] }
 ```
 
 ## One frame

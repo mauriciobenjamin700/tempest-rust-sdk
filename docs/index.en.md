@@ -13,7 +13,7 @@ Or straight in `Cargo.toml`:
 
 ```toml
 [dependencies]
-tempest-rust-sdk = { version = "0.2", features = ["api", "sqlite"] }
+tempest-rust-sdk = { version = "0.3", features = ["api", "sqlite"] }
 ```
 
 Needs Rust 1.94 or newer.
@@ -58,3 +58,7 @@ identical. Every page proves it with a contract test against Python.
   idempotency and the throttle, with Python's keys.
 - [Feature flags](flags.md): `FeatureFlags` over memory, environment, Redis
   and layered backends, and the `make_flag_dependency` route guard.
+- [Payments](payment.md): the contract for Pix, cards and payouts, with
+  [Stripe](stripe.md), [OpenPix](openpix.md) and
+  [Mercado Pago](mercado-pago.md), and a
+  [simulator](mercado-pago-adapter.md) to test without credentials.

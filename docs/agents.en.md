@@ -8,10 +8,10 @@ compared with Python v1.0.0 in `tests/agents_contract.rs` and
 
 ```toml
 [dependencies]
-tempest-rust-sdk = { version = "0.2", features = ["api", "sse", "sqlite"] }
+tempest-rust-sdk = { version = "0.3", features = ["api", "sse", "sqlite"] }
 
 [dev-dependencies]
-tempest-rust-sdk = { version = "0.2", features = ["testing"] }
+tempest-rust-sdk = { version = "0.3", features = ["testing"] }
 ```
 
 The loop, the tools and the memory need no feature: they depend on no optional

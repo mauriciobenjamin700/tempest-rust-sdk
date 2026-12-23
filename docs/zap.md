@@ -8,7 +8,7 @@ em `tests/zap_contract.rs`, `tests/zap_inbox_contract.rs` e
 
 ```toml
 [dependencies]
-tempest-rust-sdk = { version = "0.2", features = ["http", "api", "sqlite", "settings"] }
+tempest-rust-sdk = { version = "0.3", features = ["http", "api", "sqlite", "settings"] }
 ```
 
 A feature `http` traz o cliente, os schemas e a verificação da assinatura. O

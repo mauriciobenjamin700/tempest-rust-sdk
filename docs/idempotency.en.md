@@ -11,7 +11,7 @@ Three HTTP security pieces of the `api` feature, each answering as
 
 ```toml
 [dependencies]
-tempest-rust-sdk = { version = "0.2", features = ["api"] }
+tempest-rust-sdk = { version = "0.3", features = ["api"] }
 ```
 
 ## Idempotency-Key

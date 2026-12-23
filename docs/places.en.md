@@ -8,7 +8,7 @@ v1.0.0 in `tests/places_integrations_contract.rs`.
 
 ```toml
 [dependencies]
-tempest-rust-sdk = { version = "0.2", features = ["geo", "http", "settings"] }
+tempest-rust-sdk = { version = "0.3", features = ["geo", "http", "settings"] }
 ```
 
 `geo` and `http` are enough; `settings` is only there to read the environment.

@@ -12,7 +12,7 @@ descobre e chama ferramentas. Este módulo faz os dois lados:
 
 ```toml
 [dependencies]
-tempest-rust-sdk = { version = "0.2", features = ["mcp"] }
+tempest-rust-sdk = { version = "0.3", features = ["mcp"] }
 ```
 
 ## O primeiro servidor

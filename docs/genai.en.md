@@ -7,7 +7,7 @@ DeepSeek or any server that speaks the OpenAI API (vLLM, TGI). It is the port of
 
 ```toml
 [dependencies]
-tempest-rust-sdk = { version = "0.2", features = ["genai-hosted", "settings"] }
+tempest-rust-sdk = { version = "0.3", features = ["genai-hosted", "settings"] }
 ```
 
 The contracts (traits, messages, token accounting, JSON reading, cache,

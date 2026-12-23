@@ -13,7 +13,7 @@ Ou direto no `Cargo.toml`:
 
 ```toml
 [dependencies]
-tempest-rust-sdk = { version = "0.2", features = ["api", "sqlite"] }
+tempest-rust-sdk = { version = "0.3", features = ["api", "sqlite"] }
 ```
 
 Precisa do Rust 1.94 ou mais novo.
@@ -60,3 +60,7 @@ idênticos. Cada página prova isso com teste de contrato contra o Python.
   throttle, com as mesmas chaves do Python.
 - [Feature flags](flags.md): `FeatureFlags` sobre backends em memória, de
   ambiente, Redis e em camadas, e a guarda de rota `make_flag_dependency`.
+- [Pagamentos](payment.md): o contrato de Pix, cartão e saque, com a
+  [Stripe](stripe.md), a [OpenPix](openpix.md) e o
+  [Mercado Pago](mercado-pago.md), e um
+  [simulador](mercado-pago-adapter.md) para testar sem credenciais.

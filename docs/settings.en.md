@@ -4,7 +4,7 @@ Service configuration lives behind the `settings` feature:
 
 ```toml
 [dependencies]
-tempest-rust-sdk = { version = "0.2", features = ["settings"] }
+tempest-rust-sdk = { version = "0.3", features = ["settings"] }
 ```
 
 It ports `BaseAppSettings` from `tempest-fastapi-sdk` and the fragments

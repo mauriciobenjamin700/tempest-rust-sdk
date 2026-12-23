@@ -11,7 +11,7 @@ com o Python v1.0.0 em `tests/genai_pipeline_contract.rs`.
 
 ```toml
 [dependencies]
-tempest-rust-sdk = { version = "0.2", features = ["genai-hosted", "http", "postgres", "sse"] }
+tempest-rust-sdk = { version = "0.3", features = ["genai-hosted", "http", "postgres", "sse"] }
 ```
 
 O pipeline não pede feature. As rotas pedem `api` (ligada por padrão) e `sse`; a busca

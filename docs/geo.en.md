@@ -9,7 +9,7 @@ also needs the `db` feature. It sits behind the `geo` feature, the same name as
 the Python extra:
 
 ```toml
-tempest-rust-sdk = { version = "0.2", features = ["geo"] }
+tempest-rust-sdk = { version = "0.3", features = ["geo"] }
 ```
 
 The HTTP clients (`OsrmBackend`, `NominatimBackend`) reuse `HttpClient` behind

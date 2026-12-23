@@ -7,7 +7,7 @@ qualquer servidor que fale a API da OpenAI (vLLM, TGI). É o porte de
 
 ```toml
 [dependencies]
-tempest-rust-sdk = { version = "0.2", features = ["genai-hosted", "settings"] }
+tempest-rust-sdk = { version = "0.3", features = ["genai-hosted", "settings"] }
 ```
 
 Os contratos (traits, mensagens, contagem de tokens, leitura de JSON, cache,
