@@ -196,8 +196,9 @@ produz: corpo não verificado não compila.
 - O percentual do router não muda depois de montado.
 - Os erros são um `PaymentError` só; o `KeyError` do router é
   `UnknownProvider` e o `TypeError` é `CannotRefund`.
-- Para cartão internacional, há a página da [Stripe](stripe.md); o cliente da
-  OpenPix está em [OpenPix](openpix.md).
+- Para cartão internacional, há a página da [Stripe](stripe.md); o cliente, o
+  dinheiro e o webhook da OpenPix estão em [OpenPix](openpix.md) e os do
+  Mercado Pago em [Mercado Pago](mercado-pago.md).
 - Os adapters de OpenPix e Mercado Pago ainda não foram portados.
 
 ## Recapitulando

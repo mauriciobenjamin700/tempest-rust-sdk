@@ -1,0 +1,454 @@
+[
+  {
+    "name": "overloaded",
+    "operation": "create_order",
+    "path": "/v1/orders",
+    "attempts": 3,
+    "replies": [
+      {
+        "status": 503
+      },
+      {
+        "status": 500
+      },
+      {
+        "status": 201,
+        "body": "{\"id\": \"ORD1\"}"
+      }
+    ],
+    "refused": null,
+    "requests": [
+      {
+        "method": "POST",
+        "target": "/v1/orders",
+        "headers": [
+          [
+            "content-length",
+            "184"
+          ],
+          [
+            "content-type",
+            "application/json"
+          ],
+          [
+            "x-idempotency-key",
+            "0f0e0d0c-0b0a-4908-8706-050403020100"
+          ]
+        ],
+        "body": "{\"type\":\"online\",\"total_amount\":\"19.90\",\"payer\":{\"email\":\"comprador@example.com\"},\"transactions\":{\"payments\":[{\"amount\":\"19.90\",\"payment_method\":{\"id\":\"pix\",\"type\":\"bank_transfer\"}}]}}"
+      },
+      {
+        "method": "POST",
+        "target": "/v1/orders",
+        "headers": [
+          [
+            "content-length",
+            "184"
+          ],
+          [
+            "content-type",
+            "application/json"
+          ],
+          [
+            "x-idempotency-key",
+            "0f0e0d0c-0b0a-4908-8706-050403020100"
+          ]
+        ],
+        "body": "{\"type\":\"online\",\"total_amount\":\"19.90\",\"payer\":{\"email\":\"comprador@example.com\"},\"transactions\":{\"payments\":[{\"amount\":\"19.90\",\"payment_method\":{\"id\":\"pix\",\"type\":\"bank_transfer\"}}]}}"
+      },
+      {
+        "method": "POST",
+        "target": "/v1/orders",
+        "headers": [
+          [
+            "content-length",
+            "184"
+          ],
+          [
+            "content-type",
+            "application/json"
+          ],
+          [
+            "x-idempotency-key",
+            "0f0e0d0c-0b0a-4908-8706-050403020100"
+          ]
+        ],
+        "body": "{\"type\":\"online\",\"total_amount\":\"19.90\",\"payer\":{\"email\":\"comprador@example.com\"},\"transactions\":{\"payments\":[{\"amount\":\"19.90\",\"payment_method\":{\"id\":\"pix\",\"type\":\"bank_transfer\"}}]}}"
+      }
+    ]
+  },
+  {
+    "name": "connection_cut",
+    "operation": "create_order",
+    "path": "/v1/orders",
+    "attempts": 3,
+    "replies": [
+      {
+        "close": true
+      },
+      {
+        "status": 201,
+        "body": "{\"id\": \"ORD1\"}"
+      }
+    ],
+    "refused": null,
+    "requests": [
+      {
+        "method": "POST",
+        "target": "/v1/orders",
+        "headers": [
+          [
+            "content-length",
+            "184"
+          ],
+          [
+            "content-type",
+            "application/json"
+          ],
+          [
+            "x-idempotency-key",
+            "0f0e0d0c-0b0a-4908-8706-050403020100"
+          ]
+        ],
+        "body": "{\"type\":\"online\",\"total_amount\":\"19.90\",\"payer\":{\"email\":\"comprador@example.com\"},\"transactions\":{\"payments\":[{\"amount\":\"19.90\",\"payment_method\":{\"id\":\"pix\",\"type\":\"bank_transfer\"}}]}}"
+      },
+      {
+        "method": "POST",
+        "target": "/v1/orders",
+        "headers": [
+          [
+            "content-length",
+            "184"
+          ],
+          [
+            "content-type",
+            "application/json"
+          ],
+          [
+            "x-idempotency-key",
+            "0f0e0d0c-0b0a-4908-8706-050403020100"
+          ]
+        ],
+        "body": "{\"type\":\"online\",\"total_amount\":\"19.90\",\"payer\":{\"email\":\"comprador@example.com\"},\"transactions\":{\"payments\":[{\"amount\":\"19.90\",\"payment_method\":{\"id\":\"pix\",\"type\":\"bank_transfer\"}}]}}"
+      }
+    ]
+  },
+  {
+    "name": "timeout",
+    "operation": "create_order",
+    "path": "/v1/orders",
+    "attempts": 2,
+    "replies": [
+      {
+        "delay": 1.5,
+        "status": 201
+      },
+      {
+        "status": 201,
+        "body": "{\"id\": \"ORD1\"}"
+      }
+    ],
+    "refused": null,
+    "requests": [
+      {
+        "method": "POST",
+        "target": "/v1/orders",
+        "headers": [
+          [
+            "content-length",
+            "184"
+          ],
+          [
+            "content-type",
+            "application/json"
+          ],
+          [
+            "x-idempotency-key",
+            "0f0e0d0c-0b0a-4908-8706-050403020100"
+          ]
+        ],
+        "body": "{\"type\":\"online\",\"total_amount\":\"19.90\",\"payer\":{\"email\":\"comprador@example.com\"},\"transactions\":{\"payments\":[{\"amount\":\"19.90\",\"payment_method\":{\"id\":\"pix\",\"type\":\"bank_transfer\"}}]}}"
+      },
+      {
+        "method": "POST",
+        "target": "/v1/orders",
+        "headers": [
+          [
+            "content-length",
+            "184"
+          ],
+          [
+            "content-type",
+            "application/json"
+          ],
+          [
+            "x-idempotency-key",
+            "0f0e0d0c-0b0a-4908-8706-050403020100"
+          ]
+        ],
+        "body": "{\"type\":\"online\",\"total_amount\":\"19.90\",\"payer\":{\"email\":\"comprador@example.com\"},\"transactions\":{\"payments\":[{\"amount\":\"19.90\",\"payment_method\":{\"id\":\"pix\",\"type\":\"bank_transfer\"}}]}}"
+      }
+    ]
+  },
+  {
+    "name": "gives_up",
+    "operation": "create_order",
+    "path": "/v1/orders",
+    "attempts": 2,
+    "replies": [
+      {
+        "status": 503
+      },
+      {
+        "status": 503
+      }
+    ],
+    "refused": 503,
+    "requests": [
+      {
+        "method": "POST",
+        "target": "/v1/orders",
+        "headers": [
+          [
+            "content-length",
+            "184"
+          ],
+          [
+            "content-type",
+            "application/json"
+          ],
+          [
+            "x-idempotency-key",
+            "0f0e0d0c-0b0a-4908-8706-050403020100"
+          ]
+        ],
+        "body": "{\"type\":\"online\",\"total_amount\":\"19.90\",\"payer\":{\"email\":\"comprador@example.com\"},\"transactions\":{\"payments\":[{\"amount\":\"19.90\",\"payment_method\":{\"id\":\"pix\",\"type\":\"bank_transfer\"}}]}}"
+      },
+      {
+        "method": "POST",
+        "target": "/v1/orders",
+        "headers": [
+          [
+            "content-length",
+            "184"
+          ],
+          [
+            "content-type",
+            "application/json"
+          ],
+          [
+            "x-idempotency-key",
+            "0f0e0d0c-0b0a-4908-8706-050403020100"
+          ]
+        ],
+        "body": "{\"type\":\"online\",\"total_amount\":\"19.90\",\"payer\":{\"email\":\"comprador@example.com\"},\"transactions\":{\"payments\":[{\"amount\":\"19.90\",\"payment_method\":{\"id\":\"pix\",\"type\":\"bank_transfer\"}}]}}"
+      }
+    ]
+  },
+  {
+    "name": "conflict",
+    "operation": "create_order",
+    "path": "/v1/orders",
+    "attempts": 3,
+    "replies": [
+      {
+        "status": 409
+      }
+    ],
+    "refused": 409,
+    "requests": [
+      {
+        "method": "POST",
+        "target": "/v1/orders",
+        "headers": [
+          [
+            "content-length",
+            "184"
+          ],
+          [
+            "content-type",
+            "application/json"
+          ],
+          [
+            "x-idempotency-key",
+            "0f0e0d0c-0b0a-4908-8706-050403020100"
+          ]
+        ],
+        "body": "{\"type\":\"online\",\"total_amount\":\"19.90\",\"payer\":{\"email\":\"comprador@example.com\"},\"transactions\":{\"payments\":[{\"amount\":\"19.90\",\"payment_method\":{\"id\":\"pix\",\"type\":\"bank_transfer\"}}]}}"
+      }
+    ]
+  },
+  {
+    "name": "refund_without_body",
+    "operation": "refund_order",
+    "path": "/v1/orders/ORD1/refund",
+    "attempts": 2,
+    "replies": [
+      {
+        "status": 502
+      },
+      {
+        "status": 201,
+        "body": "{\"id\": \"ORD1\"}"
+      }
+    ],
+    "refused": null,
+    "requests": [
+      {
+        "method": "POST",
+        "target": "/v1/orders/ORD1/refund",
+        "headers": [
+          [
+            "content-length",
+            "0"
+          ],
+          [
+            "x-idempotency-key",
+            "0f0e0d0c-0b0a-4908-8706-050403020100"
+          ]
+        ],
+        "body": ""
+      },
+      {
+        "method": "POST",
+        "target": "/v1/orders/ORD1/refund",
+        "headers": [
+          [
+            "content-length",
+            "0"
+          ],
+          [
+            "x-idempotency-key",
+            "0f0e0d0c-0b0a-4908-8706-050403020100"
+          ]
+        ],
+        "body": ""
+      }
+    ]
+  },
+  {
+    "name": "payout_has_no_key",
+    "operation": "create_payout",
+    "path": "/v1/payouts",
+    "attempts": 3,
+    "replies": [
+      {
+        "status": 503
+      },
+      {
+        "status": 201,
+        "body": "{\"id\": \"ORD1\"}"
+      }
+    ],
+    "refused": null,
+    "requests": [
+      {
+        "method": "POST",
+        "target": "/v1/payouts",
+        "headers": [
+          [
+            "content-length",
+            "27"
+          ],
+          [
+            "content-type",
+            "application/json"
+          ]
+        ],
+        "body": "{\"external_reference\":\"P1\"}"
+      },
+      {
+        "method": "POST",
+        "target": "/v1/payouts",
+        "headers": [
+          [
+            "content-length",
+            "27"
+          ],
+          [
+            "content-type",
+            "application/json"
+          ]
+        ],
+        "body": "{\"external_reference\":\"P1\"}"
+      }
+    ]
+  },
+  {
+    "name": "point_refund_has_no_key",
+    "operation": "create_point_refund_intent",
+    "path": "/point/integration-api/devices/DEV1/refund",
+    "attempts": 3,
+    "replies": [
+      {
+        "status": 504
+      },
+      {
+        "status": 201,
+        "body": "{\"id\": \"ORD1\"}"
+      }
+    ],
+    "refused": null,
+    "requests": [
+      {
+        "method": "POST",
+        "target": "/point/integration-api/devices/DEV1/refund",
+        "headers": [
+          [
+            "content-length",
+            "16"
+          ],
+          [
+            "content-type",
+            "application/json"
+          ]
+        ],
+        "body": "{\"payment_id\":7}"
+      },
+      {
+        "method": "POST",
+        "target": "/point/integration-api/devices/DEV1/refund",
+        "headers": [
+          [
+            "content-length",
+            "16"
+          ],
+          [
+            "content-type",
+            "application/json"
+          ]
+        ],
+        "body": "{\"payment_id\":7}"
+      }
+    ]
+  },
+  {
+    "name": "payout_once",
+    "operation": "create_payout",
+    "path": "/v1/payouts",
+    "attempts": 1,
+    "replies": [
+      {
+        "status": 503
+      }
+    ],
+    "refused": 503,
+    "requests": [
+      {
+        "method": "POST",
+        "target": "/v1/payouts",
+        "headers": [
+          [
+            "content-length",
+            "27"
+          ],
+          [
+            "content-type",
+            "application/json"
+          ]
+        ],
+        "body": "{\"external_reference\":\"P1\"}"
+      }
+    ]
+  }
+]

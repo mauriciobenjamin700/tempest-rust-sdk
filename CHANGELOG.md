@@ -16,6 +16,14 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
   `PaymentClientError` e `RsaWebhookSignatureVerifier` (`RSAWebhookSignatureVerifier`, em
   `webhooks`, com a mesma feature). O texto do erro de UUID, e-mail e enum das integrações não
   repete mais o valor recebido.
+- `integrations::payment::mercado_pago` (feature `mercado-pago`):
+  `MercadoPagoClient` com as 132 operações da API e seus tipos; conversão
+  exata entre centavos e os reais do Mercado Pago (`to_cents`, `from_cents`,
+  `format_amount`), tópicos (`MercadoPagoEventEnum`) e webhook verificado:
+  `verify_signature`, `sign_manifest`, `parse_notification` e, com `api`, o
+  extrator `MercadoPagoWebhookEvent`.
+- `tempest mercado-pago simulate-webhook` (features `cli` e `mercado-pago`):
+  assina uma entrega e a manda para o serviço local.
 
 ## [0.2.0] — 2026-12-22
 

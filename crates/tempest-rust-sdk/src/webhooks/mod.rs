@@ -3,8 +3,8 @@
 //! Port of `tempest_fastapi_sdk.api.webhooks`. [`WebhookSignatureVerifier`]
 //! computes and checks the HMAC a provider sends in a header (hex or
 //! base64, with an optional prefix such as GitHub's `sha256=`). With the
-//! `api` feature, [`VerifiedWebhook`] is the extractor of Python's
-//! `verifier.dependency(...)`; with the `http` feature, [`WebhookSender`]
+//! `api` feature, `VerifiedWebhook` is the extractor of Python's
+//! `verifier.dependency(...)`; with the `http` feature, `WebhookSender`
 //! signs a JSON event with the same verifier and delivers it with retries.
 //! With the `openpix` feature, `RsaWebhookSignatureVerifier` checks the RSA
 //! signature of a provider that publishes a public key.

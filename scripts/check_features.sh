@@ -86,6 +86,8 @@ COMBINATIONS=(
     db,cache
     testing,sqlite,cache,api,sse
     genai-hosted,prometheus
+    mercado-pago,api
+    cli,mercado-pago
 )
 
 log="$(mktemp)"

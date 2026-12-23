@@ -1,0 +1,583 @@
+{
+  "default_url": "http://127.0.0.1:8000/webhooks/mercado-pago",
+  "default_secret_env": "MERCADOPAGO_WEBHOOK_SECRET",
+  "routes": [
+    [
+      "POST",
+      "/webhooks/mercado-pago",
+      200,
+      "{\"received\":\"ação\"}"
+    ],
+    [
+      "POST",
+      "/webhooks/refuse",
+      401,
+      "{\"detail\":\"no\"}"
+    ],
+    [
+      "POST",
+      "/webhooks/moved",
+      307,
+      ""
+    ],
+    [
+      "GET",
+      "/_fake/orders/pedido-1",
+      200,
+      "{\"id\": \"ORD01M7B5\", \"type\": \"online\", \"external_reference\": \"pedido 1/\\u00e7\\u00e3o\", \"status\": \"action_required\", \"status_detail\": \"waiting_transfer\", \"total_amount\": \"19.90\", \"total_paid_amount\": 19.9, \"version\": 3, \"payer\": {\"email\": \"comprador@example.com\"}, \"transactions\": {\"payments\": [{\"id\": \"PAY01\", \"amount\": \"19.90\", \"status\": \"action_required\", \"date_of_expiration\": \"2026-11-14T00:00:00Z\", \"payment_method\": {\"id\": \"pix\", \"type\": \"bank_transfer\", \"qr_code\": \"000201\"}}, \"ignored\", {\"id\": \"PAY02\"}], \"refunds\": []}}"
+    ],
+    [
+      "POST",
+      "/_fake/orders/pedido-1/pay",
+      200,
+      "{\"order\": {\"id\": \"ORD01M7B5\", \"type\": \"online\", \"external_reference\": \"pedido 1/\\u00e7\\u00e3o\", \"status\": \"action_required\", \"status_detail\": \"waiting_transfer\", \"total_amount\": \"19.90\", \"total_paid_amount\": 19.9, \"version\": 3, \"payer\": {\"email\": \"comprador@example.com\"}, \"transactions\": {\"payments\": [{\"id\": \"PAY01\", \"amount\": \"19.90\", \"status\": \"action_required\", \"date_of_expiration\": \"2026-11-14T00:00:00Z\", \"payment_method\": {\"id\": \"pix\", \"type\": \"bank_transfer\", \"qr_code\": \"000201\"}}, \"ignored\", {\"id\": \"PAY02\"}], \"refunds\": []}}, \"action\": \"order.processed\"}"
+    ],
+    [
+      "POST",
+      "/_fake/orders/pedido-1/refund",
+      200,
+      "{\"order\": {\"id\": \"ORD01M7B5\", \"type\": \"online\", \"external_reference\": \"pedido 1/\\u00e7\\u00e3o\", \"status\": \"action_required\", \"status_detail\": \"waiting_transfer\", \"total_amount\": \"19.90\", \"total_paid_amount\": 19.9, \"version\": 3, \"payer\": {\"email\": \"comprador@example.com\"}, \"transactions\": {\"payments\": [{\"id\": \"PAY01\", \"amount\": \"19.90\", \"status\": \"action_required\", \"date_of_expiration\": \"2026-11-14T00:00:00Z\", \"payment_method\": {\"id\": \"pix\", \"type\": \"bank_transfer\", \"qr_code\": \"000201\"}}, \"ignored\", {\"id\": \"PAY02\"}], \"refunds\": []}}, \"action\": \"order.refunded\"}"
+    ],
+    [
+      "POST",
+      "/_fake/orders/pedido-1/capture",
+      409,
+      "{\"detail\":\"not authorized\"}"
+    ]
+  ],
+  "cases": [
+    {
+      "name": "id_only",
+      "args": [
+        "--url",
+        "<server>/webhooks/mercado-pago",
+        "--order-id",
+        "ORD01"
+      ],
+      "env": {
+        "MERCADOPAGO_WEBHOOK_SECRET": "mp-cli-fixture"
+      },
+      "files": {},
+      "stdout": "POST <server>/webhooks/mercado-pago?data.id=ORD01&type=order\naction: order.updated\nHTTP 200\n{\"received\":\"ação\"}\n",
+      "stderr": "",
+      "exit_code": 0,
+      "received": [
+        {
+          "method": "POST",
+          "target": "/webhooks/mercado-pago?data.id=ORD01&type=order",
+          "body": "{\"action\": \"order.updated\", \"api_version\": \"v1\", \"application_id\": \"2000000002\", \"data\": {\"id\": \"ORD01\"}, \"live_mode\": false, \"type\": \"order\", \"user_id\": \"1000000001\"}",
+          "content_type": "application/json",
+          "uuid": true,
+          "verified": true
+        }
+      ]
+    },
+    {
+      "name": "file_wins",
+      "args": [
+        "--url",
+        "<server>/webhooks/mercado-pago",
+        "--secret-file",
+        "secret",
+        "--order-id",
+        "ORD01",
+        "--action",
+        "order.created",
+        "--live-mode"
+      ],
+      "env": {
+        "MERCADOPAGO_WEBHOOK_SECRET": "another"
+      },
+      "files": {
+        "secret": " mp-cli-fixture\n"
+      },
+      "stdout": "POST <server>/webhooks/mercado-pago?data.id=ORD01&type=order\naction: order.created\nHTTP 200\n{\"received\":\"ação\"}\n",
+      "stderr": "",
+      "exit_code": 0,
+      "received": [
+        {
+          "method": "POST",
+          "target": "/webhooks/mercado-pago?data.id=ORD01&type=order",
+          "body": "{\"action\": \"order.created\", \"api_version\": \"v1\", \"application_id\": \"2000000002\", \"data\": {\"id\": \"ORD01\"}, \"live_mode\": true, \"type\": \"order\", \"user_id\": \"1000000001\"}",
+          "content_type": "application/json",
+          "uuid": true,
+          "verified": true
+        }
+      ]
+    },
+    {
+      "name": "order_json",
+      "args": [
+        "--url",
+        "<server>/webhooks/mercado-pago?tenant=1",
+        "--secret-env",
+        "OTHER",
+        "--order-json",
+        "order.json",
+        "--no-live-mode"
+      ],
+      "env": {
+        "OTHER": "mp-cli-fixture"
+      },
+      "files": {
+        "order.json": "{\"id\": \"ORD01M7B5\", \"type\": \"online\", \"external_reference\": \"pedido 1/\\u00e7\\u00e3o\", \"status\": \"action_required\", \"status_detail\": \"waiting_transfer\", \"total_amount\": \"19.90\", \"total_paid_amount\": 19.9, \"version\": 3, \"payer\": {\"email\": \"comprador@example.com\"}, \"transactions\": {\"payments\": [{\"id\": \"PAY01\", \"amount\": \"19.90\", \"status\": \"action_required\", \"date_of_expiration\": \"2026-11-14T00:00:00Z\", \"payment_method\": {\"id\": \"pix\", \"type\": \"bank_transfer\", \"qr_code\": \"000201\"}}, \"ignored\", {\"id\": \"PAY02\"}], \"refunds\": []}}"
+      },
+      "stdout": "POST <server>/webhooks/mercado-pago?tenant=1&data.external_reference=pedido+1%2F%C3%A7%C3%A3o&data.id=ORD01M7B5&type=order\naction: order.action_required\nHTTP 200\n{\"received\":\"ação\"}\n",
+      "stderr": "",
+      "exit_code": 0,
+      "received": [
+        {
+          "method": "POST",
+          "target": "/webhooks/mercado-pago?tenant=1&data.external_reference=pedido+1%2F%C3%A7%C3%A3o&data.id=ORD01M7B5&type=order",
+          "body": "{\"action\": \"order.action_required\", \"api_version\": \"v1\", \"application_id\": \"2000000002\", \"data\": {\"id\": \"ORD01M7B5\", \"type\": \"online\", \"external_reference\": \"pedido 1/\\u00e7\\u00e3o\", \"status\": \"action_required\", \"status_detail\": \"waiting_transfer\", \"total_amount\": \"19.90\", \"total_paid_amount\": 19.9, \"version\": 3, \"transactions\": {\"payments\": [{\"id\": \"PAY01\", \"amount\": \"19.90\", \"status\": \"action_required\", \"payment_method\": {\"id\": \"pix\", \"type\": \"bank_transfer\"}}, {\"id\": \"PAY02\", \"payment_method\": {}}]}}, \"live_mode\": false, \"type\": \"order\", \"user_id\": \"1000000001\"}",
+          "content_type": "application/json",
+          "uuid": true,
+          "verified": true
+        }
+      ]
+    },
+    {
+      "name": "order_json_with_id",
+      "args": [
+        "--url",
+        "<server>/webhooks/mercado-pago",
+        "--order-json",
+        "order.json",
+        "--order-id",
+        "ORD02"
+      ],
+      "env": {
+        "MERCADOPAGO_WEBHOOK_SECRET": "mp-cli-fixture"
+      },
+      "files": {
+        "order.json": "{\"status\": \"\", \"external_reference\": \"\", \"transactions\": {\"payments\": []}}"
+      },
+      "stdout": "POST <server>/webhooks/mercado-pago?data.id=ORD02&type=order\naction: order.updated\nHTTP 200\n{\"received\":\"ação\"}\n",
+      "stderr": "",
+      "exit_code": 0,
+      "received": [
+        {
+          "method": "POST",
+          "target": "/webhooks/mercado-pago?data.id=ORD02&type=order",
+          "body": "{\"action\": \"order.updated\", \"api_version\": \"v1\", \"application_id\": \"2000000002\", \"data\": {\"id\": \"ORD02\", \"external_reference\": \"\", \"status\": \"\", \"transactions\": {\"payments\": []}}, \"live_mode\": false, \"type\": \"order\", \"user_id\": \"1000000001\"}",
+          "content_type": "application/json",
+          "uuid": true,
+          "verified": true
+        }
+      ]
+    },
+    {
+      "name": "fake_read",
+      "args": [
+        "--url",
+        "<server>/webhooks/mercado-pago",
+        "--fake-api",
+        "<server>/",
+        "--order-id",
+        "pedido-1"
+      ],
+      "env": {
+        "MERCADOPAGO_WEBHOOK_SECRET": "mp-cli-fixture"
+      },
+      "files": {},
+      "stdout": "POST <server>/webhooks/mercado-pago?data.external_reference=pedido+1%2F%C3%A7%C3%A3o&data.id=ORD01M7B5&type=order\naction: order.action_required\nHTTP 200\n{\"received\":\"ação\"}\n",
+      "stderr": "",
+      "exit_code": 0,
+      "received": [
+        {
+          "method": "GET",
+          "target": "/_fake/orders/pedido-1",
+          "body": ""
+        },
+        {
+          "method": "POST",
+          "target": "/webhooks/mercado-pago?data.external_reference=pedido+1%2F%C3%A7%C3%A3o&data.id=ORD01M7B5&type=order",
+          "body": "{\"action\": \"order.action_required\", \"api_version\": \"v1\", \"application_id\": \"2000000002\", \"data\": {\"id\": \"ORD01M7B5\", \"type\": \"online\", \"external_reference\": \"pedido 1/\\u00e7\\u00e3o\", \"status\": \"action_required\", \"status_detail\": \"waiting_transfer\", \"total_amount\": \"19.90\", \"total_paid_amount\": 19.9, \"version\": 3, \"transactions\": {\"payments\": [{\"id\": \"PAY01\", \"amount\": \"19.90\", \"status\": \"action_required\", \"payment_method\": {\"id\": \"pix\", \"type\": \"bank_transfer\"}}, {\"id\": \"PAY02\", \"payment_method\": {}}]}}, \"live_mode\": false, \"type\": \"order\", \"user_id\": \"1000000001\"}",
+          "content_type": "application/json",
+          "uuid": true,
+          "verified": true
+        }
+      ]
+    },
+    {
+      "name": "fake_pay",
+      "args": [
+        "--url",
+        "<server>/webhooks/mercado-pago",
+        "--fake-api",
+        "<server>",
+        "--order-id",
+        "pedido-1",
+        "--transition",
+        "pay"
+      ],
+      "env": {
+        "MERCADOPAGO_WEBHOOK_SECRET": "mp-cli-fixture"
+      },
+      "files": {},
+      "stdout": "POST <server>/webhooks/mercado-pago?data.external_reference=pedido+1%2F%C3%A7%C3%A3o&data.id=ORD01M7B5&type=order\naction: order.processed\nHTTP 200\n{\"received\":\"ação\"}\n",
+      "stderr": "",
+      "exit_code": 0,
+      "received": [
+        {
+          "method": "POST",
+          "target": "/_fake/orders/pedido-1/pay",
+          "body": ""
+        },
+        {
+          "method": "POST",
+          "target": "/webhooks/mercado-pago?data.external_reference=pedido+1%2F%C3%A7%C3%A3o&data.id=ORD01M7B5&type=order",
+          "body": "{\"action\": \"order.processed\", \"api_version\": \"v1\", \"application_id\": \"2000000002\", \"data\": {\"id\": \"ORD01M7B5\", \"type\": \"online\", \"external_reference\": \"pedido 1/\\u00e7\\u00e3o\", \"status\": \"action_required\", \"status_detail\": \"waiting_transfer\", \"total_amount\": \"19.90\", \"total_paid_amount\": 19.9, \"version\": 3, \"transactions\": {\"payments\": [{\"id\": \"PAY01\", \"amount\": \"19.90\", \"status\": \"action_required\", \"payment_method\": {\"id\": \"pix\", \"type\": \"bank_transfer\"}}, {\"id\": \"PAY02\", \"payment_method\": {}}]}}, \"live_mode\": false, \"type\": \"order\", \"user_id\": \"1000000001\"}",
+          "content_type": "application/json",
+          "uuid": true,
+          "verified": true
+        }
+      ]
+    },
+    {
+      "name": "fake_refund",
+      "args": [
+        "--url",
+        "<server>/webhooks/mercado-pago",
+        "--fake-api",
+        "<server>",
+        "--order-id",
+        "pedido-1",
+        "--transition",
+        "refund",
+        "--amount-cents",
+        "500",
+        "--action",
+        "order.updated"
+      ],
+      "env": {
+        "MERCADOPAGO_WEBHOOK_SECRET": "mp-cli-fixture"
+      },
+      "files": {},
+      "stdout": "POST <server>/webhooks/mercado-pago?data.external_reference=pedido+1%2F%C3%A7%C3%A3o&data.id=ORD01M7B5&type=order\naction: order.updated\nHTTP 200\n{\"received\":\"ação\"}\n",
+      "stderr": "",
+      "exit_code": 0,
+      "received": [
+        {
+          "method": "POST",
+          "target": "/_fake/orders/pedido-1/refund?amount_cents=500",
+          "body": ""
+        },
+        {
+          "method": "POST",
+          "target": "/webhooks/mercado-pago?data.external_reference=pedido+1%2F%C3%A7%C3%A3o&data.id=ORD01M7B5&type=order",
+          "body": "{\"action\": \"order.updated\", \"api_version\": \"v1\", \"application_id\": \"2000000002\", \"data\": {\"id\": \"ORD01M7B5\", \"type\": \"online\", \"external_reference\": \"pedido 1/\\u00e7\\u00e3o\", \"status\": \"action_required\", \"status_detail\": \"waiting_transfer\", \"total_amount\": \"19.90\", \"total_paid_amount\": 19.9, \"version\": 3, \"transactions\": {\"payments\": [{\"id\": \"PAY01\", \"amount\": \"19.90\", \"status\": \"action_required\", \"payment_method\": {\"id\": \"pix\", \"type\": \"bank_transfer\"}}, {\"id\": \"PAY02\", \"payment_method\": {}}]}}, \"live_mode\": false, \"type\": \"order\", \"user_id\": \"1000000001\"}",
+          "content_type": "application/json",
+          "uuid": true,
+          "verified": true
+        }
+      ]
+    },
+    {
+      "name": "fake_refused",
+      "args": [
+        "--url",
+        "<server>/webhooks/mercado-pago",
+        "--fake-api",
+        "<server>",
+        "--order-id",
+        "pedido-1",
+        "--transition",
+        "capture"
+      ],
+      "env": {
+        "MERCADOPAGO_WEBHOOK_SECRET": "mp-cli-fixture"
+      },
+      "files": {},
+      "stdout": "",
+      "stderr": "error: fake-api refused capture: {\"detail\":\"not authorized\"}\n",
+      "exit_code": 2,
+      "received": [
+        {
+          "method": "POST",
+          "target": "/_fake/orders/pedido-1/capture",
+          "body": ""
+        }
+      ]
+    },
+    {
+      "name": "fake_unknown",
+      "args": [
+        "--url",
+        "<server>/webhooks/mercado-pago",
+        "--fake-api",
+        "<server>",
+        "--order-id",
+        "nope"
+      ],
+      "env": {
+        "MERCADOPAGO_WEBHOOK_SECRET": "mp-cli-fixture"
+      },
+      "files": {},
+      "stdout": "",
+      "stderr": "error: fake-api has no order nope: 404\n",
+      "exit_code": 2,
+      "received": [
+        {
+          "method": "GET",
+          "target": "/_fake/orders/nope",
+          "body": ""
+        }
+      ]
+    },
+    {
+      "name": "refused",
+      "args": [
+        "--url",
+        "<server>/webhooks/refuse",
+        "--order-id",
+        "ORD01"
+      ],
+      "env": {
+        "MERCADOPAGO_WEBHOOK_SECRET": "mp-cli-fixture"
+      },
+      "files": {},
+      "stdout": "POST <server>/webhooks/refuse?data.id=ORD01&type=order\naction: order.updated\nHTTP 401\n{\"detail\":\"no\"}\n",
+      "stderr": "",
+      "exit_code": 1,
+      "received": [
+        {
+          "method": "POST",
+          "target": "/webhooks/refuse?data.id=ORD01&type=order",
+          "body": "{\"action\": \"order.updated\", \"api_version\": \"v1\", \"application_id\": \"2000000002\", \"data\": {\"id\": \"ORD01\"}, \"live_mode\": false, \"type\": \"order\", \"user_id\": \"1000000001\"}",
+          "content_type": "application/json",
+          "uuid": true,
+          "verified": true
+        }
+      ]
+    },
+    {
+      "name": "moved",
+      "args": [
+        "--url",
+        "<server>/webhooks/moved",
+        "--order-id",
+        "ORD01"
+      ],
+      "env": {
+        "MERCADOPAGO_WEBHOOK_SECRET": "mp-cli-fixture"
+      },
+      "files": {},
+      "stdout": "POST <server>/webhooks/moved?data.id=ORD01&type=order\naction: order.updated\nHTTP 307\n\n",
+      "stderr": "",
+      "exit_code": 1,
+      "received": [
+        {
+          "method": "POST",
+          "target": "/webhooks/moved?data.id=ORD01&type=order",
+          "body": "{\"action\": \"order.updated\", \"api_version\": \"v1\", \"application_id\": \"2000000002\", \"data\": {\"id\": \"ORD01\"}, \"live_mode\": false, \"type\": \"order\", \"user_id\": \"1000000001\"}",
+          "content_type": "application/json",
+          "uuid": true,
+          "verified": true
+        }
+      ]
+    },
+    {
+      "name": "no_secret",
+      "args": [
+        "--order-id",
+        "ORD01"
+      ],
+      "env": {},
+      "files": {},
+      "stdout": "",
+      "stderr": "error: environment variable MERCADOPAGO_WEBHOOK_SECRET is not set or empty; export the secret the service verifies with, or pass --secret-file\n",
+      "exit_code": 2,
+      "received": []
+    },
+    {
+      "name": "empty_secret",
+      "args": [
+        "--order-id",
+        "ORD01"
+      ],
+      "env": {
+        "MERCADOPAGO_WEBHOOK_SECRET": ""
+      },
+      "files": {},
+      "stdout": "",
+      "stderr": "error: environment variable MERCADOPAGO_WEBHOOK_SECRET is not set or empty; export the secret the service verifies with, or pass --secret-file\n",
+      "exit_code": 2,
+      "received": []
+    },
+    {
+      "name": "empty_file",
+      "args": [
+        "--order-id",
+        "ORD01",
+        "--secret-file",
+        "secret"
+      ],
+      "env": {},
+      "files": {
+        "secret": "\n"
+      },
+      "stdout": "",
+      "stderr": "error: --secret-file secret is empty\n",
+      "exit_code": 2,
+      "received": []
+    },
+    {
+      "name": "no_order",
+      "args": [],
+      "env": {
+        "MERCADOPAGO_WEBHOOK_SECRET": "mp-cli-fixture"
+      },
+      "files": {},
+      "stdout": "",
+      "stderr": "error: pass --order-id (or --order-json)\n",
+      "exit_code": 2,
+      "received": []
+    },
+    {
+      "name": "order_without_id",
+      "args": [
+        "--order-json",
+        "order.json"
+      ],
+      "env": {
+        "MERCADOPAGO_WEBHOOK_SECRET": "mp-cli-fixture"
+      },
+      "files": {
+        "order.json": "{}"
+      },
+      "stdout": "",
+      "stderr": "error: A delivery needs an order with a non-empty string 'id'.\n",
+      "exit_code": 2,
+      "received": []
+    },
+    {
+      "name": "order_not_object",
+      "args": [
+        "--order-json",
+        "order.json"
+      ],
+      "env": {
+        "MERCADOPAGO_WEBHOOK_SECRET": "mp-cli-fixture"
+      },
+      "files": {
+        "order.json": "[]"
+      },
+      "stdout": "",
+      "stderr": "error: --order-json must hold a JSON object\n",
+      "exit_code": 2,
+      "received": []
+    },
+    {
+      "name": "transition_alone",
+      "args": [
+        "--order-id",
+        "ORD01",
+        "--transition",
+        "pay"
+      ],
+      "env": {
+        "MERCADOPAGO_WEBHOOK_SECRET": "mp-cli-fixture"
+      },
+      "files": {},
+      "stdout": "",
+      "stderr": "error: --transition needs --fake-api\n",
+      "exit_code": 2,
+      "received": []
+    },
+    {
+      "name": "missing_file",
+      "args": [
+        "--order-id",
+        "ORD01",
+        "--secret-file",
+        "absent"
+      ],
+      "env": {},
+      "files": {},
+      "stdout": "",
+      "stderr": "error: cannot read --secret-file absent: [Errno 2] No such file or directory: 'absent'\n",
+      "exit_code": 2,
+      "received": []
+    },
+    {
+      "name": "missing_order",
+      "args": [
+        "--order-json",
+        "absent"
+      ],
+      "env": {
+        "MERCADOPAGO_WEBHOOK_SECRET": "mp-cli-fixture"
+      },
+      "files": {},
+      "stdout": "",
+      "stderr": "error: cannot read --order-json absent: [Errno 2] No such file or directory: 'absent'\n",
+      "exit_code": 2,
+      "received": []
+    },
+    {
+      "name": "broken_order",
+      "args": [
+        "--order-json",
+        "order.json"
+      ],
+      "env": {
+        "MERCADOPAGO_WEBHOOK_SECRET": "mp-cli-fixture"
+      },
+      "files": {
+        "order.json": "{"
+      },
+      "stdout": "",
+      "stderr": "error: cannot read --order-json order.json: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)\n",
+      "exit_code": 2,
+      "received": []
+    },
+    {
+      "name": "unreachable",
+      "args": [
+        "--url",
+        "http://127.0.0.1:<closed>/x",
+        "--order-id",
+        "ORD01"
+      ],
+      "env": {
+        "MERCADOPAGO_WEBHOOK_SECRET": "mp-cli-fixture"
+      },
+      "files": {},
+      "stdout": "POST http://127.0.0.1:<closed>/x?data.id=ORD01&type=order\naction: order.updated\n",
+      "stderr": "error: could not reach http://127.0.0.1:<closed>/x: [Errno 111] Connection refused\n",
+      "exit_code": 1,
+      "received": []
+    },
+    {
+      "name": "secret_option",
+      "args": [
+        "--secret",
+        "x"
+      ],
+      "env": {},
+      "files": {},
+      "stdout": "                                                                                \n Usage: tempest mercado-pago simulate-webhook [OPTIONS]                         \n                                                                                \n Sign a Mercado Pago delivery and post it to a webhook route.                   \n                                                                                \n Raises:                                                                        \n typer.Exit: Exit code 2 for a usage error, 1 when the route answers            \n     anything but 2xx or cannot be reached.                                     \n                                                                                \n╭─ Options ────────────────────────────────────────────────────────────────────╮\n│ --url                               <str>               The service's        │\n│                                                         webhook route.       │\n│                                                         [default:            │\n│                                                         http://127.0.0.1:80… │\n│ --secret-env                        <str>               Environment variable │\n│                                                         holding the webhook  │\n│                                                         secret.              │\n│                                                         [default:            │\n│                                                         MERCADOPAGO_WEBHOOK… │\n│ --secret-file                       <path>              File holding the     │\n│                                                         webhook secret; wins │\n│                                                         over --secret-env.   │\n│ --order-id                          <str>               The order id (ORD…); │\n│                                                         with --fake-api,     │\n│                                                         also the             │\n│                                                         external_reference   │\n│                                                         the service sent on  │\n│                                                         create.              │\n│ --action                            <str>               The body's action.   │\n│                                                         Omitted:             │\n│                                                         order.<status> of    │\n│                                                         the order, or        │\n│                                                         order.updated when   │\n│                                                         only the id is       │\n│                                                         known.               │\n│ --order-json                        <path>              File holding the     │\n│                                                         order as JSON.       │\n│ --fake-api                          <str>               Base URL of a        │\n│                                                         running 'tempest     │\n│                                                         mercado-pago         │\n│                                                         fake-api'.           │\n│ --transition                        <str>               Apply                │\n│                                                         pay/expire/fail/can… │\n│                                                         on --fake-api first. │\n│ --amount-cents                      <int range> [x>=1]  Amount of a partial  │\n│                                                         refund transition.   │\n│ --live-mode       --no-live-mode                        The body's           │\n│                                                         live_mode.           │\n│                                                         [default:            │\n│                                                         no-live-mode]        │\n│ --help                                                  Show this message    │\n│                                                         and exit.            │\n╰──────────────────────────────────────────────────────────────────────────────╯\n",
+      "stderr": "\n\nError: No such option: --secret (Possible options: --secret-env, --secret-file)\n",
+      "exit_code": 2,
+      "received": []
+    },
+    {
+      "name": "zero_amount",
+      "args": [
+        "--order-id",
+        "ORD01",
+        "--amount-cents",
+        "0"
+      ],
+      "env": {
+        "MERCADOPAGO_WEBHOOK_SECRET": "mp-cli-fixture"
+      },
+      "files": {},
+      "stdout": "                                                                                \n Usage: tempest mercado-pago simulate-webhook [OPTIONS]                         \n                                                                                \n Sign a Mercado Pago delivery and post it to a webhook route.                   \n                                                                                \n Raises:                                                                        \n typer.Exit: Exit code 2 for a usage error, 1 when the route answers            \n     anything but 2xx or cannot be reached.                                     \n                                                                                \n╭─ Options ────────────────────────────────────────────────────────────────────╮\n│ --url                               <str>               The service's        │\n│                                                         webhook route.       │\n│                                                         [default:            │\n│                                                         http://127.0.0.1:80… │\n│ --secret-env                        <str>               Environment variable │\n│                                                         holding the webhook  │\n│                                                         secret.              │\n│                                                         [default:            │\n│                                                         MERCADOPAGO_WEBHOOK… │\n│ --secret-file                       <path>              File holding the     │\n│                                                         webhook secret; wins │\n│                                                         over --secret-env.   │\n│ --order-id                          <str>               The order id (ORD…); │\n│                                                         with --fake-api,     │\n│                                                         also the             │\n│                                                         external_reference   │\n│                                                         the service sent on  │\n│                                                         create.              │\n│ --action                            <str>               The body's action.   │\n│                                                         Omitted:             │\n│                                                         order.<status> of    │\n│                                                         the order, or        │\n│                                                         order.updated when   │\n│                                                         only the id is       │\n│                                                         known.               │\n│ --order-json                        <path>              File holding the     │\n│                                                         order as JSON.       │\n│ --fake-api                          <str>               Base URL of a        │\n│                                                         running 'tempest     │\n│                                                         mercado-pago         │\n│                                                         fake-api'.           │\n│ --transition                        <str>               Apply                │\n│                                                         pay/expire/fail/can… │\n│                                                         on --fake-api first. │\n│ --amount-cents                      <int range> [x>=1]  Amount of a partial  │\n│                                                         refund transition.   │\n│ --live-mode       --no-live-mode                        The body's           │\n│                                                         live_mode.           │\n│                                                         [default:            │\n│                                                         no-live-mode]        │\n│ --help                                                  Show this message    │\n│                                                         and exit.            │\n╰──────────────────────────────────────────────────────────────────────────────╯\n",
+      "stderr": "\n\nError: Invalid value for '--amount-cents': 0 is not in the range x>=1.\n",
+      "exit_code": 2,
+      "received": []
+    }
+  ]
+}

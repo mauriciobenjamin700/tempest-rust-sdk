@@ -598,6 +598,7 @@ macro_rules! wire_model {
 
 /// Declare the unions of a provider's document: an enum with one variant per
 /// member, `Variant(Type) = "label in an error location"`.
+#[cfg(any(feature = "openpix", test))]
 macro_rules! wire_union {
     ($(
         $(#[$meta:meta])*
@@ -660,8 +661,10 @@ macro_rules! wire_union {
     )+};
 }
 
+#[cfg(feature = "openpix")]
+pub(crate) use wire_union;
 pub(crate) use {
-    wire_model, wire_read, wire_serde, wire_setter, wire_setters, wire_spec, wire_type, wire_union,
+    wire_model, wire_read, wire_serde, wire_setter, wire_setters, wire_spec, wire_type,
 };
 
 #[cfg(test)]

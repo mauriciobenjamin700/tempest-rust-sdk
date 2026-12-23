@@ -6438,3 +6438,100 @@ aceita), comparadas byte a byte, e 686 tipos lidos e escritos, inclusive os erro
 chamadas são refeitas contra um servidor que só responde `503`, contando os envios. `openpix.json`
 (`scripts/python_openpix_fixtures.py`): o resto. Entram no `check_features.sh` `openpix,api` e
 `openpix,settings`. Os adapters ficam para a D136.
+
+## D135 — `integrations.payment.mercado_pago` (2026-12-22)
+
+**Contexto.** No Python o módulo tem uma metade gerada do OpenAPI e uma escrita
+à mão: dinheiro, tópicos, host e a assinatura do webhook, que a especificação
+não descreve. A assinatura não cobre o corpo: cobre `data.id`, `x-request-id` e
+`ts`.
+
+**Decisão.**
+
+- **Feature própria, `mercado-pago = ["http"]`**, sem extra equivalente no
+  Python: os tipos gerados não podem pesar em quem só usa `http`. O extrator
+  pede também `api`.
+- **Verificador próprio, não o `t=,v1=` compartilhado** (D122): aqui se assina
+  um manifesto e não o corpo, há várias versões de hash e o `ts` vem em segundos
+  ou milissegundos. O HMAC e a comparação em tempo constante são os do crate.
+- **`SignedIds { data_id, request_id }`** no lugar de dois `&str`: trocados,
+  eles só apareceriam como assinatura que nunca confere.
+- **`tolerance_seconds: Option<f64>`**: só `None` desliga a janela. `0.0` é a
+  janela mais apertada, como no Python; na Stripe, `0` desliga.
+- **`make_mercado_pago_webhook_dependency`** é `MercadoPagoWebhookVerification`
+  mais o extrator (D15). Segredo vazio não falha na montagem: recusa toda
+  entrega, como no Python.
+- **A assinatura é conferida antes de ler o corpo**, como no Python.
+- **`to_cents` aceita float** por `MercadoPagoAmount`, ao contrário de
+  `to_minor_units`: a API declara dinheiro como `number`. As mensagens de erro
+  são as do Python.
+
+**Bugs do Python v1.0.0, corrigidos aqui e gravados na fixture (`differs`).**
+
+- O manifesto é ambíguo. Com uma entrega capturada, sem o segredo e dentro da
+  janela, `data.id=<id>;request-id:<rid>` sem o cabeçalho `x-request-id` dá o
+  mesmo manifesto, e a rota recebe um `data_id` que ninguém assinou. O mesmo com
+  `K` (U+212A), que em minúscula é `k`. O alcance é pequeno: o id não existe na
+  API, mas fura uma deduplicação por `data_id`. Aqui, `data.id` com `;` ou fora
+  do ASCII é recusado.
+- Segredo só com espaços verifica. Aqui é recusado como o vazio.
+- `ts` `²` dá `ValueError` e `ts` com centenas de dígitos dá `OverflowError`
+  (ou `ValueError`), um 500. Só acontece com assinatura válida. Aqui é recusa.
+- `to_cents` arredonda depois do 28º dígito significativo.
+
+**Divergências conscientes.** Corpo que só o `json.loads` lê (BOM, UTF-16, mais
+de 128 níveis) chega com `payload` vazio e o tópico da query. `to_cents` não
+aceita `1_000` nem valor acima de `i64`. `sign_manifest` com segredo em branco é
+erro. `ts` e versão só aceitam dígito ASCII. `Debug` não mostra segredo, hash,
+payload nem corpo.
+
+**Cliente gerado.**
+
+- **`Debug` esconde dado de cartão e dado pessoal, não só token**: 201 campos
+  de `schemas/`, contra só credenciais na primeira versão da entrada
+  `mercado_pago` de `providers.py`. Entram número, validade, primeiros e
+  últimos dígitos, portador, conta bancária, documento, nome, email, telefone,
+  endereço, IP, links que abrem sem login, o digest do webhook e todo objeto sem
+  schema (`metadata`, `payouts`, `documentation`). Ficam visíveis os endereços
+  de loja, `description`, `external_reference` e o QR Code do Pix.
+- **Os `...Params` também vazavam** (`email`, `payer_email`, `bin`). O `Debug`
+  que lista só o nome dos argumentos está na base comum (D134).
+- **`DEFAULT_BASE_URL` vem do gerador**; `environment.rs` saiu.
+- **O que pode ser aplicado duas vezes sai uma vez** (divergência consciente;
+  mecanismo da D134). As 60 escritas foram revistas uma a uma em
+  `scripts/payment_codegen/writes.py`: 34 saem uma vez, 8 se repetem com a
+  mesma `X-Idempotency-Key` (`create_advanced_payment` e as de `orders`) e 18
+  mudam estado ou só leem. O Python repete todas até três vezes, inclusive
+  `create_payout` depois de um timeout.
+  - `update_subscription` saiu das repetíveis: o corpo aceita `card_token_id`,
+    que vale uma vez.
+  - `create_point_payment_intent` documenta `X-Idempotency-Key`, mas o cliente
+    Python não o expõe: uma vez.
+  - A repetição com a mesma chave só foi medida no `create_order`; nas outras
+    sete, vale o cabeçalho exigido pela especificação.
+  - `check_repetitions` fixa a lista das 34 e o número de envios de cada
+    chamada gravada.
+- **Bug do Python: onze rotas com `//`**, em que o `httpx` perde o primeiro
+  segmento. Entre elas, `create_disbursement_refund` e
+  `cancel_payout_transaction`. Aqui sai a rota documentada; o contrato fixa a
+  lista.
+
+**CLI.** `simulate-webhook` completo, inclusive `--fake-api` e `--transition`,
+que só precisam de um servidor com as rotas `/_fake`. A montagem da entrega
+(`build_mercado_pago_delivery`) é privada em `cli/mercado_pago.rs`: a fatia 3 a
+move para `testing::fakes`. Como no Python, não há `--secret`, e o segredo não
+aparece em mensagem nenhuma. Divergências: segredo só com espaços é erro de uso;
+o id e a transição vão escapados na rota de controle; `fake-api` fora do ar é
+`error: could not reach ...` com saída `1`, e não um traceback.
+
+**Conexão derrubada sem resposta** (`Transport`): o `HttpClient` do Rust não
+repete, o Python repete. Fica assim por decisão; a `docs/http-client.md`, que
+dizia que nenhum dos dois repete, foi corrigida.
+
+**Consequências.** Contratos `mercado_pago_client.json` (269 chamadas, 305
+tipos), `mercado_pago_retry.json` e `cli_mercado_pago.json`, além de
+`mercado_pago.json`
+(`scripts/python_mercado_pago_fixtures.py`). O gravador entrega por
+`httpx.ASGITransport`: o `TestClient` recodifica cabeçalho não ASCII em UTF-8 e
+esconderia o caso. O mixin `MercadoPagoSettings` já batia com o Python e não
+mudou; um teste fixa que os dois `DEFAULT_BASE_URL` são iguais.

@@ -145,6 +145,12 @@ desligado (`rpassword`, como o `getpass` do Python — fora de um terminal,
 lê pelo stdin com o mesmo aviso) e passa pela mesma política de senha do
 login (`AUTH_PASSWORD_*`). `deactivate` revoga os refresh tokens ativos.
 
+## Mercado Pago
+
+Com `mercado-pago`, `tempest mercado-pago simulate-webhook` assina uma entrega
+e a manda para o serviço local. Veja
+[Mercado Pago](mercado-pago.md#7-simular-uma-entrega).
+
 ## O binário do serviço
 
 O `src/bin/tempest.rs` gerado é este builder. Cada método liga um pedaço:
@@ -200,6 +206,7 @@ assert_eq!(String::from_utf8(out).unwrap(), "olá\n");
   `openapi`, `serve`, `routes`, `shell`.
 - `user set-password`, `mfa-reset`, `--set`, `--require-mfa`,
   `--audit-model`; `generate --src` / `--standard`.
+- `mercado-pago fake-api`: espera a API de Orders simulada.
 - `--settings` / `--model` / `--import`: no Rust, o binário do serviço
   registra os tipos.
 
