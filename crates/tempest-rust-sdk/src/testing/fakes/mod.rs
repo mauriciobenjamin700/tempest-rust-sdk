@@ -12,7 +12,8 @@
 //!   `FakePushDispatcher`, `FakeObjectStorageClient`, `FakeApifyClient`,
 //!   `FakeGmapsScraperClient`, [`FakeTextBackend`],
 //!   [`FakeToolStreamingBackend`], [`FakeStructuredBackend`],
-//!   [`FakeModerationBackend`], `FakeWebSearchBackend`;
+//!   [`FakeModerationBackend`], `FakeWebSearchBackend`, [`FakePixProvider`],
+//!   [`FakeCardProvider`], [`FakePayoutProvider`];
 //! - where the crate takes a concrete client, the fake hands out the **real**
 //!   client, answered in process: `FakeZapClient::client`,
 //!   `FakeRevenueCatClient::client`, `FakeLinkedInClient::client`,
@@ -39,6 +40,7 @@ mod http;
 #[cfg(feature = "http")]
 mod linkedin;
 mod moderation;
+mod payment;
 #[cfg(feature = "webpush")]
 mod push;
 #[cfg(feature = "http")]
@@ -68,6 +70,7 @@ pub use http::FakeHttpFailure;
 #[cfg(feature = "http")]
 pub use linkedin::{FakeLinkedInClient, PublishedLinkedInPost, UploadedLinkedInImage};
 pub use moderation::FakeModerationBackend;
+pub use payment::{FakeCardProvider, FakePayoutProvider, FakePixProvider, FakePixWebhookEvent};
 #[cfg(feature = "webpush")]
 pub use push::{FakePushDispatcher, SentPush};
 #[cfg(feature = "http")]

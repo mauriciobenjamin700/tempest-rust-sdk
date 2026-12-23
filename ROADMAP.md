@@ -248,7 +248,11 @@ mais dinheiro, eventos e webhook. `integrations::payment::mercado_pago` (D135), 
 `mercado-pago`: `MercadoPagoClient` com as 132 operações, do mesmo gerador, e o comando
 `tempest mercado-pago simulate-webhook`.
 
-**Falta na 0.9:** os adapters de pagamento, os fakes deles e o
+Os adapters da OpenPix no contrato comum (D136: `OpenPixPixProvider`,
+`OpenPixPayoutProvider`) e os fakes `FakePixProvider`, `FakeCardProvider` e
+`FakePayoutProvider`.
+
+**Falta na 0.9:** o adapter e o fake do Mercado Pago e o
 `tempest mercado-pago fake-api`.
 
 **Em 22/12/2026:** os fakes de `testing` (D125) para apify, e-mail, geo, Google

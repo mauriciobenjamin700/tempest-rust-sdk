@@ -129,6 +129,8 @@ from python_text_fixtures import record_text, write_unicode_tables
 from python_reviews_fixtures import record_reviews
 from python_revenuecat_fixtures import record_revenuecat
 from python_openpix_fixtures import record_openpix
+from python_payment_adapters_openpix_fixtures import record_payment_adapters_openpix
+from python_payment_fakes_fixtures import record_payment_fakes
 from python_payment_client_fixtures import write_payment_client
 from python_payment_fixtures import record_payment
 from python_mercado_pago_fixtures import record_mercado_pago
@@ -458,6 +460,8 @@ def main() -> None:
         ("openpix.json", record_openpix),
         ("mercado_pago.json", record_mercado_pago),
         ("mercado_pago_retry.json", record_mercado_pago_retry),
+        ("payment_adapters_openpix.json", record_payment_adapters_openpix),
+        ("payment_fakes.json", record_payment_fakes),
         ("zap.json", record_zap),
         ("zap_inbox.json", record_zap_inbox),
         ("zap_stream.json", record_zap_stream),

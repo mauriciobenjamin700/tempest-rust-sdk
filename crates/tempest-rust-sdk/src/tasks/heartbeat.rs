@@ -9,12 +9,12 @@ use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 use std::time::Duration;
 
-use chrono::{DateTime, NaiveDate, NaiveDateTime, TimeDelta, Utc};
+use chrono::{DateTime, TimeDelta, Utc};
 use tokio::task::JoinHandle;
 
 use super::cron::seconds_between;
 use super::error::TaskQueueError;
-use crate::python::{repr_float, strip};
+use crate::python::{parse_isoformat, repr_float, strip};
 
 /// Task name of the scheduler heartbeat schedule: `HEARTBEAT_TASK_NAME`.
 /// Never sent: the schedule is cancelled each time it fires.
@@ -78,38 +78,12 @@ pub fn write_heartbeat(path: &Path, now: Option<DateTime<Utc>>) -> std::io::Resu
     written
 }
 
-/// Python's `datetime.fromisoformat` for the shapes a heartbeat holds:
-/// date, `T` or space, time with optional fraction, optional `Z` or
-/// `±HH:MM`. A naive time is UTC.
-fn parse_iso(text: &str) -> Option<DateTime<Utc>> {
-    let normalized: String = text.replace('Z', "+00:00");
-    if let Ok(aware) = DateTime::parse_from_str(&normalized, "%Y-%m-%dT%H:%M:%S%.f%:z")
-        .or_else(|_| DateTime::parse_from_str(&normalized, "%Y-%m-%d %H:%M:%S%.f%:z"))
-    {
-        return Some(aware.with_timezone(&Utc));
-    }
-    for format in [
-        "%Y-%m-%dT%H:%M:%S%.f",
-        "%Y-%m-%d %H:%M:%S%.f",
-        "%Y-%m-%dT%H:%M",
-        "%Y-%m-%d %H:%M",
-    ] {
-        if let Ok(naive) = NaiveDateTime::parse_from_str(&normalized, format) {
-            return Some(naive.and_utc());
-        }
-    }
-    NaiveDate::parse_from_str(&normalized, "%Y-%m-%d")
-        .ok()
-        .and_then(|date| date.and_hms_opt(0, 0, 0))
-        .map(|naive| naive.and_utc())
-}
-
 /// The instant a heartbeat file holds: Python's `read_heartbeat`. `None`
 /// when the file is missing, unreadable or holds no timestamp.
 #[must_use]
 pub fn read_heartbeat(path: &Path) -> Option<DateTime<Utc>> {
     let raw: String = std::fs::read_to_string(path).ok()?;
-    parse_iso(strip(&raw))
+    parse_isoformat(strip(&raw))
 }
 
 /// Seconds since the heartbeat in `path` was written, from the timestamp

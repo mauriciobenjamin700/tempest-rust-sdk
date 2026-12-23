@@ -593,10 +593,96 @@ pub(crate) fn parse_uuid(text: &str) -> Option<uuid::Uuid> {
         .map(uuid::Uuid::from_u128)
 }
 
+/// Python's `datetime.fromisoformat` for the shapes a machine writes:
+/// date, `T` or space, time with optional fraction, optional `Z` or
+/// `±HH:MM`. A naive time is UTC.
+#[cfg(any(feature = "tasks", feature = "openpix"))]
+pub(crate) fn parse_isoformat(text: &str) -> Option<chrono::DateTime<chrono::Utc>> {
+    use chrono::{DateTime, NaiveDate, NaiveDateTime, Utc};
+
+    let normalized: String = text.replace('Z', "+00:00");
+    if let Ok(aware) = DateTime::parse_from_str(&normalized, "%Y-%m-%dT%H:%M:%S%.f%:z")
+        .or_else(|_| DateTime::parse_from_str(&normalized, "%Y-%m-%d %H:%M:%S%.f%:z"))
+    {
+        return Some(aware.with_timezone(&Utc));
+    }
+    for format in [
+        "%Y-%m-%dT%H:%M:%S%.f",
+        "%Y-%m-%d %H:%M:%S%.f",
+        "%Y-%m-%dT%H:%M",
+        "%Y-%m-%d %H:%M",
+    ] {
+        if let Ok(naive) = NaiveDateTime::parse_from_str(&normalized, format) {
+            return Some(naive.and_utc());
+        }
+    }
+    NaiveDate::parse_from_str(&normalized, "%Y-%m-%d")
+        .ok()
+        .and_then(|date| date.and_hms_opt(0, 0, 0))
+        .map(|naive| naive.and_utc())
+}
+
+/// Python's `json.loads(body)`, which also reads half of a surrogate pair.
+///
+/// A comment cut in the middle of an emoji carries a lone `\ud83d`. Python
+/// keeps the lone surrogate, which a Rust string cannot hold, and
+/// `serde_json` refuses the whole document. When the parse fails, each
+/// `\ud800` to `\udfff` escape without its other half is read as U+FFFD, the
+/// replacement character; everything else arrives as it was sent.
+#[cfg(any(feature = "openpix", feature = "mercado-pago"))]
+pub(crate) fn loads(body: &[u8]) -> Result<Value, serde_json::Error> {
+    serde_json::from_slice(body).or_else(|error| match replace_lone_surrogates(body) {
+        Some(repaired) => serde_json::from_slice(&repaired),
+        None => Err(error),
+    })
+}
+
+/// `body` with every unpaired surrogate escape turned into `\ufffd`, or
+/// `None` when it has none.
+#[cfg(any(feature = "openpix", feature = "mercado-pago"))]
+fn replace_lone_surrogates(body: &[u8]) -> Option<Vec<u8>> {
+    let mut repaired: Vec<u8> = Vec::with_capacity(body.len());
+    let mut replaced: bool = false;
+    let mut rest: &[u8] = body;
+    while let Some(&byte) = rest.first() {
+        let taken: usize = match utf16_escape(rest) {
+            Some(0xD800..=0xDBFF)
+                if matches!(rest.get(6..).and_then(utf16_escape), Some(0xDC00..=0xDFFF)) =>
+            {
+                12
+            }
+            Some(0xD800..=0xDFFF) => {
+                repaired.extend_from_slice(b"\\ufffd");
+                replaced = true;
+                rest = &rest[6..];
+                continue;
+            }
+            Some(_) => 6,
+            None if byte == b'\\' => rest.len().min(2),
+            None => 1,
+        };
+        repaired.extend_from_slice(&rest[..taken]);
+        rest = &rest[taken..];
+    }
+    replaced.then_some(repaired)
+}
+
+/// The code unit of the `\uXXXX` escape `text` starts with.
+#[cfg(any(feature = "openpix", feature = "mercado-pago"))]
+fn utf16_escape(text: &[u8]) -> Option<u16> {
+    let digits: &[u8] = text.strip_prefix(b"\\u")?.get(..4)?;
+    digits.iter().try_fold(0, |unit: u16, digit| {
+        let digit: u32 = char::from(*digit).to_digit(16)?;
+        Some(unit << 4 | u16::try_from(digit).ok()?)
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use serde_json::json;
 
+    #[cfg(any(feature = "openpix", feature = "mercado-pago"))]
+    use super::loads;
     #[cfg(all(feature = "auth", feature = "api", feature = "http"))]
     use super::parse_uuid;
     #[cfg(any(feature = "oidc", feature = "firebase"))]
@@ -672,6 +758,49 @@ mod tests {
             dumps(&json!({"a": [1, 1e-05, null, true], "b": "ç\n"})),
             r#"{"a": [1, 1e-05, null, true], "b": "ç\n"}"#
         );
+    }
+
+    #[cfg(any(feature = "openpix", feature = "mercado-pago"))]
+    #[test]
+    fn half_a_surrogate_pair_is_read_as_the_replacement_character() {
+        for (body, expected) in [
+            (r#"{"a": "cut \ud83d"}"#, json!({"a": "cut \u{fffd}"})),
+            (r#"{"a": "\ude00 cut"}"#, json!({"a": "\u{fffd} cut"})),
+            (r#""\uD83D\ud83d\ude00""#, json!("\u{fffd}\u{1f600}")),
+            (r#""\ude00\ud83d""#, json!("\u{fffd}\u{fffd}")),
+            (r#""\ud83d\u0041""#, json!("\u{fffd}A")),
+            (r#""\ud83d\n""#, json!("\u{fffd}\n")),
+            (r#""\\ud83d \ud83d""#, json!("\\ud83d \u{fffd}")),
+            (r#""\\\ud83d""#, json!("\\\u{fffd}")),
+            (r#"{"\ud83d": "é \u00e9"}"#, json!({"\u{fffd}": "é é"})),
+        ] {
+            assert!(serde_json::from_str::<serde_json::Value>(body).is_err());
+            assert_eq!(loads(body.as_bytes()).ok(), Some(expected), "{body}");
+        }
+    }
+
+    #[cfg(any(feature = "openpix", feature = "mercado-pago"))]
+    #[test]
+    fn a_body_without_half_a_pair_is_left_alone() {
+        for body in [r#""\ud83d\ude00""#, r#""\\ud83d""#, r#""\\\\ud83d""#, "1"] {
+            assert_eq!(super::replace_lone_surrogates(body.as_bytes()), None);
+            assert_eq!(
+                loads(body.as_bytes()).ok(),
+                serde_json::from_str(body).ok(),
+                "{body}"
+            );
+        }
+        for body in [
+            "",
+            "{",
+            r#""\ud83""#,
+            r#""\ud83d"#,
+            r#""\ud83d\"#,
+            "\"\\",
+            "\\u",
+        ] {
+            assert!(loads(body.as_bytes()).is_err(), "{body}");
+        }
     }
 
     #[test]

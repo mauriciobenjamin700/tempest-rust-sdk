@@ -17,7 +17,7 @@ use crate::encoding::decode_base64_validated;
 use crate::exceptions::{AppError, UnauthorizedException, missing_extension};
 #[cfg(feature = "api")]
 use crate::python::latin1;
-use crate::python::str_value;
+use crate::python::{loads, str_value};
 use crate::webhooks::{
     RsaWebhookAlgorithm, RsaWebhookSignatureVerifier, RsaWebhookSignatureVerifierOptions,
     WebhookConfigError,
@@ -110,9 +110,15 @@ pub fn webhook_verifier(
 /// at `None`. A body that is not a JSON object gives an empty payload: it
 /// verified, so it came from `OpenPix`, and refusing it would discard a
 /// delivery the provider considers sent.
+///
+/// Half of an emoji, left by a text the provider cut, is read as U+FFFD.
+/// [`body`](OpenPixWebhookEvent::body) keeps the bytes as they came.
 #[must_use]
 pub fn parse_event(body: &[u8]) -> OpenPixWebhookEvent {
-    let payload: Map<String, Value> = serde_json::from_slice(body).unwrap_or_default();
+    let payload: Map<String, Value> = match loads(body) {
+        Ok(Value::Object(payload)) => payload,
+        _ => Map::new(),
+    };
     let event_name: String = payload
         .get("event")
         .filter(|event| !event.is_null())

@@ -76,7 +76,7 @@ assert_eq!(cents_to_reais(1990).unwrap().to_string(), "19.90");
 | Variant | What happened |
 | --- | --- |
 | `InvalidPathSegment`, `InvalidBody` | nothing was sent |
-| `Status` | OpenPix answered outside `2xx`; a `4xx` is a refusal |
+| `Status` | OpenPix answered outside `2xx`; a `4xx` is a refusal, with the exceptions of a [payout](#6-pay-out) |
 | `Http` | there was no answer; the call **may have been applied** |
 | `UnexpectedBody` | OpenPix answered `2xx`, but the body is not the documented one |
 
@@ -154,6 +154,105 @@ If OpenPix rotates the key, pass the new one in `public_key_pem`. `decode_public
 converts the base64 text it publishes. A key that is not RSA fails when the verifier is
 built, not at the first delivery.
 
+## 5. Charge through the common contract
+
+`OpenPixPixProvider` puts OpenPix behind the `PixProvider` of the [Payments](payment.md)
+page. Your service receives a `PixCharge` and does not know who is on the other side:
+
+```rust
+use tempest_rust_sdk::http_client::{HttpClient, HttpClientOptions};
+use tempest_rust_sdk::integrations::payment::adapters::OpenPixPixProvider;
+use tempest_rust_sdk::integrations::payment::openpix::{OpenPixClient, OpenPixWebhookEvent};
+use tempest_rust_sdk::integrations::payment::{
+    PaymentError, PixProvider, PixWebhookProvider, confirm_pix_payment,
+};
+
+/// The only place that knows OpenPix.
+fn build_provider(http: HttpClient) -> OpenPixPixProvider {
+    OpenPixPixProvider::new(OpenPixClient::new(http))
+}
+
+/// The notice arrived: ask OpenPix before releasing the order.
+async fn settle(
+    provider: &OpenPixPixProvider,
+    event: &OpenPixWebhookEvent,
+    stored_charge_id: &str,
+) -> Result<bool, PaymentError> {
+    let notice = provider.parse_webhook(event)?;
+    if notice.charge.is_none() {
+        return Ok(false);
+    }
+    let confirmation =
+        confirm_pix_payment(provider, stored_charge_id, "order-1042", 1_990).await?;
+    Ok(confirmation.paid())
+}
+
+let provider = build_provider(HttpClient::new(HttpClientOptions::default()).unwrap());
+assert_eq!(provider.provider_name(), "openpix");
+# let _ = settle;
+```
+
+| At OpenPix | In the contract |
+| --- | --- |
+| `ACTIVE` | `Pending` |
+| `COMPLETED` | `Paid` |
+| `EXPIRED` | `Expired` |
+| anything else | `Unknown`, with its word in `provider_status` |
+
+- Creating sends `return_existing=true`: repeating a `reference` answers the same charge.
+- The payer is sent only with a name **and** a contact (`tax_id`, `email` or `phone`), because
+  OpenPix refuses less than that.
+- A refunded charge stays `Paid`: OpenPix has no refunded state. Ask `get_refunded_cents`.
+- Cancelling answers only the id: `reference` is empty and `amount_cents` is `0`.
+- A webhook whose Pix is worth less than the charge (discount taken off) arrives as `Unknown`,
+  not as `Paid`.
+
+### Refund
+
+The `refund_reference` becomes the refund's `correlationID`. Before sending, the adapter lists
+the refunds of the charge: when the reference is there, it answers that one. When sending
+fails, it lists again and finds the refund whose answer was lost.
+
+!!! warning "One reference per refund, one call at a time"
+    OpenPix does not document what it does with a repeated `correlationID`. Two calls **at the
+    same time** with one reference may refund twice: queue them. And do not use one reference
+    on two charges, because it is unique across the account.
+
+## 6. Pay out
+
+`OpenPixPayoutProvider` is what the wallet withdraws through. The transfer goes out **once**,
+whatever the `RetryPolicy`:
+
+```rust
+use tempest_rust_sdk::http_client::HttpClient;
+use tempest_rust_sdk::integrations::payment::adapters::OpenPixPayoutProvider;
+use tempest_rust_sdk::integrations::payment::{PayoutError, PayoutProvider, PayoutRequest};
+
+async fn pay(http: HttpClient, request: &PayoutRequest) -> &'static str {
+    match OpenPixPayoutProvider::new(http).transfer_to_pix_key(request).await {
+        Ok(_) => "sent, or on its way",
+        Err(PayoutError::Rejected(_)) => "not sent: give the balance back",
+        Err(PayoutError::Failed(_)) => "unknown: keep the debit and look it up",
+    }
+}
+# let _ = pay;
+```
+
+`Rejected` gives the money back to the balance, so it only appears when OpenPix certainly did
+not pay:
+
+| Answer | Result |
+| --- | --- |
+| `DENIED`, `FAILED` | `Rejected` |
+| `400` to `406`, `411`, `413` to `415`, `422`, `431` | `Rejected` |
+| the same, with a message about a repeated `correlationID` or an existing payment | `Failed` |
+| `408`, `409`, `425`, `429` and other `4xx` | `Failed` |
+| `5xx`, timeout, unreadable body | `Failed` |
+
+!!! danger "Doubt is not a refusal"
+    A `409` may be the payment itself, already accepted. Giving the balance back then pays
+    twice. On `Failed`, look the `correlation_id` up with `get_payment` before deciding.
+
 ## Different from Python
 
 - Optional arguments go in one struct per operation (`CreateChargeParams`).
@@ -163,10 +262,13 @@ built, not at the first delivery.
 - `upload_file` takes a `FilePart`, with a name and a type; Python sends everything as
   `application/octet-stream`.
 - An `event` that is `null` becomes `""`, not the text `"None"`.
-- `serde_json` does not read a body with half an emoji (a lone `"\ud83d"`): `payload` is
-  empty and `body` has the bytes.
+- Half an emoji (a lone `"\ud83d"`, in a text that was cut) becomes `U+FFFD`; `body` has the
+  original bytes.
 - Python sends every call up to three times, `create_payment` included. Here, what could be
   applied twice goes out once. A dropped connection is never retried.
+- `OpenPixPayoutProvider` takes any `HttpClient`, and keeps in doubt the `4xx` that Python
+  takes for a refusal.
+- The refund reference is compared without surrounding blanks, and a blank one is refused.
 - `Debug` hides credentials, personal data, accounts, Pix keys, payment codes and free text.
   The one of a `...Params` shows only the names of the arguments that were set.
 
@@ -175,5 +277,6 @@ built, not at the first delivery.
 - `OpenPixSettings` and `OpenPixClient` talk to the right environment.
 - Money is an `i64` in cents.
 - `Http` and `UnexpectedBody` call for a lookup before repeating.
+- `OpenPixPixProvider` and `OpenPixPayoutProvider` put OpenPix behind the common contract.
 - `OpenPixWebhookEvent` only exists once the signature was checked; read the charge again
   anyway.

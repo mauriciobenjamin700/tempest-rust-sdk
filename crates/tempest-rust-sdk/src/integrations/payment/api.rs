@@ -14,7 +14,7 @@ use crate::http_client::{
     FilePart, HttpClient, HttpClientError, HttpResponse, RequestBody, RequestOptions,
 };
 use crate::integrations::wire::{WireField, body_of, describe};
-use crate::python::{isoformat, quote, repr_float, repr_str};
+use crate::python::{isoformat, loads, quote, repr_float, repr_str};
 use crate::schemas::ValidateError;
 use crate::schemas::input::{FromInput, parse_input};
 
@@ -444,9 +444,7 @@ impl Answer {
         self,
         parse: impl FnOnce(Value) -> Result<T, ValidateError>,
     ) -> Result<T, PaymentClientError> {
-        let parsed: Result<T, String> = self
-            .response
-            .json::<Value>()
+        let parsed: Result<T, String> = loads(&self.response.content)
             .map_err(|error| error.to_string())
             .and_then(|body| parse(body).map_err(|error| describe(&error)));
         parsed.map_err(|reason| PaymentClientError::UnexpectedBody {

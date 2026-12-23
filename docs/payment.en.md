@@ -10,6 +10,8 @@ tempest-rust-sdk = { version = "0.2", features = ["api"] }
 ```
 
 The contract is in every build. Each provider comes with its own feature.
+OpenPix's is [`OpenPixPixProvider`](openpix.md#5-charge-through-the-common-contract); in tests,
+use [`FakePixProvider`](testing-fakes.md#payments).
 
 Your service depends on `PixProvider` and gets a `PixCharge` back. The
 provider's JSON never reaches your business rules, so changing providers does
@@ -200,7 +202,7 @@ verifier produces: an unverified body does not compile.
 - For international cards, see the [Stripe](stripe.md) page; the client, money
   and webhook of OpenPix are in [OpenPix](openpix.md) and Mercado Pago's in
   [Mercado Pago](mercado-pago.md).
-- The OpenPix and Mercado Pago adapters are not ported yet.
+- The Mercado Pago adapter is not ported yet.
 
 ## Recap
 

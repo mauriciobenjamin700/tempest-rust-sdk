@@ -24,6 +24,11 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
   extrator `MercadoPagoWebhookEvent`.
 - `tempest mercado-pago simulate-webhook` (features `cli` e `mercado-pago`):
   assina uma entrega e a manda para o serviço local.
+- `integrations::payment::adapters` (D136, feature `openpix`): `OpenPixPixProvider` (cobrança,
+  estorno e webhook pelo contrato `PixProvider`) e `OpenPixPayoutProvider` (saque da carteira).
+  Em `testing::fakes`, sem feature além de `testing`: `FakePixProvider`, `FakePixWebhookEvent`,
+  `FakeCardProvider` e `FakePayoutProvider`. Webhook ou resposta da OpenPix com metade de um
+  emoji (`"\ud83d"` sozinho) agora é lido, com `U+FFFD` no lugar.
 
 ## [0.2.0] — 2026-12-22
 

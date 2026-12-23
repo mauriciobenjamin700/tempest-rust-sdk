@@ -17,11 +17,15 @@
 //!   order is released.
 //!
 //! - **Providers**: `stripe`, behind `http`, and `openpix` and
-//!   `mercado_pago`, each behind the feature of its name.
+//!   `mercado_pago`, each behind the feature of its name. `adapters` puts
+//!   them behind the traits above, and `testing::fakes` has stand-ins for
+//!   tests.
 //!
 //! Every amount is an integer number of cents (`i64`). Always compiled; a
 //! provider lives behind the feature of its Python extra.
 
+#[cfg(feature = "openpix")]
+pub mod adapters;
 #[cfg(any(feature = "openpix", feature = "mercado-pago"))]
 mod api;
 mod card;
@@ -49,6 +53,8 @@ pub use charge::{
 };
 pub use error::PaymentError;
 pub use payout::{PayoutError, PayoutProvider, PayoutRequest, PayoutResult, PayoutStatusEnum};
+#[cfg(any(feature = "openpix", feature = "testing"))]
+pub(crate) use refund::check_refund;
 pub use refund::{PixRefund, PixRefundProvider, PixRefundStatusEnum};
 pub use routing::{
     BUCKETS, PixProviderRouter, PixProviderRouterConfigError, PixProviderRouterOptions,

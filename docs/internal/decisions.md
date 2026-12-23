@@ -6428,9 +6428,10 @@ texto do cabeçalho não serve como chave de deduplicação. Com cabeçalho repe
 Chaves de `dict[str, Any]` são aparadas como o Pydantic apara (`trim`), que **não** remove
 `\x1c`–`\x1f`; duas chaves que ficam iguais guardam a primeira posição e o último valor.
 
-**Limite conhecido.** O `serde_json` recusa um surrogate solto (`"\ud83d"`), que o Python aceita. Um
-comentário cortado no meio de um emoji deixa `payload` vazio e `event` em `None` no webhook, e vira
-`UnexpectedBody` numa resposta. `body` traz os bytes. Vale para toda a crate.
+**Limite conhecido.** O `serde_json` recusa um surrogate solto (`"\ud83d"`), que o Python aceita.
+No webhook e nas respostas da OpenPix, `python::loads` (D136) lê o corpo de novo com `U+FFFD` no
+lugar de cada metade sem par; `body` mantém os bytes. O Python guarda o surrogate. O resto da
+crate ainda recusa esse JSON.
 
 **Consequências.** `openpix_client.json` (`scripts/python_payment_client_fixtures.py`): as 125
 operações em 282 chamadas (só obrigatórios, tudo, cada forma de união e `null` em cada campo que
@@ -6535,3 +6536,72 @@ tipos), `mercado_pago_retry.json` e `cli_mercado_pago.json`, além de
 `httpx.ASGITransport`: o `TestClient` recodifica cabeçalho não ASCII em UTF-8 e
 esconderia o caso. O mixin `MercadoPagoSettings` já batia com o Python e não
 mudou; um teste fixa que os dois `DEFAULT_BASE_URL` são iguais.
+
+## D136 — `integrations.payment.adapters.openpix` e os fakes de pagamento (2026-12-22)
+
+**Contexto.** O contrato canônico (D121) e o cliente da OpenPix (D134) existiam sem ligação. O
+adapter decide o que é pago, estornado e recusado: um erro aqui libera pedido sem dinheiro ou
+paga um saque duas vezes. Os fakes substituem o adapter nos testes de quem usa o SDK.
+
+**Decisão.**
+
+- **Estado desconhecido é `Unknown`**, com a palavra da OpenPix em `provider_status`. Nunca
+  vira pago nem pendente.
+- **`2xx` sem `charge`, ou com valor ilegível, na criação é `Failed`**: a cobrança pode existir.
+  A criação manda `return_existing=true`, então repetir a mesma referência é seguro.
+- **`PayoutError::Rejected` só com prova de que não pagou**, porque é ele que devolve o saldo:
+  `DENIED`, `FAILED` e os status `400` a `406`, `411`, `413` a `415`, `422` e `431`. Se a mensagem
+  fala de `correlationID`, repetição ou "já", o resultado é `Failed`. Os casos olhados um a um:
+  - `408`: o pedido foi cortado, talvez depois de encaminhado → `Failed`;
+  - `409`: conflito de estado, que pode ser o próprio pagamento → `Failed`;
+  - `425`: recusado como possível repetição de algo já enviado → `Failed`;
+  - `429`: não documentado nessa rota, e não diz que nada foi feito → `Failed`;
+  - outros `4xx` e `5xx` → `Failed`.
+- **Estorno**: a lista é lida antes do envio e de novo quando ele falha. A garantia vem da lista,
+  porque a OpenPix não documenta o que faz com `correlationID` repetido. Duas chamadas
+  simultâneas com a mesma referência podem estornar duas vezes: está no rustdoc e no guia.
+- **Fakes sem feature própria**: dependem só do contrato, que compila sempre. O módulo
+  `testing::fakes` deixa de ser condicional.
+- **Suíte de conformidade única** (`tests/pix_conformance/`): o trait `Stage` dá o provedor, a mão
+  que move a cobrança, a contagem de estornos e a resposta perdida. Roda sobre o fake e sobre o
+  adapter contra um servidor em loopback.
+- **`python::loads`**: quando o `serde_json` recusa o corpo, troca cada escape `\ud800` a `\udfff`
+  sem par por `\ufffd` e lê de novo. Usado em `openpix::parse_event`, nas respostas do cliente
+  (`Answer::json`) e na mensagem de recusa do saque.
+
+**Bugs do Python v1.0.0.** Todos gravados em `deviations` das fixtures.
+
+- Todo `4xx` do pagamento vira recusa, inclusive `408`, `409`, `425`, `429` e "já existe": a
+  carteira devolve o saldo de um saque que pode ter saído.
+- A referência do estorno é enviada sem os espaços das pontas e comparada com eles: repetir
+  `" r-1 "` estorna duas vezes. Aqui é comparada sem eles.
+- Referência em branco é aceita. Aqui é `Invalid`, antes de qualquer pedido.
+- `CHARGE_COMPLETED` com Pix menor que a cobrança chega como paga, com o valor cheio. Aqui evento
+  e cobrança são `Unknown` (compara `pix.value` com `valueWithDiscount` ou `value`).
+- Quando o envio do estorno falha e a segunda lista também, sobe o erro da lista. Um `400` ali
+  parece recusa de um estorno que pode ter sido feito. Aqui sobe o primeiro erro.
+- Estorno respondido `REJECTED` na hora é somado em `refunded_cents`, e some na repetição. Aqui
+  não é somado.
+- O `FakePixProvider` cancela cobrança paga.
+
+**Divergências conscientes.**
+
+- `FakePixProvider::cancel_pix_charge` recusa cobrança paga, estornada ou contestada.
+- Id desconhecido no fake é `PaymentError::Status` 404, no lugar de `KeyError`.
+- `OpenPixPayoutProvider::new` aceita qualquer `HttpClient`: o Python exige um sem repetição, e
+  aqui `create_payment` já sai uma vez só (D134).
+- `expires_at` e `paid_at` são sempre UTC. Booleano em `value` é recusado; o Python lê `True`
+  como 1.
+- Para lista ou objeto em `value`, o fim da mensagem de erro difere: o do Python é texto interno
+  do `decimal`.
+
+**Fica visível a quem usa.** Depois do estorno total o fake diz `Refunded` e a OpenPix continua
+`Paid`; o cancelamento devolve a cobrança inteira no fake e só o id na OpenPix. O Python
+é igual; está no rustdoc e no guia.
+
+**Consequências.** `payment_adapters_openpix.json`
+(`scripts/python_payment_adapters_openpix_fixtures.py`) compara resultado e pedidos enviados;
+`payment_fakes.json` (`scripts/python_payment_fakes_fixtures.py`) compara os três fakes passo a
+passo. `testing,openpix` entra no `check_features.sh`. Não medido, porque a documentação não
+diz: o que a OpenPix responde a um `correlationID` de pagamento repetido, a `429` no pagamento e
+a estorno acima do saldo. O adapter não depende dessas respostas.
