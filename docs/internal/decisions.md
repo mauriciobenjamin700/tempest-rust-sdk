@@ -6605,3 +6605,100 @@ paga um saque duas vezes. Os fakes substituem o adapter nos testes de quem usa o
 passo. `testing,openpix` entra no `check_features.sh`. Não medido, porque a documentação não
 diz: o que a OpenPix responde a um `correlationID` de pagamento repetido, a `429` no pagamento e
 a estorno acima do saldo. O adapter não depende dessas respostas.
+
+## D137 — `integrations.payment.adapters.mercado_pago` e o simulador (2026-12-22)
+
+**Contexto.** O adapter traduz a API de Orders para o contrato (D121). O Python
+também traz um simulador com rotas que marcam pedido como pago. Os dois erros
+que custam dinheiro são ler dúvida como recusa e deixar a simulação chegar em
+produção.
+
+**Decisão.**
+
+- **Só recusa certa é recusa.** Em estorno, captura e cobrança de cartão, são
+  recusa `400` a `406`, `411`, `413` a `415`, `422`, `431` e o `409` com
+  `idempotency_key_already_used` ou `cannot_refund_order`. O resto é `Failed`:
+  `408`, `425`, `429`, `5xx`, `409` com outro código, `2xx` ilegível, conexão
+  perdida e a releitura que falha depois da operação. `cannot_capture_order`
+  fica em dúvida: só o simulador o responde, ninguém o viu na API.
+- **O primeiro erro incerto não some.** Se a API diz "ainda não" e a repetição
+  com a mesma chave é recusada, sobe o primeiro erro. E `cannot_refund_order`
+  num Pix que acabou de ser lido como pago é `Failed`: algo mudou no meio, e
+  pode ter sido a tentativa cuja resposta se perdeu no transporte.
+- **Criação e cancelamento de Pix mantêm o `Status` como veio**: a chave da
+  criação sai da referência, e cancelar duas vezes não move dinheiro.
+- **Chaves de idempotência iguais às do Python**: os mesmos namespaces UUID5,
+  comparados na fixture.
+- **Estado desconhecido é `Unknown`.** Pix `processed` com `paid_amount` menor
+  que `total_amount`, ou ilegível, também. No cartão o valor do pagador fica em
+  `payer_total_cents`, porque parcelas o mudam.
+- **Estorno em estado desconhecido conta como feito** em `get_refunded_cents`,
+  como no Python: nenhum estorno falho foi visto no sandbox, e contar a menos
+  faria estornar de novo.
+- **A simulação só existe com `testing`**, mais estrito que o Python. Um build
+  sem a feature não tem as rotas, o simulador nem o campo `simulate`.
+- **E ainda passa pelo `ENV`.** `ensure_simulation_allowed` lê o
+  `EnvironmentSettings` do serviço (`environment`) ou, sem ele nem `settings`,
+  o processo e o `.env`. Ausente é produção. A variável `ENV` do processo, se
+  existe, também precisa ser `development` ou `test`, escrita exatamente assim.
+- **`mercado-pago = ["http", "settings"]`**, porque a trava e
+  `mercado_pago_provider_for` leem os settings. Para quem não usa settings, o
+  custo é compilar o módulo: a feature não traz crate nenhuma, e nada lê o
+  ambiente se você monta o adapter com `MercadoPagoPixProvider::new`.
+- **A montagem da entrega saiu de `cli/mercado_pago.rs`** (a D135 a deixou lá,
+  privada) para um módulo comum, reexportado em `testing::fakes`. Ele compila
+  também só com `cli`, então o `simulate-webhook` não passa a exigir `testing`.
+- **`fake-api` pede `cli`, `mercado-pago`, `api` e `testing`.** O arquivo de
+  estado é o do Python nos dois sentidos.
+- **Entrega em processo vai para um `Router`** dado em
+  `MercadoPagoWebhookTarget::App`: o axum não tem `request.app`. As rotas
+  montadas por `make_mercado_pago_router` já entregam na rota ao lado.
+- **Ações do painel**: o webhook é entregue com a transação do painel aberta.
+  Num pool de uma conexão a rota do serviço espera por ela até o pool desistir.
+  Está no rustdoc e no guia.
+
+**Suíte de conformidade.** O adapter passa em `tests/pix_conformance/` sobre o
+simulador. O trait `Stage` ganhou a constante `SAME_REQUEST_ONLY` (padrão
+`false`), porque o Mercado Pago amarra a chave ao corpo inteiro: mesma
+referência com outro valor é `409` na criação, e repetir um estorno parcial com
+`None` é `RefundReferenceConflict`. As cobranças da suíte agora levam email de
+pagador.
+
+**Bugs do Python v1.0.0.** Gravados em `deviations` da fixture.
+
+- Qualquer status num estorno acima do saldo vira
+  `PixRefundExceedsBalanceException`, inclusive `408`, `429` e `5xx`.
+- Falha ao reler depois de captura ou estorno feitos sobe como
+  `HTTPStatusError`, igual a uma recusa.
+- `refund_reference` com espaço nas pontas gera uma chave, e o `PixRefund`
+  devolve a referência limpa, que gera outra: repetir com a referência guardada
+  estorna duas vezes. Em branco também é aceita. Aqui ela é limpa antes, e em
+  branco é recusada.
+- Pix pago com menos do que o pedido chega como pago, com o valor cheio.
+- Estorno de cartão de zero centavos é enviado.
+- O id do pedido entra na URL sem escape.
+
+**Divergências conscientes.**
+
+- `refund_pix_charge` sem referência não existe: o trait a exige.
+- Recusa `402` cujo corpo não é JSON é `Status`; o Python levanta o erro do
+  parser.
+- Referência `.` ou `..` na simulação remota é pedido desconhecido.
+- `502` da rota de simulação e "simulador indisponível" trazem o texto do erro,
+  sem `repr`. Falha ao gravar o estado do `fake-api` é `500`.
+- Criação com chave em branco sai uma vez só.
+- Validade sempre em UTC.
+- `mercado_pago_simulation_actions` recusa na montagem uma coluna que não
+  existe.
+- `tags`, `docs_locale` e `include_in_schema` não foram portados.
+
+**Consequências.** `payment_adapters_mercado_pago.json`
+(`scripts/python_payment_adapters_mercado_pago_fixtures.py`) compara resultado,
+pedidos enviados e chaves, a partir das respostas do sandbox.
+`fake_mercado_pago.json` (`scripts/python_fake_mercado_pago_fixtures.py`)
+compara a API simulada, o arquivo de estado, as rotas, a simulação remota, as
+mensagens do painel e a CLI. `mercado_pago_simulation_guard.rs` tenta montar a
+simulação por seis caminhos, em processos filhos com `ENV` e `.env` trocados.
+A rota de saque tem teste só no Rust (`mercado_pago_withdraw.rs`).
+Não medido na API real: o que ela responde a uma captura repetida e a um
+estorno que falha.

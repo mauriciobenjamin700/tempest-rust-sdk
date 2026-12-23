@@ -39,6 +39,9 @@ mod form;
 mod in_process;
 mod stream;
 
+#[cfg(feature = "testing")]
+pub(crate) use in_process::InProcess;
+
 use std::fmt;
 use std::sync::Arc;
 use std::time::Duration;

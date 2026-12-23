@@ -113,7 +113,7 @@ the provider-neutral payment contract (`PixProvider`, `CardProvider`,
 the `OpenPix` API (`OpenPixClient`, all 125 operations, and its signed webhook)
 and its charge, refund and payout adapters behind the `openpix` feature,
 the Mercado Pago API (`MercadoPagoClient`, all 132 operations, and its signed
-notification) behind the `mercado-pago` feature,
+notification) and its Pix and card adapters behind the `mercado-pago` feature,
 the zap-api `WhatsApp` gateway (`ZapClient`) behind `http`, with its webhook
 router behind `api` and the `ZapInbox` behind `db`,
 an MCP endpoint over agent tools and chosen routes (`mount_mcp`) and an MCP

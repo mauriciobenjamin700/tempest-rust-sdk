@@ -202,7 +202,8 @@ verifier produces: an unverified body does not compile.
 - For international cards, see the [Stripe](stripe.md) page; the client, money
   and webhook of OpenPix are in [OpenPix](openpix.md) and Mercado Pago's in
   [Mercado Pago](mercado-pago.md).
-- The Mercado Pago adapter is not ported yet.
+- The ready adapters: [OpenPix](openpix.md) and
+  [Mercado Pago](mercado-pago-adapter.md).
 
 ## Recap
 

@@ -83,6 +83,7 @@ from python_body_size_fixtures import record_body_size
 from python_core_fixtures import record_core
 from python_db_fixtures import record_db
 from python_cors_fixtures import record_cors
+from python_fake_mercado_pago_fixtures import record_fake_mercado_pago
 from python_genai_fixtures import record_genai
 from python_genai_hosted_fixtures import record_genai_hosted
 from python_genai_ollama_fixtures import record_genai_ollama
@@ -129,6 +130,9 @@ from python_text_fixtures import record_text, write_unicode_tables
 from python_reviews_fixtures import record_reviews
 from python_revenuecat_fixtures import record_revenuecat
 from python_openpix_fixtures import record_openpix
+from python_payment_adapters_mercado_pago_fixtures import (
+    record_payment_adapters_mercado_pago,
+)
 from python_payment_adapters_openpix_fixtures import record_payment_adapters_openpix
 from python_payment_fakes_fixtures import record_payment_fakes
 from python_payment_client_fixtures import write_payment_client
@@ -460,6 +464,8 @@ def main() -> None:
         ("openpix.json", record_openpix),
         ("mercado_pago.json", record_mercado_pago),
         ("mercado_pago_retry.json", record_mercado_pago_retry),
+        ("payment_adapters_mercado_pago.json", record_payment_adapters_mercado_pago),
+        ("fake_mercado_pago.json", record_fake_mercado_pago),
         ("payment_adapters_openpix.json", record_payment_adapters_openpix),
         ("payment_fakes.json", record_payment_fakes),
         ("zap.json", record_zap),

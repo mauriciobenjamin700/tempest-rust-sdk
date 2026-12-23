@@ -252,8 +252,9 @@ Os adapters da OpenPix no contrato comum (D136: `OpenPixPixProvider`,
 `OpenPixPayoutProvider`) e os fakes `FakePixProvider`, `FakeCardProvider` e
 `FakePayoutProvider`.
 
-**Falta na 0.9:** o adapter e o fake do Mercado Pago e o
-`tempest mercado-pago fake-api`.
+Os adapters do Mercado Pago (D137: `MercadoPagoPixProvider`,
+`MercadoPagoCardProvider`, `make_mercado_pago_router`), o simulador, as ações do
+painel e o `tempest mercado-pago fake-api`. Com isso os pagamentos estão completos.
 
 **Em 22/12/2026:** os fakes de `testing` (D125) para apify, e-mail, geo, Google
 Maps, LinkedIn, push, storage, RevenueCat e zap, com `admin_login` e as

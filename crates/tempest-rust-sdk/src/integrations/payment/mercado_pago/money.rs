@@ -157,6 +157,23 @@ pub fn to_cents<'a>(
     i64::try_from(cents.units()).map_err(|_| MercadoPagoMoneyError::OutOfRange)
 }
 
+/// A decoded JSON amount in cents: a string or a number, never a bool.
+///
+/// The error is the text Python shows after the dash.
+pub(crate) fn value_cents(amount: &serde_json::Value) -> Result<i64, String> {
+    use serde_json::Value;
+
+    let cents: Result<i64, MercadoPagoMoneyError> = match amount {
+        Value::String(text) => to_cents(text),
+        Value::Number(number) => match number.as_i64() {
+            Some(integer) => to_cents(integer),
+            None => to_cents(number.as_f64().unwrap_or(f64::NAN)),
+        },
+        _ => return Err("not a decimal number".to_owned()),
+    };
+    cents.map_err(|error| error.to_string())
+}
+
 /// Turn exact cents into the amount Mercado Pago expects, with two places.
 ///
 /// ```

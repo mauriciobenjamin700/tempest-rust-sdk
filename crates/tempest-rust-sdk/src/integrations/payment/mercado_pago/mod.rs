@@ -19,6 +19,8 @@
 //! what identifies a payer.
 
 mod client;
+#[cfg(any(feature = "testing", feature = "cli"))]
+pub(crate) mod delivery;
 mod events;
 mod money;
 mod schemas;
@@ -26,6 +28,8 @@ mod webhooks;
 
 pub use client::*;
 pub use events::MercadoPagoEventEnum;
+#[allow(unused_imports)]
+pub(crate) use money::value_cents;
 pub use money::{MercadoPagoAmount, MercadoPagoMoneyError, format_amount, from_cents, to_cents};
 pub use schemas::*;
 pub use webhooks::{

@@ -10,7 +10,9 @@ use reqwest::dns::{Name, Resolve, Resolving};
 use serde::de::DeserializeOwned;
 use serde_json::Value;
 
-use crate::http_client::{HttpClient, HttpClientError};
+#[cfg(feature = "mercado-pago")]
+use crate::http_client::HttpClientOptions;
+use crate::http_client::{HttpClient, HttpClientError, InProcess};
 
 /// How a provider fails, for the `fail_next` of the fakes that hand out a
 /// real client.
@@ -165,6 +167,30 @@ fn response(answer: FakeAnswer) -> reqwest::Response {
     response.into()
 }
 
+/// Answer every request with `answer`.
+fn in_process(answer: impl Fn(&FakeRequest) -> Outcome + Send + Sync + 'static) -> InProcess {
+    Arc::new(move |request: reqwest::Request| {
+        let body: Bytes = request
+            .body()
+            .and_then(reqwest::Body::as_bytes)
+            .map(Bytes::copy_from_slice)
+            .unwrap_or_default();
+        let outcome: Outcome = answer(&FakeRequest {
+            method: request.method().clone(),
+            path: request.url().path().to_owned(),
+            headers: request.headers().clone(),
+            body,
+        });
+        Box::pin(async move {
+            match outcome {
+                Outcome::Answer(answer) => Ok(response(answer)),
+                Outcome::Transport(error) => Err(error),
+                Outcome::Unreachable => Err(unreachable_host().await),
+            }
+        })
+    })
+}
+
 /// A client whose every request is answered by `answer`, in process.
 ///
 /// One attempt per call and no circuit breaker: a queued failure fails one
@@ -173,27 +199,14 @@ pub(super) fn fake_http_client(
     base_url: &str,
     answer: impl Fn(&FakeRequest) -> Outcome + Send + Sync + 'static,
 ) -> HttpClient {
-    HttpClient::in_process(
-        base_url,
-        Arc::new(move |request: reqwest::Request| {
-            let body: Bytes = request
-                .body()
-                .and_then(reqwest::Body::as_bytes)
-                .map(Bytes::copy_from_slice)
-                .unwrap_or_default();
-            let outcome: Outcome = answer(&FakeRequest {
-                method: request.method().clone(),
-                path: request.url().path().to_owned(),
-                headers: request.headers().clone(),
-                body,
-            });
-            Box::pin(async move {
-                match outcome {
-                    Outcome::Answer(answer) => Ok(response(answer)),
-                    Outcome::Transport(error) => Err(error),
-                    Outcome::Unreachable => Err(unreachable_host().await),
-                }
-            })
-        }),
-    )
+    HttpClient::in_process(base_url, in_process(answer))
+}
+
+/// As [`fake_http_client`], with the retries and the breaker of `options`.
+#[cfg(feature = "mercado-pago")]
+pub(super) fn fake_http_client_with(
+    options: HttpClientOptions,
+    answer: impl Fn(&FakeRequest) -> Outcome + Send + Sync + 'static,
+) -> HttpClient {
+    HttpClient::in_process_with(options, in_process(answer))
 }

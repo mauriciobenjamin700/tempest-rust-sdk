@@ -50,6 +50,8 @@ pub use self::compose::{
 };
 pub use self::doctor::{CheckOutcome, DOCTOR_FAIL, DOCTOR_OK, DOCTOR_SKIP, NO_SETTINGS_DETAIL};
 pub use self::io::{CliIo, read_dotenv_key};
+#[cfg(all(feature = "mercado-pago", feature = "api", feature = "testing"))]
+pub use self::mercado_pago::DEFAULT_FAKE_API_PORT;
 #[cfg(feature = "mercado-pago")]
 pub use self::mercado_pago::{DEFAULT_SECRET_ENV, DEFAULT_WEBHOOK_URL};
 pub use self::scaffold::{BASE_FEATURES, ScaffoldFile, ScaffoldOptions, scaffold_files};

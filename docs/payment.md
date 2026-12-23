@@ -201,7 +201,8 @@ produz: corpo não verificado não compila.
 - Para cartão internacional, há a página da [Stripe](stripe.md); o cliente, o
   dinheiro e o webhook da OpenPix estão em [OpenPix](openpix.md) e os do
   Mercado Pago em [Mercado Pago](mercado-pago.md).
-- O adapter do Mercado Pago ainda não foi portado.
+- Os adapters prontos: [OpenPix](openpix.md#5-cobrar-pelo-contrato-comum) e
+  [Mercado Pago](mercado-pago-adapter.md).
 
 ## Recapitulando
 

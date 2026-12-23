@@ -17,7 +17,8 @@
 //! - where the crate takes a concrete client, the fake hands out the **real**
 //!   client, answered in process: `FakeZapClient::client`,
 //!   `FakeRevenueCatClient::client`, `FakeLinkedInClient::client`,
-//!   `FakeGmapsScraperClient::client` and `FakeEmailUtils::mailer`. What the
+//!   `FakeGmapsScraperClient::client`, `FakeEmailUtils::mailer` and
+//!   `FakeMercadoPagoOrdersApi::http_client`. What the
 //!   client refuses before sending (a malformed URN, an empty text) never
 //!   reaches the fake: it is not in `calls` and does not use up a queued
 //!   failure.
@@ -39,6 +40,8 @@ mod gmaps_scraper;
 mod http;
 #[cfg(feature = "http")]
 mod linkedin;
+#[cfg(feature = "mercado-pago")]
+mod mercado_pago;
 mod moderation;
 mod payment;
 #[cfg(feature = "webpush")]
@@ -69,6 +72,18 @@ pub use gmaps_scraper::{FakeGmapsScraperClient, GmapsScrapeCall};
 pub use http::FakeHttpFailure;
 #[cfg(feature = "http")]
 pub use linkedin::{FakeLinkedInClient, PublishedLinkedInPost, UploadedLinkedInImage};
+#[cfg(all(feature = "mercado-pago", feature = "api"))]
+pub(crate) use mercado_pago::amount_cents_query;
+#[cfg(all(feature = "mercado-pago", feature = "api"))]
+pub use mercado_pago::make_fake_orders_app;
+#[cfg(feature = "mercado-pago")]
+pub use mercado_pago::{
+    DEFAULT_PIX_EXPIRATION, FAKE_APPLICATION_ID, FAKE_CONTROL_PREFIX, FAKE_USER_ID,
+    FAKE_WEBHOOK_SECRET, FakeMercadoPagoOrdersApi, FakeMercadoPagoOrdersApiOptions, FakeOrderReply,
+    FakeOrdersError, FakeOrdersSnapshot, MercadoPagoDelivery, MercadoPagoDeliveryOptions,
+    MercadoPagoTransition, STATE_SCHEMA, SqliteOrdersStateStore, build_mercado_pago_delivery,
+    order_action,
+};
 pub use moderation::FakeModerationBackend;
 pub use payment::{FakeCardProvider, FakePayoutProvider, FakePixProvider, FakePixWebhookEvent};
 #[cfg(feature = "webpush")]

@@ -149,7 +149,9 @@ login (`AUTH_PASSWORD_*`). `deactivate` revoga os refresh tokens ativos.
 
 Com `mercado-pago`, `tempest mercado-pago simulate-webhook` assina uma entrega
 e a manda para o serviço local. Veja
-[Mercado Pago](mercado-pago.md#7-simular-uma-entrega).
+[Mercado Pago](mercado-pago.md#7-simular-uma-entrega). Com `api` e `testing`,
+`tempest mercado-pago fake-api` serve a
+[API de Orders simulada](mercado-pago-adapter.md#mais-de-um-processo).
 
 ## O binário do serviço
 
@@ -206,7 +208,6 @@ assert_eq!(String::from_utf8(out).unwrap(), "olá\n");
   `openapi`, `serve`, `routes`, `shell`.
 - `user set-password`, `mfa-reset`, `--set`, `--require-mfa`,
   `--audit-model`; `generate --src` / `--standard`.
-- `mercado-pago fake-api`: espera a API de Orders simulada.
 - `--settings` / `--model` / `--import`: no Rust, o binário do serviço
   registra os tipos.
 
