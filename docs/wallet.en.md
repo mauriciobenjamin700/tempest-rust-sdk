@@ -6,7 +6,7 @@ Pix withdrawals.
 
 ```toml
 [dependencies]
-tempest-rust-sdk = { version = "0.2", features = ["sqlite", "api"] }
+tempest-rust-sdk = { version = "0.3", features = ["sqlite", "api"] }
 ```
 
 The arithmetic and the schemas are in every build; the tables, the ledger

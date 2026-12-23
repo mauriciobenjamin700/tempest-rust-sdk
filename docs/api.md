@@ -4,7 +4,7 @@ A camada HTTP fica atrás da feature `api`:
 
 ```toml
 [dependencies]
-tempest-rust-sdk = { version = "0.2", features = ["api", "sqlite"] }
+tempest-rust-sdk = { version = "0.3", features = ["api", "sqlite"] }
 ```
 
 Ela traz o que um serviço FastAPI do `tempest-fastapi-sdk` ganha ao chamar

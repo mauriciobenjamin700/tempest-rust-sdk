@@ -7,7 +7,7 @@ recipient has to sort, filter, re-total or audit them.
 
 ```toml
 [dependencies]
-tempest-rust-sdk = { version = "0.2", features = ["spreadsheet"] }
+tempest-rust-sdk = { version = "0.3", features = ["spreadsheet"] }
 ```
 
 The formats and the theme (`SheetStyle`) are in every build; the writer

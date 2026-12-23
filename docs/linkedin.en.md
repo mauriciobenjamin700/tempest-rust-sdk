@@ -7,7 +7,7 @@ in `tests/linkedin_contract.rs`.
 
 ```toml
 [dependencies]
-tempest-rust-sdk = { version = "0.2", features = ["http", "settings"] }
+tempest-rust-sdk = { version = "0.3", features = ["http", "settings"] }
 ```
 
 The module is behind the `http` feature, the same extra as Python. `settings`

@@ -5,6 +5,17 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+## [0.3.0] — 2026-12-23
+
+Base do contrato: `tempest-fastapi-sdk` v1.0.0. Entram os pagamentos pela OpenPix
+e pelo Mercado Pago. Continua fora o que roda modelo de IA dentro do processo (D9).
+
+**Atualizar da 0.2.0 não exige mudança no código.**
+
+**OpenPix e Mercado Pago não foram testados contra uma conta real**: a paridade é
+com as requisições e respostas do SDK Python. Teste com valor baixo antes de
+produção.
+
 ### Adicionado
 
 - `integrations::payment::openpix` (D134, feature nova `openpix`, que liga a `http`):
@@ -14,8 +25,7 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
   extrator `OpenPixWebhookEvent` com `Extension(OpenPixWebhookVerification)`. Escrita que pode
   ser aplicada duas vezes sai uma vez só, qualquer que seja a `RetryPolicy`. Novos:
   `PaymentClientError` e `RsaWebhookSignatureVerifier` (`RSAWebhookSignatureVerifier`, em
-  `webhooks`, com a mesma feature). O texto do erro de UUID, e-mail e enum das integrações não
-  repete mais o valor recebido.
+  `webhooks`, com a mesma feature).
 - `integrations::payment::mercado_pago` (D135, feature nova `mercado-pago`, que liga a `http` e `settings`):
   `MercadoPagoClient` com as 132 operações da API e seus tipos; conversão
   exata entre centavos e os reais do Mercado Pago (`to_cents`, `from_cents`,
@@ -38,6 +48,13 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
   `mercado_pago_simulation_actions` do painel (`admin`) e
   `tempest mercado-pago fake-api` (`cli` e `api`). Recusado fora de
   `ENV=development` e `ENV=test`.
+
+### Alterado
+
+- Um campo `dict[str, Any]` de schema perde os espaços nas pontas das chaves,
+  como no Python.
+- O texto do erro de UUID, e-mail e enum das integrações não repete mais o valor
+  recebido.
 
 ## [0.2.0] — 2026-12-22
 

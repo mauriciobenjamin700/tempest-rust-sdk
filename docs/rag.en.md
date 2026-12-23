@@ -7,7 +7,7 @@ compared with Python v1.0.0 in `tests/genai_rag_contract.rs`.
 
 ```toml
 [dependencies]
-tempest-rust-sdk = { version = "0.2", features = ["http", "postgres"] }
+tempest-rust-sdk = { version = "0.3", features = ["http", "postgres"] }
 ```
 
 The core compiles with no feature at all. `http` brings the web search and the

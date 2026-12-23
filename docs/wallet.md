@@ -6,7 +6,7 @@ e saque Pix.
 
 ```toml
 [dependencies]
-tempest-rust-sdk = { version = "0.2", features = ["sqlite", "api"] }
+tempest-rust-sdk = { version = "0.3", features = ["sqlite", "api"] }
 ```
 
 A aritmética e os schemas estão em todo build; tabela, ledger e serviço

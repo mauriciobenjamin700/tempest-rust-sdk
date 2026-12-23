@@ -8,10 +8,10 @@ orçamento. Tudo o que aconteceu fica num `AgentRun`. É o porte de
 
 ```toml
 [dependencies]
-tempest-rust-sdk = { version = "0.2", features = ["api", "sse", "sqlite"] }
+tempest-rust-sdk = { version = "0.3", features = ["api", "sse", "sqlite"] }
 
 [dev-dependencies]
-tempest-rust-sdk = { version = "0.2", features = ["testing"] }
+tempest-rust-sdk = { version = "0.3", features = ["testing"] }
 ```
 
 O laço, as ferramentas e a memória não pedem feature nenhuma: não dependem de

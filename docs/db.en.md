@@ -5,7 +5,7 @@ behind one feature per driver:
 
 ```toml
 [dependencies]
-tempest-rust-sdk = { version = "0.2", features = ["sqlite"] }
+tempest-rust-sdk = { version = "0.3", features = ["sqlite"] }
 sea-orm = { version = "2.0.4", default-features = false, features = ["macros", "with-chrono", "with-json", "with-uuid"] }
 ```
 

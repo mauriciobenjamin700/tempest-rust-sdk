@@ -6,7 +6,7 @@ user's hand, and the listing the team investigates in.
 
 ```toml
 [dependencies]
-tempest-rust-sdk = { version = "0.2", features = ["sqlite", "api"] }
+tempest-rust-sdk = { version = "0.3", features = ["sqlite", "api"] }
 ```
 
 The schemas and constants are in every build. The table and the service

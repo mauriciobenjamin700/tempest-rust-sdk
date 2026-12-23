@@ -6,7 +6,7 @@ any currency and a verified webhook.
 
 ```toml
 [dependencies]
-tempest-rust-sdk = { version = "0.2", features = ["http", "api"] }
+tempest-rust-sdk = { version = "0.3", features = ["http", "api"] }
 ```
 
 The client needs `http`; the webhook extractor needs `api` too.

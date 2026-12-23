@@ -6,7 +6,7 @@ mão do usuário, e a listagem em que o time investiga.
 
 ```toml
 [dependencies]
-tempest-rust-sdk = { version = "0.2", features = ["sqlite", "api"] }
+tempest-rust-sdk = { version = "0.3", features = ["sqlite", "api"] }
 ```
 
 Os schemas e as constantes estão em todo build. A tabela e o serviço pedem
