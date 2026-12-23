@@ -2203,6 +2203,87 @@
   
   
     <li class="md-nav__item">
+      <a href="../openpix/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    OpenPix: Pix charges, refunds and webhooks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../mercado-pago/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Mercado Pago
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../mercado-pago-adapter/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Mercado Pago: Pix and cards through the contract
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../zap/" class="md-nav__link">
         
   
@@ -2858,8 +2939,9 @@ both SDKs. The fix ships in both at once, so the table stays the same.</p>
   Python <code>ConnectTimeout</code> is neither retried nor counted, so a host that
   swallows the SYN never opens the breaker.</li>
 <li>A connection dropped without a response (<code>RemoteProtocolError</code> and
-  friends in <code>httpx</code>, <code>HttpClientError::Transport</code> here) is retried by
-  neither, but counts against the breaker in Rust.</li>
+  friends in <code>httpx</code>, <code>HttpClientError::Transport</code> here) is not retried: the
+  server may have processed the request already. Python retries it. Both count
+  it against the breaker.</li>
 <li>The breaker keys on the host of the merged URL. Python concatenates
   <code>base_url + url</code>: <code>"health"</code> against a base with a port is an
   <code>InvalidURL</code>, and without a port the key becomes <code>api.x.comhealth</code>.</li>

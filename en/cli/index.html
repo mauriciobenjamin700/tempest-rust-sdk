@@ -1848,6 +1848,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#mercado-pago" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Mercado Pago
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#the-services-binary" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2192,6 +2203,87 @@
   
   
     <li class="md-nav__item">
+      <a href="../openpix/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    OpenPix: Pix charges, refunds and webhooks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../mercado-pago/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Mercado Pago
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../mercado-pago-adapter/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Mercado Pago: Pix and cards through the contract
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../zap/" class="md-nav__link">
         
   
@@ -2456,6 +2548,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#mercado-pago" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Mercado Pago
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#the-services-binary" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2626,6 +2729,12 @@ echo turned off (<code>rpassword</code>, matching Python's <code>getpass</code> 
 terminal it falls back to stdin with the same warning) and checked
 against the login's password policy (<code>AUTH_PASSWORD_*</code>). <code>deactivate</code>
 revokes the active refresh tokens.</p>
+<h2 id="mercado-pago">Mercado Pago<a class="headerlink" href="#mercado-pago" title="Permanent link">&para;</a></h2>
+<p>With <code>mercado-pago</code>, <code>tempest mercado-pago simulate-webhook</code> signs a delivery
+and posts it to the local service. See
+<a href="../mercado-pago/#7-simulating-a-delivery">Mercado Pago</a>. With <code>api</code> and
+<code>testing</code>, <code>tempest mercado-pago fake-api</code> serves the
+<a href="../mercado-pago-adapter/#more-than-one-process">simulated Orders API</a>.</p>
 <h2 id="the-services-binary">The service's binary<a class="headerlink" href="#the-services-binary" title="Permanent link">&para;</a></h2>
 <p>The generated <code>src/bin/tempest.rs</code> is this builder. Each method wires one
 piece:</p>

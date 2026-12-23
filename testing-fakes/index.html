@@ -730,6 +730,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#pagamentos" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Pagamentos
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#modelos-de-linguagem" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2214,6 +2225,87 @@
   
   
     <li class="md-nav__item">
+      <a href="../openpix/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    OpenPix: cobrança Pix, reembolso e webhook
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../mercado-pago/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Mercado Pago
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../mercado-pago-adapter/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Mercado Pago: Pix e cartão pelo contrato
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../zap/" class="md-nav__link">
         
   
@@ -2467,6 +2559,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#pagamentos" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Pagamentos
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#modelos-de-linguagem" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2652,6 +2755,21 @@ feature da integração dele também está ligada:</p>
 <td><code>http</code></td>
 <td><code>WebSearchBackend</code></td>
 </tr>
+<tr>
+<td><code>FakePixProvider</code></td>
+<td>nenhuma</td>
+<td><code>PixProvider</code>, <code>PixRefundProvider</code></td>
+</tr>
+<tr>
+<td><code>FakeCardProvider</code></td>
+<td>nenhuma</td>
+<td><code>CardProvider</code></td>
+</tr>
+<tr>
+<td><code>FakePayoutProvider</code></td>
+<td>nenhuma</td>
+<td><code>PayoutProvider</code></td>
+</tr>
 </tbody>
 </table>
 <h2 id="quando-a-aplicacao-recebe-um-trait">Quando a aplicação recebe um trait<a class="headerlink" href="#quando-a-aplicacao-recebe-um-trait" title="Permanent link">&para;</a></h2>
@@ -2770,34 +2888,87 @@ que falha.</p>
 </code></pre></div>
 <p><code>FakeEmailUtilsOptions::template_dir</code> aponta para os seus templates:
 <code>render_template</code> gera o mesmo HTML de produção.</p>
+<h2 id="pagamentos">Pagamentos<a class="headerlink" href="#pagamentos" title="Permanent link">&para;</a></h2>
+<p><code>FakePixProvider</code>, <code>FakeCardProvider</code> e <code>FakePayoutProvider</code> guardam tudo em memória.
+<code>advance</code> leva a cobrança a qualquer estado, até aos que nenhum sandbox alcança, e devolve o
+evento que o provedor mandaria. <code>fail_after_next_refund</code> estorna e <strong>perde a resposta</strong>, para
+você ver se o retry estorna duas vezes:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="k">use</span><span class="w"> </span><span class="n">tempest_rust_sdk</span><span class="p">::</span><span class="n">integrations</span><span class="p">::</span><span class="n">payment</span><span class="p">::{</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="w">    </span><span class="n">PaymentError</span><span class="p">,</span><span class="w"> </span><span class="n">PaymentStatusEnum</span><span class="p">,</span><span class="w"> </span><span class="n">PixChargeRequest</span><span class="p">,</span><span class="w"> </span><span class="n">PixProvider</span><span class="p">,</span><span class="w"> </span><span class="n">PixRefund</span><span class="p">,</span><span class="w"> </span><span class="n">PixRefundProvider</span><span class="p">,</span>
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="p">};</span>
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="k">use</span><span class="w"> </span><span class="n">tempest_rust_sdk</span><span class="p">::</span><span class="n">testing</span><span class="p">::</span><span class="n">fakes</span><span class="p">::</span><span class="n">FakePixProvider</span><span class="p">;</span>
+<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>
+<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="k">async</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">refund_ticket</span><span class="p">(</span>
+<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="w">    </span><span class="n">provider</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="nc">dyn</span><span class="w"> </span><span class="n">PixRefundProvider</span><span class="p">,</span>
+<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="w">    </span><span class="n">charge_id</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="kt">str</span><span class="p">,</span>
+<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nb">Result</span><span class="o">&lt;</span><span class="n">PixRefund</span><span class="p">,</span><span class="w"> </span><span class="n">PaymentError</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">last</span><span class="p">:</span><span class="w"> </span><span class="nb">Result</span><span class="o">&lt;</span><span class="n">PixRefund</span><span class="p">,</span><span class="w"> </span><span class="n">PaymentError</span><span class="o">&gt;</span><span class="w"> </span><span class="o">=</span>
+<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a><span class="w">        </span><span class="nb">Err</span><span class="p">(</span><span class="n">PaymentError</span><span class="p">::</span><span class="n">Failed</span><span class="p">(</span><span class="s">"never tried"</span><span class="p">.</span><span class="n">into</span><span class="p">()));</span>
+<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="n">_</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="mi">0</span><span class="o">..</span><span class="mi">3</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a><span class="w">        </span><span class="n">last</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">provider</span>
+<a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a><span class="w">            </span><span class="p">.</span><span class="n">refund_pix_charge</span><span class="p">(</span><span class="n">charge_id</span><span class="p">,</span><span class="w"> </span><span class="nb">Some</span><span class="p">(</span><span class="mi">4_500</span><span class="p">),</span><span class="w"> </span><span class="s">"ticket-42-refund"</span><span class="p">)</span>
+<a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a><span class="w">            </span><span class="p">.</span><span class="k">await</span><span class="p">;</span>
+<a id="__codelineno-5-16" name="__codelineno-5-16" href="#__codelineno-5-16"></a><span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="o">!</span><span class="fm">matches!</span><span class="p">(</span><span class="n">last</span><span class="p">,</span><span class="w"> </span><span class="nb">Err</span><span class="p">(</span><span class="n">PaymentError</span><span class="p">::</span><span class="n">Failed</span><span class="p">(</span><span class="n">_</span><span class="p">)))</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-5-17" name="__codelineno-5-17" href="#__codelineno-5-17"></a><span class="w">            </span><span class="k">break</span><span class="p">;</span>
+<a id="__codelineno-5-18" name="__codelineno-5-18" href="#__codelineno-5-18"></a><span class="w">        </span><span class="p">}</span>
+<a id="__codelineno-5-19" name="__codelineno-5-19" href="#__codelineno-5-19"></a><span class="w">    </span><span class="p">}</span>
+<a id="__codelineno-5-20" name="__codelineno-5-20" href="#__codelineno-5-20"></a><span class="w">    </span><span class="n">last</span>
+<a id="__codelineno-5-21" name="__codelineno-5-21" href="#__codelineno-5-21"></a><span class="p">}</span>
+<a id="__codelineno-5-22" name="__codelineno-5-22" href="#__codelineno-5-22"></a>
+<a id="__codelineno-5-23" name="__codelineno-5-23" href="#__codelineno-5-23"></a><span class="p">#</span><span class="w"> </span><span class="n">tokio</span><span class="p">::</span><span class="n">runtime</span><span class="p">::</span><span class="n">Runtime</span><span class="p">::</span><span class="n">new</span><span class="p">().</span><span class="n">unwrap</span><span class="p">().</span><span class="n">block_on</span><span class="p">(</span><span class="k">async</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-5-24" name="__codelineno-5-24" href="#__codelineno-5-24"></a><span class="kd">let</span><span class="w"> </span><span class="n">fake</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">FakePixProvider</span><span class="p">::</span><span class="n">default</span><span class="p">();</span>
+<a id="__codelineno-5-25" name="__codelineno-5-25" href="#__codelineno-5-25"></a><span class="kd">let</span><span class="w"> </span><span class="n">request</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">PixChargeRequest</span><span class="p">::</span><span class="n">new</span><span class="p">(</span><span class="mi">12_000</span><span class="p">,</span><span class="w"> </span><span class="s">"order-42"</span><span class="p">).</span><span class="n">unwrap</span><span class="p">();</span>
+<a id="__codelineno-5-26" name="__codelineno-5-26" href="#__codelineno-5-26"></a><span class="kd">let</span><span class="w"> </span><span class="n">charge</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">fake</span><span class="p">.</span><span class="n">create_pix_charge</span><span class="p">(</span><span class="o">&amp;</span><span class="n">request</span><span class="p">).</span><span class="k">await</span><span class="p">.</span><span class="n">unwrap</span><span class="p">();</span>
+<a id="__codelineno-5-27" name="__codelineno-5-27" href="#__codelineno-5-27"></a><span class="kd">let</span><span class="w"> </span><span class="n">id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&amp;</span><span class="n">charge</span><span class="p">.</span><span class="n">provider_charge_id</span><span class="p">;</span>
+<a id="__codelineno-5-28" name="__codelineno-5-28" href="#__codelineno-5-28"></a><span class="n">fake</span><span class="p">.</span><span class="n">advance</span><span class="p">(</span><span class="n">id</span><span class="p">,</span><span class="w"> </span><span class="n">PaymentStatusEnum</span><span class="p">::</span><span class="n">Paid</span><span class="p">).</span><span class="n">unwrap</span><span class="p">();</span>
+<a id="__codelineno-5-29" name="__codelineno-5-29" href="#__codelineno-5-29"></a>
+<a id="__codelineno-5-30" name="__codelineno-5-30" href="#__codelineno-5-30"></a><span class="n">fake</span><span class="p">.</span><span class="n">fail_after_next_refund</span><span class="p">(</span><span class="n">PaymentError</span><span class="p">::</span><span class="n">Failed</span><span class="p">(</span><span class="s">"a resposta se perdeu"</span><span class="p">.</span><span class="n">into</span><span class="p">()));</span>
+<a id="__codelineno-5-31" name="__codelineno-5-31" href="#__codelineno-5-31"></a><span class="kd">let</span><span class="w"> </span><span class="n">refund</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">refund_ticket</span><span class="p">(</span><span class="o">&amp;</span><span class="n">fake</span><span class="p">,</span><span class="w"> </span><span class="n">id</span><span class="p">).</span><span class="k">await</span><span class="p">.</span><span class="n">unwrap</span><span class="p">();</span>
+<a id="__codelineno-5-32" name="__codelineno-5-32" href="#__codelineno-5-32"></a>
+<a id="__codelineno-5-33" name="__codelineno-5-33" href="#__codelineno-5-33"></a><span class="fm">assert_eq!</span><span class="p">(</span><span class="n">refund</span><span class="p">.</span><span class="n">refunded_cents</span><span class="p">,</span><span class="w"> </span><span class="mi">4_500</span><span class="p">);</span>
+<a id="__codelineno-5-34" name="__codelineno-5-34" href="#__codelineno-5-34"></a><span class="fm">assert_eq!</span><span class="p">(</span><span class="n">fake</span><span class="p">.</span><span class="n">refunds</span><span class="p">()[</span><span class="n">id</span><span class="p">].</span><span class="n">len</span><span class="p">(),</span><span class="w"> </span><span class="mi">1</span><span class="p">);</span>
+<a id="__codelineno-5-35" name="__codelineno-5-35" href="#__codelineno-5-35"></a><span class="p">#</span><span class="w"> </span><span class="p">});</span>
+</code></pre></div>
+<ul>
+<li><code>FakeCardProvider::decline_next</code> recusa o próximo cartão. Recusa é resposta, não erro.</li>
+<li>No <code>FakePayoutProvider</code>, enfileire <code>PayoutError::Rejected</code> para ver o saldo voltar e
+  <code>PayoutError::Failed</code> para ver o débito ficar.</li>
+<li>O webhook do <code>FakePixProvider</code> é um <code>FakePixWebhookEvent</code>, com o id da cobrança e o estado.</li>
+</ul>
+<div class="admonition warning">
+<p class="admonition-title">O que muda de provedor para provedor</p>
+<p>Cobrança estornada por inteiro fica <code>Refunded</code> no fake e continua <code>Paid</code> na OpenPix:
+confira o estorno com <code>get_refunded_cents</code>, não com o status. O cancelamento devolve a
+cobrança toda no fake e só o id na OpenPix.</p>
+</div>
 <h2 id="modelos-de-linguagem">Modelos de linguagem<a class="headerlink" href="#modelos-de-linguagem" title="Permanent link">&para;</a></h2>
 <p><code>FakeTextBackend</code> responde da fila de <code>queue</code> e, vazia, ecoa o prompt
 (<code>"[fake] ..."</code>). O stream sai palavra por palavra. <code>FakeToolStreamingBackend</code>
 também sabe pedir ferramentas:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="k">use</span><span class="w"> </span><span class="n">serde_json</span><span class="p">::</span><span class="n">json</span><span class="p">;</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="k">use</span><span class="w"> </span><span class="n">tempest_rust_sdk</span><span class="p">::</span><span class="n">genai</span><span class="p">::{</span><span class="n">ChatMessage</span><span class="p">,</span><span class="w"> </span><span class="n">GenAiError</span><span class="p">,</span><span class="w"> </span><span class="n">GenerationOptions</span><span class="p">,</span><span class="w"> </span><span class="n">TextBackend</span><span class="p">,</span><span class="w"> </span><span class="n">ToolCall</span><span class="p">};</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="k">use</span><span class="w"> </span><span class="n">tempest_rust_sdk</span><span class="p">::</span><span class="n">testing</span><span class="p">::</span><span class="n">fakes</span><span class="p">::</span><span class="n">FakeToolStreamingBackend</span><span class="p">;</span>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="k">async</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">asks_for_a_tool</span><span class="p">(</span><span class="n">backend</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="nc">dyn</span><span class="w"> </span><span class="n">TextBackend</span><span class="p">,</span><span class="w"> </span><span class="n">question</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="kt">str</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nb">Result</span><span class="o">&lt;</span><span class="kt">bool</span><span class="p">,</span><span class="w"> </span><span class="n">GenAiError</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="nb">Some</span><span class="p">(</span><span class="n">caller</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">backend</span><span class="p">.</span><span class="n">tool_calling</span><span class="p">()</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="nb">Ok</span><span class="p">(</span><span class="kc">false</span><span class="p">);</span>
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="w">    </span><span class="p">};</span>
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">reply</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">caller</span>
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a><span class="w">        </span><span class="p">.</span><span class="n">chat_with_tools</span><span class="p">(</span><span class="o">&amp;</span><span class="p">[</span><span class="n">ChatMessage</span><span class="p">::</span><span class="n">user</span><span class="p">(</span><span class="n">question</span><span class="p">)],</span><span class="w"> </span><span class="o">&amp;</span><span class="p">[],</span><span class="w"> </span><span class="n">GenerationOptions</span><span class="p">::</span><span class="n">default</span><span class="p">())</span>
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a><span class="w">        </span><span class="p">.</span><span class="k">await</span><span class="o">?</span><span class="p">;</span>
-<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a><span class="w">    </span><span class="nb">Ok</span><span class="p">(</span><span class="o">!</span><span class="n">reply</span><span class="p">.</span><span class="n">tool_calls</span><span class="p">.</span><span class="n">is_empty</span><span class="p">())</span>
-<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a><span class="p">}</span>
-<a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a>
-<a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a><span class="p">#</span><span class="w"> </span><span class="n">tokio</span><span class="p">::</span><span class="n">runtime</span><span class="p">::</span><span class="n">Runtime</span><span class="p">::</span><span class="n">new</span><span class="p">().</span><span class="n">unwrap</span><span class="p">().</span><span class="n">block_on</span><span class="p">(</span><span class="k">async</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-5-16" name="__codelineno-5-16" href="#__codelineno-5-16"></a><span class="kd">let</span><span class="w"> </span><span class="n">fake</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">FakeToolStreamingBackend</span><span class="p">::</span><span class="n">default</span><span class="p">();</span>
-<a id="__codelineno-5-17" name="__codelineno-5-17" href="#__codelineno-5-17"></a><span class="kd">let</span><span class="w"> </span><span class="n">call</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ToolCall</span><span class="p">::</span><span class="n">from_value</span><span class="p">(</span><span class="o">&amp;</span><span class="n">json</span><span class="o">!</span><span class="p">({</span><span class="s">"function"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="s">"name"</span><span class="p">:</span><span class="w"> </span><span class="s">"clock"</span><span class="p">,</span><span class="w"> </span><span class="s">"arguments"</span><span class="p">:</span><span class="w"> </span><span class="p">{}}}));</span>
-<a id="__codelineno-5-18" name="__codelineno-5-18" href="#__codelineno-5-18"></a><span class="n">fake</span><span class="p">.</span><span class="n">queue_tool_calls</span><span class="p">([</span><span class="n">call</span><span class="p">],</span><span class="w"> </span><span class="s">""</span><span class="p">);</span>
-<a id="__codelineno-5-19" name="__codelineno-5-19" href="#__codelineno-5-19"></a><span class="n">fake</span><span class="p">.</span><span class="n">queue</span><span class="p">([</span><span class="s">"São 10h."</span><span class="p">]);</span>
-<a id="__codelineno-5-20" name="__codelineno-5-20" href="#__codelineno-5-20"></a>
-<a id="__codelineno-5-21" name="__codelineno-5-21" href="#__codelineno-5-21"></a><span class="fm">assert!</span><span class="p">(</span><span class="n">asks_for_a_tool</span><span class="p">(</span><span class="o">&amp;</span><span class="n">fake</span><span class="p">,</span><span class="w"> </span><span class="s">"Que horas são?"</span><span class="p">).</span><span class="k">await</span><span class="p">.</span><span class="n">unwrap</span><span class="p">());</span>
-<a id="__codelineno-5-22" name="__codelineno-5-22" href="#__codelineno-5-22"></a><span class="fm">assert!</span><span class="p">(</span><span class="o">!</span><span class="n">asks_for_a_tool</span><span class="p">(</span><span class="o">&amp;</span><span class="n">fake</span><span class="p">,</span><span class="w"> </span><span class="s">"Obrigado"</span><span class="p">).</span><span class="k">await</span><span class="p">.</span><span class="n">unwrap</span><span class="p">());</span>
-<a id="__codelineno-5-23" name="__codelineno-5-23" href="#__codelineno-5-23"></a><span class="fm">assert_eq!</span><span class="p">(</span><span class="n">fake</span><span class="p">.</span><span class="n">prompts</span><span class="p">(),</span><span class="w"> </span><span class="p">[</span><span class="s">"Que horas são?"</span><span class="p">,</span><span class="w"> </span><span class="s">"Obrigado"</span><span class="p">]);</span>
-<a id="__codelineno-5-24" name="__codelineno-5-24" href="#__codelineno-5-24"></a><span class="p">#</span><span class="w"> </span><span class="p">});</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="k">use</span><span class="w"> </span><span class="n">serde_json</span><span class="p">::</span><span class="n">json</span><span class="p">;</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="k">use</span><span class="w"> </span><span class="n">tempest_rust_sdk</span><span class="p">::</span><span class="n">genai</span><span class="p">::{</span><span class="n">ChatMessage</span><span class="p">,</span><span class="w"> </span><span class="n">GenAiError</span><span class="p">,</span><span class="w"> </span><span class="n">GenerationOptions</span><span class="p">,</span><span class="w"> </span><span class="n">TextBackend</span><span class="p">,</span><span class="w"> </span><span class="n">ToolCall</span><span class="p">};</span>
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="k">use</span><span class="w"> </span><span class="n">tempest_rust_sdk</span><span class="p">::</span><span class="n">testing</span><span class="p">::</span><span class="n">fakes</span><span class="p">::</span><span class="n">FakeToolStreamingBackend</span><span class="p">;</span>
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>
+<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="k">async</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">asks_for_a_tool</span><span class="p">(</span><span class="n">backend</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="nc">dyn</span><span class="w"> </span><span class="n">TextBackend</span><span class="p">,</span><span class="w"> </span><span class="n">question</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="kt">str</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nb">Result</span><span class="o">&lt;</span><span class="kt">bool</span><span class="p">,</span><span class="w"> </span><span class="n">GenAiError</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="nb">Some</span><span class="p">(</span><span class="n">caller</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">backend</span><span class="p">.</span><span class="n">tool_calling</span><span class="p">()</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="nb">Ok</span><span class="p">(</span><span class="kc">false</span><span class="p">);</span>
+<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="w">    </span><span class="p">};</span>
+<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">reply</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">caller</span>
+<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a><span class="w">        </span><span class="p">.</span><span class="n">chat_with_tools</span><span class="p">(</span><span class="o">&amp;</span><span class="p">[</span><span class="n">ChatMessage</span><span class="p">::</span><span class="n">user</span><span class="p">(</span><span class="n">question</span><span class="p">)],</span><span class="w"> </span><span class="o">&amp;</span><span class="p">[],</span><span class="w"> </span><span class="n">GenerationOptions</span><span class="p">::</span><span class="n">default</span><span class="p">())</span>
+<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a><span class="w">        </span><span class="p">.</span><span class="k">await</span><span class="o">?</span><span class="p">;</span>
+<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a><span class="w">    </span><span class="nb">Ok</span><span class="p">(</span><span class="o">!</span><span class="n">reply</span><span class="p">.</span><span class="n">tool_calls</span><span class="p">.</span><span class="n">is_empty</span><span class="p">())</span>
+<a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a><span class="p">}</span>
+<a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a>
+<a id="__codelineno-6-15" name="__codelineno-6-15" href="#__codelineno-6-15"></a><span class="p">#</span><span class="w"> </span><span class="n">tokio</span><span class="p">::</span><span class="n">runtime</span><span class="p">::</span><span class="n">Runtime</span><span class="p">::</span><span class="n">new</span><span class="p">().</span><span class="n">unwrap</span><span class="p">().</span><span class="n">block_on</span><span class="p">(</span><span class="k">async</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-6-16" name="__codelineno-6-16" href="#__codelineno-6-16"></a><span class="kd">let</span><span class="w"> </span><span class="n">fake</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">FakeToolStreamingBackend</span><span class="p">::</span><span class="n">default</span><span class="p">();</span>
+<a id="__codelineno-6-17" name="__codelineno-6-17" href="#__codelineno-6-17"></a><span class="kd">let</span><span class="w"> </span><span class="n">call</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ToolCall</span><span class="p">::</span><span class="n">from_value</span><span class="p">(</span><span class="o">&amp;</span><span class="n">json</span><span class="o">!</span><span class="p">({</span><span class="s">"function"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="s">"name"</span><span class="p">:</span><span class="w"> </span><span class="s">"clock"</span><span class="p">,</span><span class="w"> </span><span class="s">"arguments"</span><span class="p">:</span><span class="w"> </span><span class="p">{}}}));</span>
+<a id="__codelineno-6-18" name="__codelineno-6-18" href="#__codelineno-6-18"></a><span class="n">fake</span><span class="p">.</span><span class="n">queue_tool_calls</span><span class="p">([</span><span class="n">call</span><span class="p">],</span><span class="w"> </span><span class="s">""</span><span class="p">);</span>
+<a id="__codelineno-6-19" name="__codelineno-6-19" href="#__codelineno-6-19"></a><span class="n">fake</span><span class="p">.</span><span class="n">queue</span><span class="p">([</span><span class="s">"São 10h."</span><span class="p">]);</span>
+<a id="__codelineno-6-20" name="__codelineno-6-20" href="#__codelineno-6-20"></a>
+<a id="__codelineno-6-21" name="__codelineno-6-21" href="#__codelineno-6-21"></a><span class="fm">assert!</span><span class="p">(</span><span class="n">asks_for_a_tool</span><span class="p">(</span><span class="o">&amp;</span><span class="n">fake</span><span class="p">,</span><span class="w"> </span><span class="s">"Que horas são?"</span><span class="p">).</span><span class="k">await</span><span class="p">.</span><span class="n">unwrap</span><span class="p">());</span>
+<a id="__codelineno-6-22" name="__codelineno-6-22" href="#__codelineno-6-22"></a><span class="fm">assert!</span><span class="p">(</span><span class="o">!</span><span class="n">asks_for_a_tool</span><span class="p">(</span><span class="o">&amp;</span><span class="n">fake</span><span class="p">,</span><span class="w"> </span><span class="s">"Obrigado"</span><span class="p">).</span><span class="k">await</span><span class="p">.</span><span class="n">unwrap</span><span class="p">());</span>
+<a id="__codelineno-6-23" name="__codelineno-6-23" href="#__codelineno-6-23"></a><span class="fm">assert_eq!</span><span class="p">(</span><span class="n">fake</span><span class="p">.</span><span class="n">prompts</span><span class="p">(),</span><span class="w"> </span><span class="p">[</span><span class="s">"Que horas são?"</span><span class="p">,</span><span class="w"> </span><span class="s">"Obrigado"</span><span class="p">]);</span>
+<a id="__codelineno-6-24" name="__codelineno-6-24" href="#__codelineno-6-24"></a><span class="p">#</span><span class="w"> </span><span class="p">});</span>
 </code></pre></div>
 <p><code>FakeStructuredBackend</code> devolve os structs que você enfileirou, validados pelo
 <code>Schema</code>. Não há resposta padrão: com a fila vazia, a chamada falha e diz qual
@@ -2808,32 +2979,32 @@ aquela pergunta, e nada para as outras.</p>
 <h2 id="webhooks-do-whatsapp">Webhooks do WhatsApp<a class="headerlink" href="#webhooks-do-whatsapp" title="Permanent link">&para;</a></h2>
 <p><code>make_zap_inbound</code> e <code>make_zap_status</code> montam o corpo que o gateway mandaria, e
 <code>sign_zap_webhook</code> assina:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="k">use</span><span class="w"> </span><span class="n">tempest_rust_sdk</span><span class="p">::</span><span class="n">integrations</span><span class="p">::</span><span class="n">messaging</span><span class="p">::</span><span class="n">zap</span><span class="p">::</span><span class="n">webhook_verifier</span><span class="p">;</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="k">use</span><span class="w"> </span><span class="n">tempest_rust_sdk</span><span class="p">::</span><span class="n">testing</span><span class="p">::</span><span class="n">fakes</span><span class="p">::{</span><span class="n">ZapInboundOptions</span><span class="p">,</span><span class="w"> </span><span class="n">make_zap_inbound</span><span class="p">,</span><span class="w"> </span><span class="n">sign_zap_webhook</span><span class="p">};</span>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="kd">let</span><span class="w"> </span><span class="n">message</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">make_zap_inbound</span><span class="p">(</span><span class="n">ZapInboundOptions</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="w">    </span><span class="n">text</span><span class="p">:</span><span class="w"> </span><span class="nb">Some</span><span class="p">(</span><span class="s">"Where is my order?"</span><span class="p">.</span><span class="n">to_owned</span><span class="p">()),</span>
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="w">    </span><span class="o">..</span><span class="n">ZapInboundOptions</span><span class="p">::</span><span class="n">default</span><span class="p">()</span>
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="p">});</span>
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="kd">let</span><span class="w"> </span><span class="n">body</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">serde_json</span><span class="p">::</span><span class="n">to_vec</span><span class="p">(</span><span class="o">&amp;</span><span class="n">message</span><span class="p">).</span><span class="n">unwrap</span><span class="p">();</span>
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a><span class="kd">let</span><span class="w"> </span><span class="n">signature</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">sign_zap_webhook</span><span class="p">(</span><span class="o">&amp;</span><span class="n">body</span><span class="p">,</span><span class="w"> </span><span class="s">"webhook-secret"</span><span class="p">).</span><span class="n">unwrap</span><span class="p">();</span>
-<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a><span class="fm">assert!</span><span class="p">(</span><span class="n">webhook_verifier</span><span class="p">(</span><span class="s">"webhook-secret"</span><span class="p">).</span><span class="n">unwrap</span><span class="p">().</span><span class="n">verify</span><span class="p">(</span><span class="o">&amp;</span><span class="n">body</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">signature</span><span class="p">));</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="k">use</span><span class="w"> </span><span class="n">tempest_rust_sdk</span><span class="p">::</span><span class="n">integrations</span><span class="p">::</span><span class="n">messaging</span><span class="p">::</span><span class="n">zap</span><span class="p">::</span><span class="n">webhook_verifier</span><span class="p">;</span>
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="k">use</span><span class="w"> </span><span class="n">tempest_rust_sdk</span><span class="p">::</span><span class="n">testing</span><span class="p">::</span><span class="n">fakes</span><span class="p">::{</span><span class="n">ZapInboundOptions</span><span class="p">,</span><span class="w"> </span><span class="n">make_zap_inbound</span><span class="p">,</span><span class="w"> </span><span class="n">sign_zap_webhook</span><span class="p">};</span>
+<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>
+<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="kd">let</span><span class="w"> </span><span class="n">message</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">make_zap_inbound</span><span class="p">(</span><span class="n">ZapInboundOptions</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="w">    </span><span class="n">text</span><span class="p">:</span><span class="w"> </span><span class="nb">Some</span><span class="p">(</span><span class="s">"Where is my order?"</span><span class="p">.</span><span class="n">to_owned</span><span class="p">()),</span>
+<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a><span class="w">    </span><span class="o">..</span><span class="n">ZapInboundOptions</span><span class="p">::</span><span class="n">default</span><span class="p">()</span>
+<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a><span class="p">});</span>
+<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a><span class="kd">let</span><span class="w"> </span><span class="n">body</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">serde_json</span><span class="p">::</span><span class="n">to_vec</span><span class="p">(</span><span class="o">&amp;</span><span class="n">message</span><span class="p">).</span><span class="n">unwrap</span><span class="p">();</span>
+<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a><span class="kd">let</span><span class="w"> </span><span class="n">signature</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">sign_zap_webhook</span><span class="p">(</span><span class="o">&amp;</span><span class="n">body</span><span class="p">,</span><span class="w"> </span><span class="s">"webhook-secret"</span><span class="p">).</span><span class="n">unwrap</span><span class="p">();</span>
+<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a><span class="fm">assert!</span><span class="p">(</span><span class="n">webhook_verifier</span><span class="p">(</span><span class="s">"webhook-secret"</span><span class="p">).</span><span class="n">unwrap</span><span class="p">().</span><span class="n">verify</span><span class="p">(</span><span class="o">&amp;</span><span class="n">body</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">signature</span><span class="p">));</span>
 </code></pre></div>
 <h2 id="entrar-no-painel-admin">Entrar no painel admin<a class="headerlink" href="#entrar-no-painel-admin" title="Permanent link">&para;</a></h2>
 <p>O login do painel exige o token CSRF do formulário. <code>admin_login</code> faz o que o
 navegador faz: abre a página, guarda o cookie, lê o campo escondido e envia.
 Use o <code>cookie</code> da resposta nas próximas requisições. Precisa da feature <code>admin</code>.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="k">use</span><span class="w"> </span><span class="n">axum</span><span class="p">::</span><span class="n">Router</span><span class="p">;</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="k">use</span><span class="w"> </span><span class="n">axum</span><span class="p">::</span><span class="n">http</span><span class="p">::</span><span class="n">StatusCode</span><span class="p">;</span>
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="k">use</span><span class="w"> </span><span class="n">tempest_rust_sdk</span><span class="p">::</span><span class="n">testing</span><span class="p">::{</span><span class="n">AdminLoginOptions</span><span class="p">,</span><span class="w"> </span><span class="n">admin_login</span><span class="p">};</span>
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="k">async</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">sign_in</span><span class="p">(</span><span class="n">app</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="nc">Router</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nb">String</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">login</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">admin_login</span><span class="p">(</span><span class="n">app</span><span class="p">,</span><span class="w"> </span><span class="s">"root@example.test"</span><span class="p">,</span><span class="w"> </span><span class="s">"secret"</span><span class="p">,</span><span class="w"> </span><span class="n">AdminLoginOptions</span><span class="p">::</span><span class="n">default</span><span class="p">())</span>
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a><span class="w">        </span><span class="p">.</span><span class="k">await</span>
-<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a><span class="w">        </span><span class="p">.</span><span class="n">expect</span><span class="p">(</span><span class="s">"the login form"</span><span class="p">);</span>
-<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a><span class="w">    </span><span class="fm">assert_eq!</span><span class="p">(</span><span class="n">login</span><span class="p">.</span><span class="n">status</span><span class="p">,</span><span class="w"> </span><span class="n">StatusCode</span><span class="p">::</span><span class="n">SEE_OTHER</span><span class="p">);</span>
-<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a><span class="w">    </span><span class="n">login</span><span class="p">.</span><span class="n">cookie</span>
-<a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a><span class="p">}</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="k">use</span><span class="w"> </span><span class="n">axum</span><span class="p">::</span><span class="n">Router</span><span class="p">;</span>
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="k">use</span><span class="w"> </span><span class="n">axum</span><span class="p">::</span><span class="n">http</span><span class="p">::</span><span class="n">StatusCode</span><span class="p">;</span>
+<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="k">use</span><span class="w"> </span><span class="n">tempest_rust_sdk</span><span class="p">::</span><span class="n">testing</span><span class="p">::{</span><span class="n">AdminLoginOptions</span><span class="p">,</span><span class="w"> </span><span class="n">admin_login</span><span class="p">};</span>
+<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>
+<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="k">async</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">sign_in</span><span class="p">(</span><span class="n">app</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="nc">Router</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nb">String</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">login</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">admin_login</span><span class="p">(</span><span class="n">app</span><span class="p">,</span><span class="w"> </span><span class="s">"root@example.test"</span><span class="p">,</span><span class="w"> </span><span class="s">"secret"</span><span class="p">,</span><span class="w"> </span><span class="n">AdminLoginOptions</span><span class="p">::</span><span class="n">default</span><span class="p">())</span>
+<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a><span class="w">        </span><span class="p">.</span><span class="k">await</span>
+<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a><span class="w">        </span><span class="p">.</span><span class="n">expect</span><span class="p">(</span><span class="s">"the login form"</span><span class="p">);</span>
+<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a><span class="w">    </span><span class="fm">assert_eq!</span><span class="p">(</span><span class="n">login</span><span class="p">.</span><span class="n">status</span><span class="p">,</span><span class="w"> </span><span class="n">StatusCode</span><span class="p">::</span><span class="n">SEE_OTHER</span><span class="p">);</span>
+<a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a><span class="w">    </span><span class="n">login</span><span class="p">.</span><span class="n">cookie</span>
+<a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a><span class="p">}</span>
 </code></pre></div>
 <p>Senha errada não é erro: olhe o <code>status</code>. <code>admin_csrf_token</code> lê só o token de
 qualquer página do painel com formulário.</p>
@@ -2841,32 +3012,32 @@ qualquer página do painel com formulário.</p>
 <p><code>assert_schema_metadata</code> falha quando um campo do documento OpenAPI não tem
 descrição ou exemplo. Um campo que guarda outro schema só precisa da
 descrição. Precisa da feature <code>openapi</code>.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="k">use</span><span class="w"> </span><span class="n">tempest_rust_sdk</span><span class="p">::</span><span class="n">testing</span><span class="p">::{</span><span class="n">assert_schema_metadata</span><span class="p">,</span><span class="w"> </span><span class="n">schema_metadata_findings</span><span class="p">};</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="k">use</span><span class="w"> </span><span class="n">utoipa</span><span class="p">::{</span><span class="n">OpenApi</span><span class="p">,</span><span class="w"> </span><span class="n">ToSchema</span><span class="p">};</span>
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="cp">#[derive(ToSchema)]</span>
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="k">struct</span><span class="w"> </span><span class="nc">ProductSchema</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a><span class="w">    </span><span class="sd">/// Name shown in the catalog.</span>
-<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a><span class="w">    </span><span class="cp">#[schema(examples(</span><span class="s">"Coffee"</span><span class="cp">))]</span>
-<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a><span class="w">    </span><span class="n">name</span><span class="p">:</span><span class="w"> </span><span class="nb">String</span><span class="p">,</span>
-<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a><span class="p">}</span>
-<a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a>
-<a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a><span class="cp">#[derive(ToSchema)]</span>
-<a id="__codelineno-8-12" name="__codelineno-8-12" href="#__codelineno-8-12"></a><span class="k">struct</span><span class="w"> </span><span class="nc">DraftSchema</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-8-13" name="__codelineno-8-13" href="#__codelineno-8-13"></a><span class="w">    </span><span class="n">price</span><span class="p">:</span><span class="w"> </span><span class="kt">i64</span><span class="p">,</span>
-<a id="__codelineno-8-14" name="__codelineno-8-14" href="#__codelineno-8-14"></a><span class="p">}</span>
-<a id="__codelineno-8-15" name="__codelineno-8-15" href="#__codelineno-8-15"></a>
-<a id="__codelineno-8-16" name="__codelineno-8-16" href="#__codelineno-8-16"></a><span class="cp">#[derive(OpenApi)]</span>
-<a id="__codelineno-8-17" name="__codelineno-8-17" href="#__codelineno-8-17"></a><span class="cp">#[openapi(components(schemas(ProductSchema)))]</span>
-<a id="__codelineno-8-18" name="__codelineno-8-18" href="#__codelineno-8-18"></a><span class="k">struct</span><span class="w"> </span><span class="nc">ApiDoc</span><span class="p">;</span>
-<a id="__codelineno-8-19" name="__codelineno-8-19" href="#__codelineno-8-19"></a>
-<a id="__codelineno-8-20" name="__codelineno-8-20" href="#__codelineno-8-20"></a><span class="cp">#[derive(OpenApi)]</span>
-<a id="__codelineno-8-21" name="__codelineno-8-21" href="#__codelineno-8-21"></a><span class="cp">#[openapi(components(schemas(DraftSchema)))]</span>
-<a id="__codelineno-8-22" name="__codelineno-8-22" href="#__codelineno-8-22"></a><span class="k">struct</span><span class="w"> </span><span class="nc">DraftDoc</span><span class="p">;</span>
-<a id="__codelineno-8-23" name="__codelineno-8-23" href="#__codelineno-8-23"></a>
-<a id="__codelineno-8-24" name="__codelineno-8-24" href="#__codelineno-8-24"></a><span class="n">assert_schema_metadata</span><span class="p">(</span><span class="o">&amp;</span><span class="n">ApiDoc</span><span class="p">::</span><span class="n">openapi</span><span class="p">());</span>
-<a id="__codelineno-8-25" name="__codelineno-8-25" href="#__codelineno-8-25"></a><span class="kd">let</span><span class="w"> </span><span class="n">findings</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">schema_metadata_findings</span><span class="p">(</span><span class="o">&amp;</span><span class="n">DraftDoc</span><span class="p">::</span><span class="n">openapi</span><span class="p">());</span>
-<a id="__codelineno-8-26" name="__codelineno-8-26" href="#__codelineno-8-26"></a><span class="fm">assert_eq!</span><span class="p">(</span><span class="n">findings</span><span class="p">[</span><span class="mi">0</span><span class="p">].</span><span class="n">render</span><span class="p">(),</span><span class="w"> </span><span class="s">"DraftSchema.price: missing description, examples"</span><span class="p">);</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="k">use</span><span class="w"> </span><span class="n">tempest_rust_sdk</span><span class="p">::</span><span class="n">testing</span><span class="p">::{</span><span class="n">assert_schema_metadata</span><span class="p">,</span><span class="w"> </span><span class="n">schema_metadata_findings</span><span class="p">};</span>
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="k">use</span><span class="w"> </span><span class="n">utoipa</span><span class="p">::{</span><span class="n">OpenApi</span><span class="p">,</span><span class="w"> </span><span class="n">ToSchema</span><span class="p">};</span>
+<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>
+<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="cp">#[derive(ToSchema)]</span>
+<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a><span class="k">struct</span><span class="w"> </span><span class="nc">ProductSchema</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a><span class="w">    </span><span class="sd">/// Name shown in the catalog.</span>
+<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a><span class="w">    </span><span class="cp">#[schema(examples(</span><span class="s">"Coffee"</span><span class="cp">))]</span>
+<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a><span class="w">    </span><span class="n">name</span><span class="p">:</span><span class="w"> </span><span class="nb">String</span><span class="p">,</span>
+<a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a><span class="p">}</span>
+<a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a>
+<a id="__codelineno-9-11" name="__codelineno-9-11" href="#__codelineno-9-11"></a><span class="cp">#[derive(ToSchema)]</span>
+<a id="__codelineno-9-12" name="__codelineno-9-12" href="#__codelineno-9-12"></a><span class="k">struct</span><span class="w"> </span><span class="nc">DraftSchema</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-9-13" name="__codelineno-9-13" href="#__codelineno-9-13"></a><span class="w">    </span><span class="n">price</span><span class="p">:</span><span class="w"> </span><span class="kt">i64</span><span class="p">,</span>
+<a id="__codelineno-9-14" name="__codelineno-9-14" href="#__codelineno-9-14"></a><span class="p">}</span>
+<a id="__codelineno-9-15" name="__codelineno-9-15" href="#__codelineno-9-15"></a>
+<a id="__codelineno-9-16" name="__codelineno-9-16" href="#__codelineno-9-16"></a><span class="cp">#[derive(OpenApi)]</span>
+<a id="__codelineno-9-17" name="__codelineno-9-17" href="#__codelineno-9-17"></a><span class="cp">#[openapi(components(schemas(ProductSchema)))]</span>
+<a id="__codelineno-9-18" name="__codelineno-9-18" href="#__codelineno-9-18"></a><span class="k">struct</span><span class="w"> </span><span class="nc">ApiDoc</span><span class="p">;</span>
+<a id="__codelineno-9-19" name="__codelineno-9-19" href="#__codelineno-9-19"></a>
+<a id="__codelineno-9-20" name="__codelineno-9-20" href="#__codelineno-9-20"></a><span class="cp">#[derive(OpenApi)]</span>
+<a id="__codelineno-9-21" name="__codelineno-9-21" href="#__codelineno-9-21"></a><span class="cp">#[openapi(components(schemas(DraftSchema)))]</span>
+<a id="__codelineno-9-22" name="__codelineno-9-22" href="#__codelineno-9-22"></a><span class="k">struct</span><span class="w"> </span><span class="nc">DraftDoc</span><span class="p">;</span>
+<a id="__codelineno-9-23" name="__codelineno-9-23" href="#__codelineno-9-23"></a>
+<a id="__codelineno-9-24" name="__codelineno-9-24" href="#__codelineno-9-24"></a><span class="n">assert_schema_metadata</span><span class="p">(</span><span class="o">&amp;</span><span class="n">ApiDoc</span><span class="p">::</span><span class="n">openapi</span><span class="p">());</span>
+<a id="__codelineno-9-25" name="__codelineno-9-25" href="#__codelineno-9-25"></a><span class="kd">let</span><span class="w"> </span><span class="n">findings</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">schema_metadata_findings</span><span class="p">(</span><span class="o">&amp;</span><span class="n">DraftDoc</span><span class="p">::</span><span class="n">openapi</span><span class="p">());</span>
+<a id="__codelineno-9-26" name="__codelineno-9-26" href="#__codelineno-9-26"></a><span class="fm">assert_eq!</span><span class="p">(</span><span class="n">findings</span><span class="p">[</span><span class="mi">0</span><span class="p">].</span><span class="n">render</span><span class="p">(),</span><span class="w"> </span><span class="s">"DraftSchema.price: missing description, examples"</span><span class="p">);</span>
 </code></pre></div>
 <div class="admonition note">
 <p class="admonition-title">Diferente do Python</p>
@@ -2879,38 +3050,38 @@ não é verificado.</p>
 <p><code>assert_subject_graph_valid</code> falha quando uma chave estrangeira nova impediria
 apagar um titular. Num serviço, monte as tabelas com
 <code>TableMetadata::of::&lt;user::Entity&gt;()</code>; veja <a href="../privacy/">Privacidade</a>.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="k">use</span><span class="w"> </span><span class="n">sea_orm</span><span class="p">::</span><span class="n">ColumnType</span><span class="p">;</span>
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="k">use</span><span class="w"> </span><span class="n">tempest_rust_sdk</span><span class="p">::</span><span class="n">privacy</span><span class="p">::{</span>
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="w">    </span><span class="n">ColumnMetadata</span><span class="p">,</span><span class="w"> </span><span class="n">ForeignKeyMetadata</span><span class="p">,</span><span class="w"> </span><span class="n">OnDeleteAction</span><span class="p">,</span><span class="w"> </span><span class="n">SubjectGraph</span><span class="p">,</span><span class="w"> </span><span class="n">SubjectGraphOptions</span><span class="p">,</span>
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="w">    </span><span class="n">TableMetadata</span><span class="p">,</span>
-<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a><span class="p">};</span>
-<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a><span class="k">use</span><span class="w"> </span><span class="n">tempest_rust_sdk</span><span class="p">::</span><span class="n">testing</span><span class="p">::</span><span class="n">assert_subject_graph_valid</span><span class="p">;</span>
-<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a>
-<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a><span class="kd">let</span><span class="w"> </span><span class="n">id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ColumnMetadata</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a><span class="w">    </span><span class="n">name</span><span class="p">:</span><span class="w"> </span><span class="s">"id"</span><span class="p">.</span><span class="n">to_owned</span><span class="p">(),</span>
-<a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a><span class="w">    </span><span class="n">column_type</span><span class="p">:</span><span class="w"> </span><span class="nc">ColumnType</span><span class="p">::</span><span class="n">Uuid</span><span class="p">,</span>
-<a id="__codelineno-9-11" name="__codelineno-9-11" href="#__codelineno-9-11"></a><span class="w">    </span><span class="n">nullable</span><span class="p">:</span><span class="w"> </span><span class="nc">false</span><span class="p">,</span>
-<a id="__codelineno-9-12" name="__codelineno-9-12" href="#__codelineno-9-12"></a><span class="w">    </span><span class="n">primary_key</span><span class="p">:</span><span class="w"> </span><span class="nc">true</span><span class="p">,</span>
-<a id="__codelineno-9-13" name="__codelineno-9-13" href="#__codelineno-9-13"></a><span class="w">    </span><span class="n">secret</span><span class="p">:</span><span class="w"> </span><span class="nc">false</span><span class="p">,</span>
-<a id="__codelineno-9-14" name="__codelineno-9-14" href="#__codelineno-9-14"></a><span class="p">};</span>
-<a id="__codelineno-9-15" name="__codelineno-9-15" href="#__codelineno-9-15"></a><span class="kd">let</span><span class="w"> </span><span class="n">users</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">TableMetadata</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-9-16" name="__codelineno-9-16" href="#__codelineno-9-16"></a><span class="w">    </span><span class="n">name</span><span class="p">:</span><span class="w"> </span><span class="s">"users"</span><span class="p">.</span><span class="n">to_owned</span><span class="p">(),</span>
-<a id="__codelineno-9-17" name="__codelineno-9-17" href="#__codelineno-9-17"></a><span class="w">    </span><span class="n">columns</span><span class="p">:</span><span class="w"> </span><span class="nc">vec</span><span class="o">!</span><span class="p">[</span><span class="n">id</span><span class="p">.</span><span class="n">clone</span><span class="p">()],</span>
-<a id="__codelineno-9-18" name="__codelineno-9-18" href="#__codelineno-9-18"></a><span class="w">    </span><span class="n">foreign_keys</span><span class="p">:</span><span class="w"> </span><span class="nb">Vec</span><span class="p">::</span><span class="n">new</span><span class="p">(),</span>
-<a id="__codelineno-9-19" name="__codelineno-9-19" href="#__codelineno-9-19"></a><span class="p">};</span>
-<a id="__codelineno-9-20" name="__codelineno-9-20" href="#__codelineno-9-20"></a><span class="kd">let</span><span class="w"> </span><span class="n">owner</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ColumnMetadata</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">name</span><span class="p">:</span><span class="w"> </span><span class="s">"user_id"</span><span class="p">.</span><span class="n">to_owned</span><span class="p">(),</span><span class="w"> </span><span class="n">primary_key</span><span class="p">:</span><span class="w"> </span><span class="nc">false</span><span class="p">,</span><span class="w"> </span><span class="o">..</span><span class="n">id</span><span class="p">.</span><span class="n">clone</span><span class="p">()</span><span class="w"> </span><span class="p">};</span>
-<a id="__codelineno-9-21" name="__codelineno-9-21" href="#__codelineno-9-21"></a><span class="kd">let</span><span class="w"> </span><span class="n">orders</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">TableMetadata</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-9-22" name="__codelineno-9-22" href="#__codelineno-9-22"></a><span class="w">    </span><span class="n">name</span><span class="p">:</span><span class="w"> </span><span class="s">"orders"</span><span class="p">.</span><span class="n">to_owned</span><span class="p">(),</span>
-<a id="__codelineno-9-23" name="__codelineno-9-23" href="#__codelineno-9-23"></a><span class="w">    </span><span class="n">columns</span><span class="p">:</span><span class="w"> </span><span class="nc">vec</span><span class="o">!</span><span class="p">[</span><span class="n">id</span><span class="p">,</span><span class="w"> </span><span class="n">owner</span><span class="p">],</span>
-<a id="__codelineno-9-24" name="__codelineno-9-24" href="#__codelineno-9-24"></a><span class="w">    </span><span class="n">foreign_keys</span><span class="p">:</span><span class="w"> </span><span class="nc">vec</span><span class="o">!</span><span class="p">[</span><span class="n">ForeignKeyMetadata</span><span class="p">::</span><span class="n">new</span><span class="p">(</span>
-<a id="__codelineno-9-25" name="__codelineno-9-25" href="#__codelineno-9-25"></a><span class="w">        </span><span class="s">"user_id"</span><span class="p">,</span>
-<a id="__codelineno-9-26" name="__codelineno-9-26" href="#__codelineno-9-26"></a><span class="w">        </span><span class="s">"users"</span><span class="p">,</span>
-<a id="__codelineno-9-27" name="__codelineno-9-27" href="#__codelineno-9-27"></a><span class="w">        </span><span class="s">"id"</span><span class="p">,</span>
-<a id="__codelineno-9-28" name="__codelineno-9-28" href="#__codelineno-9-28"></a><span class="w">        </span><span class="nb">Some</span><span class="p">(</span><span class="n">OnDeleteAction</span><span class="p">::</span><span class="n">Cascade</span><span class="p">),</span>
-<a id="__codelineno-9-29" name="__codelineno-9-29" href="#__codelineno-9-29"></a><span class="w">    </span><span class="p">)],</span>
-<a id="__codelineno-9-30" name="__codelineno-9-30" href="#__codelineno-9-30"></a><span class="p">};</span>
-<a id="__codelineno-9-31" name="__codelineno-9-31" href="#__codelineno-9-31"></a><span class="kd">let</span><span class="w"> </span><span class="n">graph</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">SubjectGraph</span><span class="p">::</span><span class="n">new</span><span class="p">([</span><span class="n">users</span><span class="p">,</span><span class="w"> </span><span class="n">orders</span><span class="p">],</span><span class="w"> </span><span class="s">"users"</span><span class="p">,</span><span class="w"> </span><span class="n">SubjectGraphOptions</span><span class="p">::</span><span class="n">default</span><span class="p">()).</span><span class="n">unwrap</span><span class="p">();</span>
-<a id="__codelineno-9-32" name="__codelineno-9-32" href="#__codelineno-9-32"></a><span class="n">assert_subject_graph_valid</span><span class="p">(</span><span class="o">&amp;</span><span class="n">graph</span><span class="p">);</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="k">use</span><span class="w"> </span><span class="n">sea_orm</span><span class="p">::</span><span class="n">ColumnType</span><span class="p">;</span>
+<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="k">use</span><span class="w"> </span><span class="n">tempest_rust_sdk</span><span class="p">::</span><span class="n">privacy</span><span class="p">::{</span>
+<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="w">    </span><span class="n">ColumnMetadata</span><span class="p">,</span><span class="w"> </span><span class="n">ForeignKeyMetadata</span><span class="p">,</span><span class="w"> </span><span class="n">OnDeleteAction</span><span class="p">,</span><span class="w"> </span><span class="n">SubjectGraph</span><span class="p">,</span><span class="w"> </span><span class="n">SubjectGraphOptions</span><span class="p">,</span>
+<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="w">    </span><span class="n">TableMetadata</span><span class="p">,</span>
+<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a><span class="p">};</span>
+<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a><span class="k">use</span><span class="w"> </span><span class="n">tempest_rust_sdk</span><span class="p">::</span><span class="n">testing</span><span class="p">::</span><span class="n">assert_subject_graph_valid</span><span class="p">;</span>
+<a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a>
+<a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a><span class="kd">let</span><span class="w"> </span><span class="n">id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ColumnMetadata</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-10-9" name="__codelineno-10-9" href="#__codelineno-10-9"></a><span class="w">    </span><span class="n">name</span><span class="p">:</span><span class="w"> </span><span class="s">"id"</span><span class="p">.</span><span class="n">to_owned</span><span class="p">(),</span>
+<a id="__codelineno-10-10" name="__codelineno-10-10" href="#__codelineno-10-10"></a><span class="w">    </span><span class="n">column_type</span><span class="p">:</span><span class="w"> </span><span class="nc">ColumnType</span><span class="p">::</span><span class="n">Uuid</span><span class="p">,</span>
+<a id="__codelineno-10-11" name="__codelineno-10-11" href="#__codelineno-10-11"></a><span class="w">    </span><span class="n">nullable</span><span class="p">:</span><span class="w"> </span><span class="nc">false</span><span class="p">,</span>
+<a id="__codelineno-10-12" name="__codelineno-10-12" href="#__codelineno-10-12"></a><span class="w">    </span><span class="n">primary_key</span><span class="p">:</span><span class="w"> </span><span class="nc">true</span><span class="p">,</span>
+<a id="__codelineno-10-13" name="__codelineno-10-13" href="#__codelineno-10-13"></a><span class="w">    </span><span class="n">secret</span><span class="p">:</span><span class="w"> </span><span class="nc">false</span><span class="p">,</span>
+<a id="__codelineno-10-14" name="__codelineno-10-14" href="#__codelineno-10-14"></a><span class="p">};</span>
+<a id="__codelineno-10-15" name="__codelineno-10-15" href="#__codelineno-10-15"></a><span class="kd">let</span><span class="w"> </span><span class="n">users</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">TableMetadata</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-10-16" name="__codelineno-10-16" href="#__codelineno-10-16"></a><span class="w">    </span><span class="n">name</span><span class="p">:</span><span class="w"> </span><span class="s">"users"</span><span class="p">.</span><span class="n">to_owned</span><span class="p">(),</span>
+<a id="__codelineno-10-17" name="__codelineno-10-17" href="#__codelineno-10-17"></a><span class="w">    </span><span class="n">columns</span><span class="p">:</span><span class="w"> </span><span class="nc">vec</span><span class="o">!</span><span class="p">[</span><span class="n">id</span><span class="p">.</span><span class="n">clone</span><span class="p">()],</span>
+<a id="__codelineno-10-18" name="__codelineno-10-18" href="#__codelineno-10-18"></a><span class="w">    </span><span class="n">foreign_keys</span><span class="p">:</span><span class="w"> </span><span class="nb">Vec</span><span class="p">::</span><span class="n">new</span><span class="p">(),</span>
+<a id="__codelineno-10-19" name="__codelineno-10-19" href="#__codelineno-10-19"></a><span class="p">};</span>
+<a id="__codelineno-10-20" name="__codelineno-10-20" href="#__codelineno-10-20"></a><span class="kd">let</span><span class="w"> </span><span class="n">owner</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ColumnMetadata</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">name</span><span class="p">:</span><span class="w"> </span><span class="s">"user_id"</span><span class="p">.</span><span class="n">to_owned</span><span class="p">(),</span><span class="w"> </span><span class="n">primary_key</span><span class="p">:</span><span class="w"> </span><span class="nc">false</span><span class="p">,</span><span class="w"> </span><span class="o">..</span><span class="n">id</span><span class="p">.</span><span class="n">clone</span><span class="p">()</span><span class="w"> </span><span class="p">};</span>
+<a id="__codelineno-10-21" name="__codelineno-10-21" href="#__codelineno-10-21"></a><span class="kd">let</span><span class="w"> </span><span class="n">orders</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">TableMetadata</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-10-22" name="__codelineno-10-22" href="#__codelineno-10-22"></a><span class="w">    </span><span class="n">name</span><span class="p">:</span><span class="w"> </span><span class="s">"orders"</span><span class="p">.</span><span class="n">to_owned</span><span class="p">(),</span>
+<a id="__codelineno-10-23" name="__codelineno-10-23" href="#__codelineno-10-23"></a><span class="w">    </span><span class="n">columns</span><span class="p">:</span><span class="w"> </span><span class="nc">vec</span><span class="o">!</span><span class="p">[</span><span class="n">id</span><span class="p">,</span><span class="w"> </span><span class="n">owner</span><span class="p">],</span>
+<a id="__codelineno-10-24" name="__codelineno-10-24" href="#__codelineno-10-24"></a><span class="w">    </span><span class="n">foreign_keys</span><span class="p">:</span><span class="w"> </span><span class="nc">vec</span><span class="o">!</span><span class="p">[</span><span class="n">ForeignKeyMetadata</span><span class="p">::</span><span class="n">new</span><span class="p">(</span>
+<a id="__codelineno-10-25" name="__codelineno-10-25" href="#__codelineno-10-25"></a><span class="w">        </span><span class="s">"user_id"</span><span class="p">,</span>
+<a id="__codelineno-10-26" name="__codelineno-10-26" href="#__codelineno-10-26"></a><span class="w">        </span><span class="s">"users"</span><span class="p">,</span>
+<a id="__codelineno-10-27" name="__codelineno-10-27" href="#__codelineno-10-27"></a><span class="w">        </span><span class="s">"id"</span><span class="p">,</span>
+<a id="__codelineno-10-28" name="__codelineno-10-28" href="#__codelineno-10-28"></a><span class="w">        </span><span class="nb">Some</span><span class="p">(</span><span class="n">OnDeleteAction</span><span class="p">::</span><span class="n">Cascade</span><span class="p">),</span>
+<a id="__codelineno-10-29" name="__codelineno-10-29" href="#__codelineno-10-29"></a><span class="w">    </span><span class="p">)],</span>
+<a id="__codelineno-10-30" name="__codelineno-10-30" href="#__codelineno-10-30"></a><span class="p">};</span>
+<a id="__codelineno-10-31" name="__codelineno-10-31" href="#__codelineno-10-31"></a><span class="kd">let</span><span class="w"> </span><span class="n">graph</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">SubjectGraph</span><span class="p">::</span><span class="n">new</span><span class="p">([</span><span class="n">users</span><span class="p">,</span><span class="w"> </span><span class="n">orders</span><span class="p">],</span><span class="w"> </span><span class="s">"users"</span><span class="p">,</span><span class="w"> </span><span class="n">SubjectGraphOptions</span><span class="p">::</span><span class="n">default</span><span class="p">()).</span><span class="n">unwrap</span><span class="p">();</span>
+<a id="__codelineno-10-32" name="__codelineno-10-32" href="#__codelineno-10-32"></a><span class="n">assert_subject_graph_valid</span><span class="p">(</span><span class="o">&amp;</span><span class="n">graph</span><span class="p">);</span>
 </code></pre></div>
 <h2 id="recapitulando">Recapitulando<a class="headerlink" href="#recapitulando" title="Permanent link">&para;</a></h2>
 <ul>

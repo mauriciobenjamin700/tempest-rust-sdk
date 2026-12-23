@@ -2135,6 +2135,87 @@
   
   
     <li class="md-nav__item">
+      <a href="openpix/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    OpenPix: cobrança Pix, reembolso e webhook
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="mercado-pago/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Mercado Pago
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="mercado-pago-adapter/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Mercado Pago: Pix e cartão pelo contrato
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="zap/" class="md-nav__link">
         
   
@@ -2404,7 +2485,7 @@
 </code></pre></div>
 <p>Ou direto no <code>Cargo.toml</code>:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="k">[dependencies]</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="n">tempest-rust-sdk</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">version</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"0.2"</span><span class="p">,</span><span class="w"> </span><span class="n">features</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"api"</span><span class="p">,</span><span class="w"> </span><span class="s2">"sqlite"</span><span class="p">]</span><span class="w"> </span><span class="p">}</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="n">tempest-rust-sdk</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">version</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"0.3"</span><span class="p">,</span><span class="w"> </span><span class="n">features</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"api"</span><span class="p">,</span><span class="w"> </span><span class="s2">"sqlite"</span><span class="p">]</span><span class="w"> </span><span class="p">}</span>
 </code></pre></div>
 <p>Precisa do Rust 1.94 ou mais novo.</p>
 <p>Cada feature do Cargo tem o nome do extra do Python que ela porta (<code>auth</code>,
@@ -2465,6 +2546,10 @@ idênticos. Cada página prova isso com teste de contrato contra o Python.</p>
   throttle, com as mesmas chaves do Python.</li>
 <li><a href="flags/">Feature flags</a>: <code>FeatureFlags</code> sobre backends em memória, de
   ambiente, Redis e em camadas, e a guarda de rota <code>make_flag_dependency</code>.</li>
+<li><a href="payment/">Pagamentos</a>: o contrato de Pix, cartão e saque, com a
+  <a href="stripe/">Stripe</a>, a <a href="openpix/">OpenPix</a> e o
+  <a href="mercado-pago/">Mercado Pago</a>, e um
+  <a href="mercado-pago-adapter/">simulador</a> para testar sem credenciais.</li>
 </ul>
 
 

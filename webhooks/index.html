@@ -2181,6 +2181,87 @@
   
   
     <li class="md-nav__item">
+      <a href="../openpix/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    OpenPix: cobrança Pix, reembolso e webhook
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../mercado-pago/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Mercado Pago
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../mercado-pago-adapter/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Mercado Pago: Pix e cartão pelo contrato
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../zap/" class="md-nav__link">
         
   
@@ -2730,9 +2811,10 @@ estão em <a href="../http-client/#guard-de-egress">Cliente HTTP</a>.</p>
   primeiro valor vê o falso.</li>
 <li>O texto do erro de transporte é o do <code>reqwest</code>; a classe segue o <code>httpx</code>
   (<code>ConnectError</code>, <code>ReadTimeout</code>), e o resto sai como <code>TransportError</code>.</li>
-<li>O <code>RSAWebhookSignatureVerifier</code> não foi portado: pede um crate de RSA, e o
-  <code>rsa</code> tem a RUSTSEC-2023-0071 sem correção. A caixa de entrada
-  (<code>db/webhook_inbox.py</code>) vem com a fase de banco.</li>
+<li>O <code>RSAWebhookSignatureVerifier</code> é <code>RsaWebhookSignatureVerifier</code> e pede a
+  feature <code>openpix</code>, a única que o usa. A chave é lida ao criar o verificador:
+  uma chave inválida falha ali, e não como assinatura que nunca bate. A
+  RUSTSEC-2023-0071 do crate <code>rsa</code> é sobre a chave privada, que não entra aqui.</li>
 </ul>
 <h2 id="recapitulando">Recapitulando<a class="headerlink" href="#recapitulando" title="Permanent link">&para;</a></h2>
 <ul>

@@ -2203,6 +2203,87 @@
   
   
     <li class="md-nav__item">
+      <a href="../openpix/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    OpenPix: cobrança Pix, reembolso e webhook
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../mercado-pago/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Mercado Pago
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../mercado-pago-adapter/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Mercado Pago: Pix e cartão pelo contrato
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../zap/" class="md-nav__link">
         
   
@@ -2855,8 +2936,8 @@ continuar igual.</p>
   <code>ConnectTimeout</code> não é repetido nem conta, então um host que engole o SYN
   nunca abre o breaker.</li>
 <li>Conexão derrubada sem resposta (<code>RemoteProtocolError</code> e afins no <code>httpx</code>,
-  <code>HttpClientError::Transport</code> aqui) não é repetida em nenhum dos dois, mas
-  no Rust conta no breaker.</li>
+  <code>HttpClientError::Transport</code> aqui) não é repetida: o servidor pode já ter
+  processado o pedido. O Python repete. Nos dois, conta no breaker.</li>
 <li>O breaker usa o host da URL já montada. No Python ele concatena
   <code>base_url + url</code>: <code>"health"</code> com base que tem porta dá <code>InvalidURL</code>, e sem
   porta a chave vira <code>api.x.comhealth</code>.</li>

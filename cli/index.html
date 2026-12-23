@@ -1848,6 +1848,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#mercado-pago" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Mercado Pago
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#o-binario-do-servico" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2192,6 +2203,87 @@
   
   
     <li class="md-nav__item">
+      <a href="../openpix/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    OpenPix: cobrança Pix, reembolso e webhook
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../mercado-pago/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Mercado Pago
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../mercado-pago-adapter/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Mercado Pago: Pix e cartão pelo contrato
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../zap/" class="md-nav__link">
         
   
@@ -2456,6 +2548,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#mercado-pago" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Mercado Pago
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#o-binario-do-servico" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2624,6 +2727,12 @@ feature não está ligada. <code>REDIS_URL</code>, <code>RABBITMQ_URL</code>, <c
 desligado (<code>rpassword</code>, como o <code>getpass</code> do Python — fora de um terminal,
 lê pelo stdin com o mesmo aviso) e passa pela mesma política de senha do
 login (<code>AUTH_PASSWORD_*</code>). <code>deactivate</code> revoga os refresh tokens ativos.</p>
+<h2 id="mercado-pago">Mercado Pago<a class="headerlink" href="#mercado-pago" title="Permanent link">&para;</a></h2>
+<p>Com <code>mercado-pago</code>, <code>tempest mercado-pago simulate-webhook</code> assina uma entrega
+e a manda para o serviço local. Veja
+<a href="../mercado-pago/#7-simular-uma-entrega">Mercado Pago</a>. Com <code>api</code> e <code>testing</code>,
+<code>tempest mercado-pago fake-api</code> serve a
+<a href="../mercado-pago-adapter/#mais-de-um-processo">API de Orders simulada</a>.</p>
 <h2 id="o-binario-do-servico">O binário do serviço<a class="headerlink" href="#o-binario-do-servico" title="Permanent link">&para;</a></h2>
 <p>O <code>src/bin/tempest.rs</code> gerado é este builder. Cada método liga um pedaço:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="k">use</span><span class="w"> </span><span class="n">tempest_rust_sdk</span><span class="p">::</span><span class="n">cli</span><span class="p">::{</span><span class="n">CliIo</span><span class="p">,</span><span class="w"> </span><span class="n">Tempest</span><span class="p">,</span><span class="w"> </span><span class="n">clap</span><span class="p">};</span>

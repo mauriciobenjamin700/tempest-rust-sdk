@@ -2192,6 +2192,87 @@
   
   
     <li class="md-nav__item">
+      <a href="../openpix/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    OpenPix: Pix charges, refunds and webhooks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../mercado-pago/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Mercado Pago
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../mercado-pago-adapter/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Mercado Pago: Pix and cards through the contract
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../zap/" class="md-nav__link">
         
   
@@ -2513,9 +2594,11 @@
 <code>tempest_fastapi_sdk.integrations.payment</code> 1.0.0: one contract to charge,
 refund and transfer, whatever the provider.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="k">[dependencies]</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="n">tempest-rust-sdk</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">version</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"0.2"</span><span class="p">,</span><span class="w"> </span><span class="n">features</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"api"</span><span class="p">]</span><span class="w"> </span><span class="p">}</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="n">tempest-rust-sdk</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">version</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"0.3"</span><span class="p">,</span><span class="w"> </span><span class="n">features</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"api"</span><span class="p">]</span><span class="w"> </span><span class="p">}</span>
 </code></pre></div>
-<p>The contract is in every build. Each provider comes with its own feature.</p>
+<p>The contract is in every build. Each provider comes with its own feature.
+OpenPix's is <a href="../openpix/#5-charge-through-the-common-contract"><code>OpenPixPixProvider</code></a>; in tests,
+use <a href="../testing-fakes/#payments"><code>FakePixProvider</code></a>.</p>
 <p>Your service depends on <code>PixProvider</code> and gets a <code>PixCharge</code> back. The
 provider's JSON never reaches your business rules, so changing providers does
 not touch them.</p>
@@ -2708,8 +2791,11 @@ verifier produces: an unverified body does not compile.</p>
 <li>The router's percentage does not change after it is built.</li>
 <li>Errors are a single <code>PaymentError</code>; the router's <code>KeyError</code> is
   <code>UnknownProvider</code> and its <code>TypeError</code> is <code>CannotRefund</code>.</li>
-<li>For international cards, see the <a href="../stripe/">Stripe</a> page.</li>
-<li>The OpenPix and Mercado Pago adapters are not ported yet.</li>
+<li>For international cards, see the <a href="../stripe/">Stripe</a> page; the client, money
+  and webhook of OpenPix are in <a href="../openpix/">OpenPix</a> and Mercado Pago's in
+  <a href="../mercado-pago/">Mercado Pago</a>.</li>
+<li>The ready adapters: <a href="../openpix/">OpenPix</a> and
+  <a href="../mercado-pago-adapter/">Mercado Pago</a>.</li>
 </ul>
 <h2 id="recap">Recap<a class="headerlink" href="#recap" title="Permanent link">&para;</a></h2>
 <ul>

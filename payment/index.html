@@ -2192,6 +2192,87 @@
   
   
     <li class="md-nav__item">
+      <a href="../openpix/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    OpenPix: cobrança Pix, reembolso e webhook
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../mercado-pago/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Mercado Pago
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../mercado-pago-adapter/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Mercado Pago: Pix e cartão pelo contrato
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../zap/" class="md-nav__link">
         
   
@@ -2513,9 +2594,11 @@
 <code>tempest_fastapi_sdk.integrations.payment</code> da 1.0.0: um contrato só para
 cobrar, estornar e transferir, seja qual for o provedor.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="k">[dependencies]</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="n">tempest-rust-sdk</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">version</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"0.2"</span><span class="p">,</span><span class="w"> </span><span class="n">features</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"api"</span><span class="p">]</span><span class="w"> </span><span class="p">}</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="n">tempest-rust-sdk</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">version</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"0.3"</span><span class="p">,</span><span class="w"> </span><span class="n">features</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"api"</span><span class="p">]</span><span class="w"> </span><span class="p">}</span>
 </code></pre></div>
-<p>O contrato está em todo build. Cada provedor entra pela sua feature.</p>
+<p>O contrato está em todo build. Cada provedor entra pela sua feature. O da OpenPix é o
+<a href="../openpix/#5-cobrar-pelo-contrato-comum"><code>OpenPixPixProvider</code></a>; nos testes, use o
+<a href="../testing-fakes/#pagamentos"><code>FakePixProvider</code></a>.</p>
 <p>O seu serviço depende de <code>PixProvider</code> e recebe <code>PixCharge</code>. O JSON do
 provedor nunca chega à regra de negócio, então trocar de provedor não mexe
 nela.</p>
@@ -2707,8 +2790,11 @@ produz: corpo não verificado não compila.</p>
 <li>O percentual do router não muda depois de montado.</li>
 <li>Os erros são um <code>PaymentError</code> só; o <code>KeyError</code> do router é
   <code>UnknownProvider</code> e o <code>TypeError</code> é <code>CannotRefund</code>.</li>
-<li>Para cartão internacional, há a página da <a href="../stripe/">Stripe</a>.</li>
-<li>Os adapters de OpenPix e Mercado Pago ainda não foram portados.</li>
+<li>Para cartão internacional, há a página da <a href="../stripe/">Stripe</a>; o cliente, o
+  dinheiro e o webhook da OpenPix estão em <a href="../openpix/">OpenPix</a> e os do
+  Mercado Pago em <a href="../mercado-pago/">Mercado Pago</a>.</li>
+<li>Os adapters prontos: <a href="../openpix/#5-cobrar-pelo-contrato-comum">OpenPix</a> e
+  <a href="../mercado-pago-adapter/">Mercado Pago</a>.</li>
 </ul>
 <h2 id="recapitulando">Recapitulando<a class="headerlink" href="#recapitulando" title="Permanent link">&para;</a></h2>
 <ul>
