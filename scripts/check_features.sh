@@ -89,6 +89,11 @@ COMBINATIONS=(
     genai-hosted,prometheus
     mercado-pago,api
     cli,mercado-pago
+    mercado-pago,testing
+    mercado-pago,api,testing
+    mercado-pago,api,db
+    admin,mercado-pago,testing
+    cli,mercado-pago,api,testing
 )
 
 log="$(mktemp)"

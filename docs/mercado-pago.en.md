@@ -13,10 +13,8 @@ tempest-rust-sdk = { version = "0.3", features = ["mercado-pago", "api", "settin
 The `mercado-pago` feature turns `http` on. The webhook extractor also needs
 `api`; `MercadoPagoSettings` needs `settings`.
 
-!!! info "Not ported yet"
-    The Pix and card adapters, the simulated Orders API
-    (`FakeMercadoPagoOrdersAPI`) and the `tempest mercado-pago fake-api`
-    command.
+To charge through the common contract, and to simulate payments without an
+account, see [Pix and cards through the contract](mercado-pago-adapter.md).
 
 ## 1. Talking to the API
 
@@ -237,7 +235,9 @@ HTTP 200
 
 - `--order-json order.json` sends a whole order; `--url` changes the route.
 - `--fake-api` and `--transition pay` move the order in a simulated API before
-  the delivery. For now, Python's `tempest mercado-pago fake-api` serves it.
+  the delivery.
+  [`tempest mercado-pago fake-api`](mercado-pago-adapter.md#more-than-one-process)
+  serves it.
 - It exits with `1` when the route does not answer `2xx`, and with `2` on a
   usage error.
 

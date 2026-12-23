@@ -16,7 +16,7 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
   `PaymentClientError` e `RsaWebhookSignatureVerifier` (`RSAWebhookSignatureVerifier`, em
   `webhooks`, com a mesma feature). O texto do erro de UUID, e-mail e enum das integrações não
   repete mais o valor recebido.
-- `integrations::payment::mercado_pago` (feature `mercado-pago`):
+- `integrations::payment::mercado_pago` (D135, feature nova `mercado-pago`, que liga a `http` e `settings`):
   `MercadoPagoClient` com as 132 operações da API e seus tipos; conversão
   exata entre centavos e os reais do Mercado Pago (`to_cents`, `from_cents`,
   `format_amount`), tópicos (`MercadoPagoEventEnum`) e webhook verificado:
@@ -29,6 +29,15 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
   Em `testing::fakes`, sem feature além de `testing`: `FakePixProvider`, `FakePixWebhookEvent`,
   `FakeCardProvider` e `FakePayoutProvider`. Webhook ou resposta da OpenPix com metade de um
   emoji (`"\ud83d"` sozinho) agora é lido, com `U+FFFD` no lugar.
+- `integrations::payment::adapters` (D137, feature `mercado-pago`):
+  `MercadoPagoPixProvider` e `MercadoPagoCardProvider` pelo contrato de
+  pagamento, `mercado_pago_provider_for` e, com `api`,
+  `make_mercado_pago_router` (webhook e, com `db`, saque).
+- Mercado Pago simulado, com `testing`: `FakeMercadoPagoOrdersApi`,
+  `MercadoPagoSimulator`, as rotas `/dev/mercado-pago`, as ações
+  `mercado_pago_simulation_actions` do painel (`admin`) e
+  `tempest mercado-pago fake-api` (`cli` e `api`). Recusado fora de
+  `ENV=development` e `ENV=test`.
 
 ## [0.2.0] — 2026-12-22
 

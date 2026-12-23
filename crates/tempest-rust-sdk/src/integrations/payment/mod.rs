@@ -24,7 +24,7 @@
 //! Every amount is an integer number of cents (`i64`). Always compiled; a
 //! provider lives behind the feature of its Python extra.
 
-#[cfg(feature = "openpix")]
+#[cfg(any(feature = "openpix", feature = "mercado-pago"))]
 pub mod adapters;
 #[cfg(any(feature = "openpix", feature = "mercado-pago"))]
 mod api;

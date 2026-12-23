@@ -47,9 +47,9 @@
 //! too. The canonical payment contract (Pix charge, refund, card, payout,
 //! provider rollout, settlement check) lives under
 //! `tempest_rust_sdk::integrations::payment`, always compiled, with Stripe
-//! in its `stripe` module behind `http`, `OpenPix` in `openpix` (its adapters
-//! in `adapters`) and Mercado Pago in `mercado_pago`, each behind the feature
-//! of its name,
+//! in its `stripe` module behind `http`, `OpenPix` in `openpix` and Mercado
+//! Pago in `mercado_pago`, each behind the feature of its name with its
+//! adapters in `adapters`,
 //! and `PixKeyType` under `tempest_rust_sdk::pix`. `.xlsx` writing
 //! (`SheetWriter`) lives under `tempest_rust_sdk::spreadsheet`, behind
 //! `spreadsheet`; its number formats and theme always compile. Data-subject
@@ -849,6 +849,14 @@ mod docs_examples {
     #[cfg(all(feature = "mercado-pago", feature = "api", feature = "settings"))]
     #[doc = include_str!("../../../docs/mercado-pago.en.md")]
     struct MercadoPagoEnUs;
+
+    #[cfg(all(feature = "mercado-pago", feature = "api", feature = "testing"))]
+    #[doc = include_str!("../../../docs/mercado-pago-adapter.md")]
+    struct MercadoPagoAdapterPtBr;
+
+    #[cfg(all(feature = "mercado-pago", feature = "api", feature = "testing"))]
+    #[doc = include_str!("../../../docs/mercado-pago-adapter.en.md")]
+    struct MercadoPagoAdapterEnUs;
 
     #[cfg(all(
         feature = "http",

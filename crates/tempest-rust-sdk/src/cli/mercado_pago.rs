@@ -3,8 +3,8 @@
 //!
 //! Port of `tempest_fastapi_sdk.cli.mercado_pago`: `simulate-webhook` signs a
 //! delivery the way Mercado Pago does, posts it to the service's webhook
-//! route and prints what the route answered. `fake-api` needs the simulated
-//! Orders API and is not ported yet.
+//! route and prints what the route answered. `fake-api`, behind `api` and
+//! `testing`, serves the simulated Orders API.
 //!
 //! The secret is never accepted as an argument, because a value typed on the
 //! command line lands in the shell history and in `ps`, and it is never
@@ -12,19 +12,25 @@
 
 use std::error::Error;
 use std::fmt::Write as _;
+#[cfg(all(feature = "api", feature = "testing"))]
+use std::path::PathBuf;
 use std::time::Duration;
 
+#[cfg(all(feature = "api", feature = "testing"))]
+use axum::Router;
 use clap::{Args, Subcommand};
-use serde_json::{Map, Value, json};
-use uuid::Uuid;
+use serde_json::{Map, Value};
 
 use super::io::CliIo;
-use crate::core::unix_time;
-use crate::integrations::payment::mercado_pago::{
-    MERCADO_PAGO_DATA_ID_QUERY, MERCADO_PAGO_REQUEST_ID_HEADER, MERCADO_PAGO_SIGNATURE_HEADER,
-    MercadoPagoEventEnum, SignedIds, sign_manifest,
+#[cfg(all(feature = "api", feature = "testing"))]
+use crate::api::{ServerOptions, run_server};
+use crate::integrations::payment::mercado_pago::delivery::{
+    FAKE_CONTROL_PREFIX, MercadoPagoDelivery, MercadoPagoDeliveryOptions,
+    build_mercado_pago_delivery,
 };
-use crate::python::{dumps_ascii, quote, str_value, strip};
+use crate::python::{quote, str_value, strip};
+#[cfg(all(feature = "api", feature = "testing"))]
+use crate::testing::fakes::{FakeMercadoPagoOrdersApi, make_fake_orders_app};
 
 /// Route `simulate-webhook` posts to by default.
 pub const DEFAULT_WEBHOOK_URL: &str = "http://127.0.0.1:8000/webhooks/mercado-pago";
@@ -33,15 +39,9 @@ pub const DEFAULT_WEBHOOK_URL: &str = "http://127.0.0.1:8000/webhooks/mercado-pa
 /// [`MercadoPagoSettings`](crate::settings::MercadoPagoSettings) field.
 pub const DEFAULT_SECRET_ENV: &str = "MERCADOPAGO_WEBHOOK_SECRET";
 
-/// Prefix of the control routes of a simulated Orders API: Python's
-/// `FAKE_CONTROL_PREFIX`.
-const FAKE_CONTROL_PREFIX: &str = "/_fake";
-
-/// Ported from `tempest_fastapi_sdk`'s `FAKE_APPLICATION_ID`.
-const FAKE_APPLICATION_ID: &str = "2000000002";
-
-/// Ported from `tempest_fastapi_sdk`'s `FAKE_USER_ID`.
-const FAKE_USER_ID: &str = "1000000001";
+/// Port `fake-api` binds by default.
+#[cfg(all(feature = "api", feature = "testing"))]
+pub const DEFAULT_FAKE_API_PORT: u16 = 8090;
 
 /// How long a connection, and each read, may take.
 const TIMEOUT: Duration = Duration::from_secs(10);
@@ -51,6 +51,27 @@ const TIMEOUT: Duration = Duration::from_secs(10);
 pub(super) enum MercadoPagoCommand {
     /// Sign a Mercado Pago delivery and post it to a webhook route.
     SimulateWebhook(SimulateWebhookArgs),
+    /// Serve the simulated Mercado Pago Orders API over HTTP.
+    ///
+    /// Without --state-file the orders live in memory and are lost when the
+    /// process stops. Point the service at it by setting its
+    /// `MERCADOPAGO_BASE_URL` to the address printed here.
+    #[cfg(all(feature = "api", feature = "testing"))]
+    FakeApi(FakeApiArgs),
+}
+
+#[cfg(all(feature = "api", feature = "testing"))]
+#[derive(Debug, Args)]
+pub(super) struct FakeApiArgs {
+    /// Bind interface.
+    #[arg(long, default_value = "127.0.0.1")]
+    host: String,
+    /// TCP port.
+    #[arg(long, default_value_t = DEFAULT_FAKE_API_PORT, value_parser = clap::value_parser!(u16).range(1..))]
+    port: u16,
+    /// `SQLite` file that keeps the orders across restarts (default: memory).
+    #[arg(long)]
+    state_file: Option<String>,
 }
 
 #[derive(Debug, Args)]
@@ -101,142 +122,6 @@ enum Stop {
     Unreachable(String),
     /// What was printed says enough, exit `1`.
     Refused,
-}
-
-/// One signed notification.
-struct Delivery {
-    query: Vec<(&'static str, String)>,
-    headers: [(&'static str, String); 3],
-    action: String,
-    body: String,
-}
-
-impl Delivery {
-    /// The notification Mercado Pago sends about `order`, signed with
-    /// `secret`.
-    ///
-    /// Ported from `tempest_fastapi_sdk`'s `build_mercado_pago_delivery`. The
-    /// shape is the one of a real production delivery.
-    fn build(
-        order: &Map<String, Value>,
-        secret: &str,
-        action: Option<String>,
-        live_mode: bool,
-    ) -> Result<Self, String> {
-        let topic: &str = MercadoPagoEventEnum::Order.value();
-        let data_id: &str = order
-            .get("id")
-            .and_then(Value::as_str)
-            .filter(|id| !id.is_empty())
-            .ok_or("A delivery needs an order with a non-empty string 'id'.")?;
-        let request_id: String = Uuid::new_v4().to_string();
-        let timestamp: String = format!("{:.0}", unix_time().floor());
-        let ids: SignedIds<'_> = SignedIds {
-            data_id,
-            request_id: &request_id,
-        };
-        let digest: String =
-            sign_manifest(secret, ids, &timestamp).map_err(|error| error.to_string())?;
-        let mut query: Vec<(&'static str, String)> = Vec::new();
-        if let Some(reference) = order
-            .get("external_reference")
-            .and_then(Value::as_str)
-            .filter(|reference| !reference.is_empty())
-        {
-            query.push(("data.external_reference", reference.to_owned()));
-        }
-        query.push((MERCADO_PAGO_DATA_ID_QUERY, data_id.to_owned()));
-        query.push(("type", topic.to_owned()));
-        let action: String = action.unwrap_or_else(|| {
-            let status: &str = order
-                .get("status")
-                .and_then(Value::as_str)
-                .filter(|status| !status.is_empty())
-                .unwrap_or("updated");
-            format!("{topic}.{status}")
-        });
-        let payload: Value = json!({
-            "action": action,
-            "api_version": "v1",
-            "application_id": FAKE_APPLICATION_ID,
-            "data": summary(order),
-            "live_mode": live_mode,
-            "type": topic,
-            "user_id": FAKE_USER_ID,
-        });
-        Ok(Self {
-            query,
-            headers: [
-                (
-                    MERCADO_PAGO_SIGNATURE_HEADER,
-                    format!("ts={timestamp},v1={digest}"),
-                ),
-                (MERCADO_PAGO_REQUEST_ID_HEADER, request_id),
-                ("content-type", "application/json".to_owned()),
-            ],
-            action,
-            body: dumps_ascii(&payload, false),
-        })
-    }
-
-    /// `endpoint` with this delivery's query string.
-    fn url(&self, endpoint: &str) -> String {
-        let query: Vec<String> = self
-            .query
-            .iter()
-            .map(|(name, value)| format!("{name}={}", quote(value, b"").replace("%20", "+")))
-            .collect();
-        let separator: char = if endpoint.contains('?') { '&' } else { '?' };
-        format!("{endpoint}{separator}{}", query.join("&"))
-    }
-}
-
-/// The `keys` of `source` it has, in the order of `keys`.
-fn pick(source: &Map<String, Value>, keys: &[&str]) -> Map<String, Value> {
-    keys.iter()
-        .filter_map(|key| Some(((*key).to_owned(), source.get(*key)?.clone())))
-        .collect()
-}
-
-/// An order cut down to what a delivery's `data` carries. A key the order
-/// lacks is left out rather than invented.
-fn summary(order: &Map<String, Value>) -> Map<String, Value> {
-    let mut summary: Map<String, Value> = pick(
-        order,
-        &[
-            "id",
-            "type",
-            "external_reference",
-            "status",
-            "status_detail",
-            "total_amount",
-            "total_paid_amount",
-            "version",
-        ],
-    );
-    let payments: Option<&Vec<Value>> = order
-        .get("transactions")
-        .and_then(|transactions| transactions.get("payments"))
-        .and_then(Value::as_array);
-    if let Some(payments) = payments {
-        let payments: Vec<Value> = payments
-            .iter()
-            .filter_map(Value::as_object)
-            .map(|payment| {
-                let method: Map<String, Value> = payment
-                    .get("payment_method")
-                    .and_then(Value::as_object)
-                    .map(|method| pick(method, &["id", "type"]))
-                    .unwrap_or_default();
-                let mut payment: Map<String, Value> =
-                    pick(payment, &["id", "amount", "status", "status_detail"]);
-                payment.insert("payment_method".to_owned(), Value::Object(method));
-                Value::Object(payment)
-            })
-            .collect();
-        summary.insert("transactions".to_owned(), json!({"payments": payments}));
-    }
-    summary
 }
 
 /// The webhook secret, from the file or the variable. A message names the
@@ -361,11 +246,16 @@ async fn simulate(args: &SimulateWebhookArgs, io: &mut CliIo<'_>) -> Result<(), 
     let action: Option<String> = Some(args.action.clone())
         .filter(|action| !action.is_empty())
         .or(reported);
-    let delivery: Delivery =
-        Delivery::build(&order, &secret, action, args.live_mode).map_err(Stop::Usage)?;
+    let options: MercadoPagoDeliveryOptions = MercadoPagoDeliveryOptions {
+        action,
+        live_mode: args.live_mode,
+        ..MercadoPagoDeliveryOptions::default()
+    };
+    let delivery: MercadoPagoDelivery =
+        build_mercado_pago_delivery(&order, &secret, options).map_err(Stop::Usage)?;
     let url: String = delivery.url(&args.url);
     io.echo(&format!("POST {url}"));
-    io.echo(&format!("action: {}", delivery.action));
+    io.echo(&format!("action: {}", delivery.action()));
     let mut request: reqwest::RequestBuilder = client.post(url).body(delivery.body);
     for (name, value) in delivery.headers {
         request = request.header(name, value);
@@ -382,14 +272,46 @@ async fn simulate(args: &SimulateWebhookArgs, io: &mut CliIo<'_>) -> Result<(), 
     }
 }
 
+/// Serve the simulated Orders API until the process is told to stop.
+#[cfg(all(feature = "api", feature = "testing"))]
+async fn serve_fake_api(args: &FakeApiArgs, io: &mut CliIo<'_>) -> Result<(), Stop> {
+    let state_file: Option<PathBuf> = args.state_file.as_deref().map(|file| io.resolve(file));
+    let app: Router = make_fake_orders_app(FakeMercadoPagoOrdersApi::default(), state_file)
+        .await
+        .map_err(|error| Stop::Unreachable(format!("could not open the state file: {error}")))?;
+    let location: String = args
+        .state_file
+        .as_ref()
+        .map(|file| format!(", state in {file}"))
+        .unwrap_or_default();
+    let options: ServerOptions = ServerOptions {
+        host: Some(args.host.clone()),
+        port: Some(args.port),
+    };
+    let address: String = options.address();
+    io.echo(&format!(
+        "Fake Mercado Pago Orders API on http://{address}{location}"
+    ));
+    run_server(app, &options)
+        .await
+        .map_err(|error| Stop::Unreachable(format!("could not serve on {address}: {error}")))
+}
+
+async fn dispatch(command: &MercadoPagoCommand, io: &mut CliIo<'_>) -> Result<(), Stop> {
+    match command {
+        MercadoPagoCommand::SimulateWebhook(args) => simulate(args, io).await,
+        #[cfg(all(feature = "api", feature = "testing"))]
+        MercadoPagoCommand::FakeApi(args) => serve_fake_api(args, io).await,
+    }
+}
+
 /// Run `mercado-pago` and return its exit code.
 pub(super) fn run(command: &MercadoPagoCommand, io: &mut CliIo<'_>) -> i32 {
-    let MercadoPagoCommand::SimulateWebhook(args) = command;
     let outcome: Result<(), Stop> = tokio::runtime::Builder::new_current_thread()
         .enable_all()
         .build()
         .map_err(|error| Stop::Unreachable(error.to_string()))
-        .and_then(|runtime| runtime.block_on(simulate(args, io)));
+        .and_then(|runtime| runtime.block_on(dispatch(command, io)));
     let (message, code): (String, i32) = match outcome {
         Ok(()) => return 0,
         Err(Stop::Refused) => return 1,

@@ -39,7 +39,7 @@ use crate::core::{Clock, unix_clock};
 use crate::exceptions::{AppError, UnauthorizedException, missing_extension};
 #[cfg(feature = "api")]
 use crate::python::latin1;
-use crate::python::{compare_digest, is_truthy, str_value, strip};
+use crate::python::{compare_digest, is_truthy, loads, str_value, strip};
 use crate::webhooks::{
     WebhookConfigError, WebhookSignatureVerifier, WebhookSignatureVerifierOptions,
 };
@@ -317,9 +317,15 @@ impl fmt::Debug for MercadoPagoWebhookEvent {
 /// The topic is the body's `type`, or `query_type` when the body has none. A
 /// body that is not a JSON object leaves the payload empty: the delivery
 /// verified, and refusing it would only make the provider send it again.
+///
+/// Half of an emoji, left by a text the provider cut, is read as U+FFFD.
+/// [`body`](MercadoPagoWebhookEvent::body) keeps the bytes as they came.
 #[must_use]
 pub fn parse_notification(data_id: &str, query_type: &str, body: Bytes) -> MercadoPagoWebhookEvent {
-    let payload: Map<String, Value> = serde_json::from_slice(&body).unwrap_or_default();
+    let payload: Map<String, Value> = match loads(&body) {
+        Ok(Value::Object(payload)) => payload,
+        _ => Map::new(),
+    };
     let named: String = payload
         .get("type")
         .filter(|value| is_truthy(value))

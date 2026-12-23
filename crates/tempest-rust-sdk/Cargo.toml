@@ -105,7 +105,7 @@ cli = ["settings", "dep:clap", "dep:getrandom", "dep:p256", "dep:rpassword", "to
 sse = ["api", "tokio/macros", "dep:futures-util"]
 websocket = ["api", "axum/ws", "tokio/macros", "tokio/io-util", "dep:tokio-tungstenite", "dep:futures-util", "futures-util/sink"]
 geo = ["dep:hmac", "dep:getrandom"]
-mercado-pago = ["http"]
+mercado-pago = ["http", "settings"]
 mcp = ["api", "dep:reqwest", "dep:rmcp", "tokio/io-util", "tokio/macros", "tokio/process"]
 
 [[bin]]

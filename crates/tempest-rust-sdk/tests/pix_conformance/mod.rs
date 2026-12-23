@@ -10,8 +10,8 @@ use std::sync::Arc;
 use tempest_rust_sdk::exceptions::PixRefundExceedsBalanceException;
 use tempest_rust_sdk::integrations::payment::{
     PaymentError, PaymentStatusEnum, PixCharge, PixChargeRequest, PixConfirmationOutcomeEnum,
-    PixEventTypeEnum, PixPaymentConfirmation, PixPaymentEvent, PixProvider, PixProviderRouter,
-    PixProviderRouterOptions, PixRefund, PixRefundProvider, PixRefundStatusEnum,
+    PixEventTypeEnum, PixPayer, PixPaymentConfirmation, PixPaymentEvent, PixProvider,
+    PixProviderRouter, PixProviderRouterOptions, PixRefund, PixRefundProvider, PixRefundStatusEnum,
     confirm_pix_payment,
 };
 
@@ -19,6 +19,11 @@ const TOTAL: i64 = 1990;
 
 /// One provider, and the hand that moves what is behind it.
 pub trait Stage {
+    /// Whether the provider ties a reference to the whole request, and
+    /// refuses the same one with anything changed, instead of answering what
+    /// the reference already names.
+    const SAME_REQUEST_ONLY: bool = false;
+
     /// The provider under test.
     fn provider(&self) -> Arc<dyn PixRefundProvider>;
 
@@ -33,12 +38,21 @@ pub trait Stage {
 }
 
 async fn open(stage: &impl Stage, reference: &str, amount: i64) -> PixCharge {
-    let request: PixChargeRequest = PixChargeRequest::new(amount, reference).expect("valid");
-    stage
-        .provider()
-        .create_pix_charge(&request)
-        .await
-        .expect("a charge")
+    create(stage, reference, amount).await.expect("a charge")
+}
+
+async fn create(
+    stage: &impl Stage,
+    reference: &str,
+    amount: i64,
+) -> Result<PixCharge, PaymentError> {
+    let mut request: PixChargeRequest = PixChargeRequest::new(amount, reference).expect("valid");
+    request.payer = Some(PixPayer {
+        email: Some("buyer@example.com".to_owned()),
+        ..PixPayer::default()
+    });
+    let provider: Arc<dyn PixRefundProvider> = stage.provider();
+    provider.create_pix_charge(&request).await
 }
 
 async fn paid(stage: &impl Stage, reference: &str) -> String {
@@ -96,7 +110,7 @@ pub async fn conforms<S: Stage>(stage: impl AsyncFn() -> S) {
     the_router_keeps_a_charge_where_it_was_born(&stage().await).await;
 }
 
-async fn a_charge_is_created_once(stage: &impl Stage) {
+async fn a_charge_is_created_once<S: Stage>(stage: &S) {
     let first: PixCharge = open(stage, "order-1", TOTAL).await;
     assert_eq!(first.provider, stage.provider().provider_name());
     assert_eq!(first.reference, "order-1");
@@ -108,9 +122,17 @@ async fn a_charge_is_created_once(stage: &impl Stage) {
 
     let again: PixCharge = open(stage, "order-1", TOTAL).await;
     assert_eq!(again.provider_charge_id, first.provider_charge_id);
-    let changed: PixCharge = open(stage, "order-1", 5).await;
-    assert_eq!(changed.provider_charge_id, first.provider_charge_id);
-    assert_eq!(changed.amount_cents, TOTAL);
+    let changed: Result<PixCharge, PaymentError> = create(stage, "order-1", 5).await;
+    if S::SAME_REQUEST_ONLY {
+        assert!(matches!(
+            changed,
+            Err(PaymentError::Status { status: 409, .. })
+        ));
+    } else {
+        let changed: PixCharge = changed.expect("the charge that exists");
+        assert_eq!(changed.provider_charge_id, first.provider_charge_id);
+        assert_eq!(changed.amount_cents, TOTAL);
+    }
     let other: PixCharge = open(stage, "order-2", TOTAL).await;
     assert_ne!(other.provider_charge_id, first.provider_charge_id);
 }
@@ -183,7 +205,7 @@ async fn an_unknown_charge_is_a_refusal(stage: &impl Stage) {
     }
 }
 
-async fn a_refund_is_made_once_per_reference(stage: &impl Stage) {
+async fn a_refund_is_made_once_per_reference<S: Stage>(stage: &S) {
     let id: String = paid(stage, "order-1").await;
     let first: PixRefund = refund(stage, &id, Some(500), "r-1")
         .await
@@ -200,7 +222,16 @@ async fn a_refund_is_made_once_per_reference(stage: &impl Stage) {
         .expect("a refund");
     for reference in ["r-1", " r-1\n"] {
         for amount in [Some(500), None] {
-            let again: PixRefund = refund(stage, &id, amount, reference).await.expect("replay");
+            let again: Result<PixRefund, PaymentError> =
+                refund(stage, &id, amount, reference).await;
+            if S::SAME_REQUEST_ONLY && amount.is_none() {
+                assert!(matches!(
+                    again,
+                    Err(PaymentError::RefundReferenceConflict(_))
+                ));
+                continue;
+            }
+            let again: PixRefund = again.expect("replay");
             assert_eq!(again.provider_refund_id, first.provider_refund_id);
             assert_eq!(again.refund_reference, "r-1");
             assert_eq!((again.amount_cents, again.refunded_cents), (500, 800));
@@ -305,7 +336,11 @@ async fn the_router_keeps_a_charge_where_it_was_born(stage: &impl Stage) {
     let router: PixProviderRouter =
         PixProviderRouter::new([provider], &name, PixProviderRouterOptions::default())
             .expect("a router");
-    let request: PixChargeRequest = PixChargeRequest::new(TOTAL, "order-1").expect("valid");
+    let mut request: PixChargeRequest = PixChargeRequest::new(TOTAL, "order-1").expect("valid");
+    request.payer = Some(PixPayer {
+        email: Some("buyer@example.com".to_owned()),
+        ..PixPayer::default()
+    });
     let charge: PixCharge = router.create_pix_charge(&request).await.expect("a charge");
     let id: &str = &charge.provider_charge_id;
     stage.reach(id, PaymentStatusEnum::Paid);

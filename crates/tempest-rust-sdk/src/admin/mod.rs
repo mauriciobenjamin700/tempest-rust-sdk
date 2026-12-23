@@ -39,6 +39,8 @@ mod lens;
 mod location_map;
 mod m2m;
 mod manual_payout;
+#[cfg(all(feature = "mercado-pago", feature = "testing"))]
+mod mercado_pago_simulation;
 mod metrics;
 mod related;
 mod router;
@@ -107,6 +109,11 @@ pub use m2m::{AdminLinks, AdminManyToMany};
 pub use manual_payout::{
     MARK_PAID_ACTION, ManualPayoutAdminOptions, ManualPayoutLedger, RECEIPT_CONTENT_TYPES,
     REJECT_ACTION, STATUS_LABELS, make_mark_paid_action, make_reject_action, manual_payout_admin,
+};
+#[cfg(all(feature = "mercado-pago", feature = "testing"))]
+pub use mercado_pago_simulation::{
+    DANGEROUS_TRANSITIONS, DEFAULT_SIMULATION_TRANSITIONS, MercadoPagoSimulationActionsOptions,
+    SIMULATION_ACTION_LABELS, SIMULATION_ACTION_PREFIX, mercado_pago_simulation_actions,
 };
 pub use metrics::{
     DateRange, DateRangeError, DateRangeFilter, DateRangeProblem, MetricField, MetricFieldValue,

@@ -120,7 +120,7 @@ pub trait PixRefundProvider: PixProvider {
 ///
 /// The reference is what makes a repetition find the refund that exists, so
 /// it is compared as it is stored, and a blank one identifies nothing.
-#[cfg(any(feature = "openpix", feature = "testing"))]
+#[cfg(any(feature = "openpix", feature = "mercado-pago", feature = "testing"))]
 pub(crate) fn check_refund(
     amount_cents: Option<i64>,
     refund_reference: &str,
