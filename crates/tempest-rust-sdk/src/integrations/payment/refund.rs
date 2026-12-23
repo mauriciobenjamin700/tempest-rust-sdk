@@ -114,3 +114,26 @@ pub trait PixRefundProvider: PixProvider {
         charge_id: &'a str,
     ) -> BoxFuture<'a, Result<i64, PaymentError>>;
 }
+
+/// What a refund checks before the provider hears of it: a positive amount
+/// and a reference, answered without surrounding whitespace.
+///
+/// The reference is what makes a repetition find the refund that exists, so
+/// it is compared as it is stored, and a blank one identifies nothing.
+#[cfg(any(feature = "openpix", feature = "testing"))]
+pub(crate) fn check_refund(
+    amount_cents: Option<i64>,
+    refund_reference: &str,
+) -> Result<&str, PaymentError> {
+    if let Some(amount) = amount_cents.filter(|amount| *amount <= 0) {
+        return Err(PaymentError::Invalid(format!(
+            "amount_cents must be positive: {amount}"
+        )));
+    }
+    match strip(refund_reference) {
+        "" => Err(PaymentError::Invalid(
+            "refund_reference must not be blank".to_owned(),
+        )),
+        reference => Ok(reference),
+    }
+}

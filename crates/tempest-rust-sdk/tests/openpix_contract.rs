@@ -262,7 +262,8 @@ fn decoding_differs_from_python_where_it_was_decided() {
     let surrogate: &Value = &deviations["lone_surrogate"];
     assert_eq!(surrogate["event_name"], "OPENPIX:CHARGE_COMPLETED");
     let event: OpenPixWebhookEvent = parse_event(text(surrogate, "body").as_bytes());
-    assert_eq!((event.event_name.as_str(), event.event), ("", None));
+    assert_eq!(event.event, Some(OpenPixEventEnum::ChargeCompleted));
+    assert_eq!(event.payload["comment"], "\u{fffd}");
     assert_eq!(event.body, text(surrogate, "body"));
 }
 

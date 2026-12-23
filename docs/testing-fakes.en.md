@@ -32,6 +32,9 @@ feature of its integration is on too:
 | `FakeStructuredBackend` | none | `StructuredTextBackend` |
 | `FakeModerationBackend` | none | `ModerationBackend` |
 | `FakeWebSearchBackend` | `http` | `WebSearchBackend` |
+| `FakePixProvider` | none | `PixProvider`, `PixRefundProvider` |
+| `FakeCardProvider` | none | `CardProvider` |
+| `FakePayoutProvider` | none | `PayoutProvider` |
 
 ## When the application takes a trait
 
@@ -166,6 +169,63 @@ assert_eq!(storage.objects()["a.txt"], "hello");
 
 `FakeEmailUtilsOptions::template_dir` points to your templates:
 `render_template` renders the same HTML as production.
+
+## Payments
+
+`FakePixProvider`, `FakeCardProvider` and `FakePayoutProvider` keep everything in memory.
+`advance` takes a charge to any state, the ones no sandbox reaches included, and answers the
+event the provider would send. `fail_after_next_refund` refunds and **loses the answer**, so
+you can see whether your retry refunds twice:
+
+```rust
+use tempest_rust_sdk::integrations::payment::{
+    PaymentError, PaymentStatusEnum, PixChargeRequest, PixProvider, PixRefund, PixRefundProvider,
+};
+use tempest_rust_sdk::testing::fakes::FakePixProvider;
+
+async fn refund_ticket(
+    provider: &dyn PixRefundProvider,
+    charge_id: &str,
+) -> Result<PixRefund, PaymentError> {
+    let mut last: Result<PixRefund, PaymentError> =
+        Err(PaymentError::Failed("never tried".into()));
+    for _ in 0..3 {
+        last = provider
+            .refund_pix_charge(charge_id, Some(4_500), "ticket-42-refund")
+            .await;
+        if !matches!(last, Err(PaymentError::Failed(_))) {
+            break;
+        }
+    }
+    last
+}
+
+# tokio::runtime::Runtime::new().unwrap().block_on(async {
+let fake = FakePixProvider::default();
+let request = PixChargeRequest::new(12_000, "order-42").unwrap();
+let charge = fake.create_pix_charge(&request).await.unwrap();
+let id = &charge.provider_charge_id;
+fake.advance(id, PaymentStatusEnum::Paid).unwrap();
+
+fake.fail_after_next_refund(PaymentError::Failed("the answer was lost".into()));
+let refund = refund_ticket(&fake, id).await.unwrap();
+
+assert_eq!(refund.refunded_cents, 4_500);
+assert_eq!(fake.refunds()[id].len(), 1);
+# });
+```
+
+- `FakeCardProvider::decline_next` declines the next card. A decline is an answer, not an
+  error.
+- On `FakePayoutProvider`, queue `PayoutError::Rejected` to see the balance given back and
+  `PayoutError::Failed` to see the debit kept.
+- The webhook of `FakePixProvider` is a `FakePixWebhookEvent`, with the charge id and the
+  state.
+
+!!! warning "What changes from one provider to another"
+    A charge refunded in full is `Refunded` in the fake and stays `Paid` at OpenPix: check the
+    refund with `get_refunded_cents`, not with the status. Cancelling answers the whole charge
+    in the fake and only the id at OpenPix.
 
 ## Language models
 

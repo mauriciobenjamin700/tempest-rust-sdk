@@ -9,7 +9,9 @@ cobrar, estornar e transferir, seja qual for o provedor.
 tempest-rust-sdk = { version = "0.2", features = ["api"] }
 ```
 
-O contrato está em todo build. Cada provedor entra pela sua feature.
+O contrato está em todo build. Cada provedor entra pela sua feature. O da OpenPix é o
+[`OpenPixPixProvider`](openpix.md#5-cobrar-pelo-contrato-comum); nos testes, use o
+[`FakePixProvider`](testing-fakes.md#pagamentos).
 
 O seu serviço depende de `PixProvider` e recebe `PixCharge`. O JSON do
 provedor nunca chega à regra de negócio, então trocar de provedor não mexe
@@ -199,7 +201,7 @@ produz: corpo não verificado não compila.
 - Para cartão internacional, há a página da [Stripe](stripe.md); o cliente, o
   dinheiro e o webhook da OpenPix estão em [OpenPix](openpix.md) e os do
   Mercado Pago em [Mercado Pago](mercado-pago.md).
-- Os adapters de OpenPix e Mercado Pago ainda não foram portados.
+- O adapter do Mercado Pago ainda não foi portado.
 
 ## Recapitulando
 

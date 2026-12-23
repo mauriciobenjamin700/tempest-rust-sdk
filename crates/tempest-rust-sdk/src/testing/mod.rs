@@ -12,12 +12,6 @@ mod admin;
 mod agents;
 mod database;
 mod factory;
-#[cfg(any(
-    feature = "email",
-    feature = "geo",
-    feature = "http",
-    feature = "storage"
-))]
 pub mod fakes;
 mod privacy;
 #[cfg(feature = "openapi")]

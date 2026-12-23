@@ -111,7 +111,7 @@ the provider-neutral payment contract (`PixProvider`, `CardProvider`,
 `PixProviderRouter`, `confirm_pix_payment`), always compiled, and Stripe
 (`StripeClient`, `StripeWebhookEvent`) behind `http`,
 the `OpenPix` API (`OpenPixClient`, all 125 operations, and its signed webhook)
-behind the `openpix` feature,
+and its charge, refund and payout adapters behind the `openpix` feature,
 the Mercado Pago API (`MercadoPagoClient`, all 132 operations, and its signed
 notification) behind the `mercado-pago` feature,
 the zap-api `WhatsApp` gateway (`ZapClient`) behind `http`, with its webhook

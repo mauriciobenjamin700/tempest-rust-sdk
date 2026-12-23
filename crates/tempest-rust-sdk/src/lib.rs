@@ -47,8 +47,9 @@
 //! too. The canonical payment contract (Pix charge, refund, card, payout,
 //! provider rollout, settlement check) lives under
 //! `tempest_rust_sdk::integrations::payment`, always compiled, with Stripe
-//! in its `stripe` module behind `http`, `OpenPix` in `openpix` and Mercado
-//! Pago in `mercado_pago`, each behind the feature of its name,
+//! in its `stripe` module behind `http`, `OpenPix` in `openpix` (its adapters
+//! in `adapters`) and Mercado Pago in `mercado_pago`, each behind the feature
+//! of its name,
 //! and `PixKeyType` under `tempest_rust_sdk::pix`. `.xlsx` writing
 //! (`SheetWriter`) lives under `tempest_rust_sdk::spreadsheet`, behind
 //! `spreadsheet`; its number formats and theme always compile. Data-subject

@@ -79,6 +79,7 @@ COMBINATIONS=(
     testing,openapi
     openpix,api
     openpix,settings
+    testing,openpix
     genai-hosted,settings
     genai-hosted,otel
     api,sse

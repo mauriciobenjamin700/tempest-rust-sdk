@@ -1,0 +1,2132 @@
+{
+  "pix": [
+    {
+      "op": "create",
+      "args": [
+        {
+          "amount_cents": 1000,
+          "reference": " order-1 "
+        }
+      ],
+      "result": {
+        "ok": {
+          "provider": "openpix",
+          "provider_charge_id": "openpix-1",
+          "reference": "order-1",
+          "amount_cents": 1000,
+          "currency": "BRL",
+          "status": "pending",
+          "provider_status": "created",
+          "br_code": "000201openpix-1",
+          "qr_code_base64": null,
+          "qr_code_image_url": null,
+          "end_to_end_id": null,
+          "expires_at": null,
+          "paid_at": null,
+          "raw": {}
+        }
+      }
+    },
+    {
+      "op": "create",
+      "args": [
+        {
+          "amount_cents": 5,
+          "reference": " order-1 ",
+          "description": "again"
+        }
+      ],
+      "result": {
+        "ok": {
+          "provider": "openpix",
+          "provider_charge_id": "openpix-1",
+          "reference": "order-1",
+          "amount_cents": 1000,
+          "currency": "BRL",
+          "status": "pending",
+          "provider_status": "created",
+          "br_code": "000201openpix-1",
+          "qr_code_base64": null,
+          "qr_code_image_url": null,
+          "end_to_end_id": null,
+          "expires_at": null,
+          "paid_at": null,
+          "raw": {}
+        }
+      }
+    },
+    {
+      "op": "create",
+      "args": [
+        {
+          "amount_cents": 1000,
+          "reference": "order-2"
+        }
+      ],
+      "result": {
+        "ok": {
+          "provider": "openpix",
+          "provider_charge_id": "openpix-2",
+          "reference": "order-2",
+          "amount_cents": 1000,
+          "currency": "BRL",
+          "status": "pending",
+          "provider_status": "created",
+          "br_code": "000201openpix-2",
+          "qr_code_base64": null,
+          "qr_code_image_url": null,
+          "end_to_end_id": null,
+          "expires_at": null,
+          "paid_at": null,
+          "raw": {}
+        }
+      }
+    },
+    {
+      "op": "get",
+      "args": [
+        "openpix-1"
+      ],
+      "result": {
+        "ok": {
+          "provider": "openpix",
+          "provider_charge_id": "openpix-1",
+          "reference": "order-1",
+          "amount_cents": 1000,
+          "currency": "BRL",
+          "status": "pending",
+          "provider_status": "created",
+          "br_code": "000201openpix-1",
+          "qr_code_base64": null,
+          "qr_code_image_url": null,
+          "end_to_end_id": null,
+          "expires_at": null,
+          "paid_at": null,
+          "raw": {}
+        }
+      }
+    },
+    {
+      "op": "get",
+      "args": [
+        "nope"
+      ],
+      "result": {
+        "error": {
+          "unknown": true
+        }
+      }
+    },
+    {
+      "op": "refund",
+      "args": [
+        "openpix-1",
+        null,
+        "r-1"
+      ],
+      "result": {
+        "error": {
+          "value_error": "Cannot refund 'openpix-1': it is pending, not paid."
+        }
+      }
+    },
+    {
+      "op": "refund",
+      "args": [
+        "openpix-1",
+        0,
+        "r-1"
+      ],
+      "result": {
+        "error": {
+          "value_error": "amount_cents must be positive: 0"
+        }
+      }
+    },
+    {
+      "op": "refund",
+      "args": [
+        "nope",
+        1,
+        "r-1"
+      ],
+      "result": {
+        "error": {
+          "unknown": true
+        }
+      }
+    },
+    {
+      "op": "refunded",
+      "args": [
+        "nope"
+      ],
+      "result": {
+        "error": {
+          "unknown": true
+        }
+      }
+    },
+    {
+      "op": "refunded",
+      "args": [
+        "openpix-1"
+      ],
+      "result": {
+        "ok": 0
+      }
+    },
+    {
+      "op": "webhook",
+      "args": [
+        "openpix-1",
+        "paid"
+      ],
+      "result": {
+        "ok": {
+          "provider": "openpix",
+          "type": "charge_paid",
+          "provider_event_name": "fake.paid",
+          "charge": {
+            "provider": "openpix",
+            "provider_charge_id": "openpix-1",
+            "reference": "order-1",
+            "amount_cents": 1000,
+            "currency": "BRL",
+            "status": "paid",
+            "provider_status": "paid",
+            "br_code": "000201openpix-1",
+            "qr_code_base64": null,
+            "qr_code_image_url": null,
+            "end_to_end_id": null,
+            "expires_at": null,
+            "paid_at": null,
+            "raw": {}
+          },
+          "raw": {
+            "charge_id": "openpix-1",
+            "status": "paid"
+          }
+        }
+      }
+    },
+    {
+      "op": "webhook",
+      "args": [
+        "nope",
+        "paid"
+      ],
+      "result": {
+        "error": {
+          "unknown": true
+        }
+      }
+    },
+    {
+      "op": "fail_next",
+      "args": [
+        "down"
+      ],
+      "result": {
+        "ok": null
+      }
+    },
+    {
+      "op": "advance",
+      "args": [
+        "openpix-1",
+        "paid"
+      ],
+      "result": {
+        "ok": {
+          "provider": "openpix",
+          "type": "charge_paid",
+          "provider_event_name": "fake.paid",
+          "charge": {
+            "provider": "openpix",
+            "provider_charge_id": "openpix-1",
+            "reference": "order-1",
+            "amount_cents": 1000,
+            "currency": "BRL",
+            "status": "paid",
+            "provider_status": "paid",
+            "br_code": "000201openpix-1",
+            "qr_code_base64": null,
+            "qr_code_image_url": null,
+            "end_to_end_id": null,
+            "expires_at": null,
+            "paid_at": null,
+            "raw": {}
+          },
+          "raw": {
+            "charge_id": "openpix-1",
+            "status": "paid"
+          }
+        }
+      }
+    },
+    {
+      "op": "refund",
+      "args": [
+        "openpix-1",
+        100,
+        "r-1"
+      ],
+      "result": {
+        "error": {
+          "queued": "down"
+        }
+      }
+    },
+    {
+      "op": "refunds",
+      "args": [],
+      "result": {
+        "ok": {}
+      }
+    },
+    {
+      "op": "refund",
+      "args": [
+        "openpix-1",
+        100,
+        "r-1"
+      ],
+      "result": {
+        "ok": {
+          "provider": "openpix",
+          "provider_charge_id": "openpix-1",
+          "refund_reference": "r-1",
+          "provider_refund_id": "openpix-refund-1",
+          "amount_cents": 100,
+          "refunded_cents": 100,
+          "status": "completed",
+          "provider_status": "completed",
+          "end_to_end_id": null,
+          "raw": {}
+        }
+      }
+    },
+    {
+      "op": "refund",
+      "args": [
+        "openpix-1",
+        100,
+        "r-1"
+      ],
+      "result": {
+        "ok": {
+          "provider": "openpix",
+          "provider_charge_id": "openpix-1",
+          "refund_reference": "r-1",
+          "provider_refund_id": "openpix-refund-1",
+          "amount_cents": 100,
+          "refunded_cents": 100,
+          "status": "completed",
+          "provider_status": "completed",
+          "end_to_end_id": null,
+          "raw": {}
+        }
+      }
+    },
+    {
+      "op": "refund",
+      "args": [
+        "openpix-1",
+        200,
+        "r-1"
+      ],
+      "result": {
+        "error": {
+          "conflict": [
+            "openpix-1",
+            "r-1"
+          ]
+        }
+      }
+    },
+    {
+      "op": "fail_after_next_refund",
+      "args": [
+        "lost"
+      ],
+      "result": {
+        "ok": null
+      }
+    },
+    {
+      "op": "refund",
+      "args": [
+        "openpix-1",
+        null,
+        "r-1"
+      ],
+      "result": {
+        "ok": {
+          "provider": "openpix",
+          "provider_charge_id": "openpix-1",
+          "refund_reference": "r-1",
+          "provider_refund_id": "openpix-refund-1",
+          "amount_cents": 100,
+          "refunded_cents": 100,
+          "status": "completed",
+          "provider_status": "completed",
+          "end_to_end_id": null,
+          "raw": {}
+        }
+      }
+    },
+    {
+      "op": "refund",
+      "args": [
+        "openpix-1",
+        300,
+        "r-2"
+      ],
+      "result": {
+        "error": {
+          "queued": "lost"
+        }
+      }
+    },
+    {
+      "op": "refund",
+      "args": [
+        "openpix-1",
+        300,
+        "r-2"
+      ],
+      "result": {
+        "ok": {
+          "provider": "openpix",
+          "provider_charge_id": "openpix-1",
+          "refund_reference": "r-2",
+          "provider_refund_id": "openpix-refund-2",
+          "amount_cents": 300,
+          "refunded_cents": 400,
+          "status": "completed",
+          "provider_status": "completed",
+          "end_to_end_id": null,
+          "raw": {}
+        }
+      }
+    },
+    {
+      "op": "refunded",
+      "args": [
+        "openpix-1"
+      ],
+      "result": {
+        "ok": 400
+      }
+    },
+    {
+      "op": "get",
+      "args": [
+        "openpix-1"
+      ],
+      "result": {
+        "ok": {
+          "provider": "openpix",
+          "provider_charge_id": "openpix-1",
+          "reference": "order-1",
+          "amount_cents": 1000,
+          "currency": "BRL",
+          "status": "paid",
+          "provider_status": "paid",
+          "br_code": "000201openpix-1",
+          "qr_code_base64": null,
+          "qr_code_image_url": null,
+          "end_to_end_id": null,
+          "expires_at": null,
+          "paid_at": null,
+          "raw": {}
+        }
+      }
+    },
+    {
+      "op": "refund",
+      "args": [
+        "openpix-1",
+        601,
+        "r-3"
+      ],
+      "result": {
+        "error": {
+          "exceeds": [
+            "openpix-1",
+            601,
+            600
+          ]
+        }
+      }
+    },
+    {
+      "op": "refund",
+      "args": [
+        "openpix-1",
+        null,
+        "r-3"
+      ],
+      "result": {
+        "ok": {
+          "provider": "openpix",
+          "provider_charge_id": "openpix-1",
+          "refund_reference": "r-3",
+          "provider_refund_id": "openpix-refund-3",
+          "amount_cents": 600,
+          "refunded_cents": 1000,
+          "status": "completed",
+          "provider_status": "completed",
+          "end_to_end_id": null,
+          "raw": {}
+        }
+      }
+    },
+    {
+      "op": "get",
+      "args": [
+        "openpix-1"
+      ],
+      "result": {
+        "ok": {
+          "provider": "openpix",
+          "provider_charge_id": "openpix-1",
+          "reference": "order-1",
+          "amount_cents": 1000,
+          "currency": "BRL",
+          "status": "refunded",
+          "provider_status": "refunded",
+          "br_code": "000201openpix-1",
+          "qr_code_base64": null,
+          "qr_code_image_url": null,
+          "end_to_end_id": null,
+          "expires_at": null,
+          "paid_at": null,
+          "raw": {}
+        }
+      }
+    },
+    {
+      "op": "refund",
+      "args": [
+        "openpix-1",
+        null,
+        "r-3"
+      ],
+      "result": {
+        "ok": {
+          "provider": "openpix",
+          "provider_charge_id": "openpix-1",
+          "refund_reference": "r-3",
+          "provider_refund_id": "openpix-refund-3",
+          "amount_cents": 600,
+          "refunded_cents": 1000,
+          "status": "completed",
+          "provider_status": "completed",
+          "end_to_end_id": null,
+          "raw": {}
+        }
+      }
+    },
+    {
+      "op": "refund",
+      "args": [
+        "openpix-1",
+        null,
+        "r-4"
+      ],
+      "result": {
+        "error": {
+          "exceeds": [
+            "openpix-1",
+            null,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "op": "cancel",
+      "args": [
+        "openpix-2"
+      ],
+      "result": {
+        "ok": {
+          "provider": "openpix",
+          "provider_charge_id": "openpix-2",
+          "reference": "order-2",
+          "amount_cents": 1000,
+          "currency": "BRL",
+          "status": "cancelled",
+          "provider_status": "cancelled",
+          "br_code": "000201openpix-2",
+          "qr_code_base64": null,
+          "qr_code_image_url": null,
+          "end_to_end_id": null,
+          "expires_at": null,
+          "paid_at": null,
+          "raw": {}
+        }
+      }
+    },
+    {
+      "op": "cancel",
+      "args": [
+        "openpix-2"
+      ],
+      "result": {
+        "ok": {
+          "provider": "openpix",
+          "provider_charge_id": "openpix-2",
+          "reference": "order-2",
+          "amount_cents": 1000,
+          "currency": "BRL",
+          "status": "cancelled",
+          "provider_status": "cancelled",
+          "br_code": "000201openpix-2",
+          "qr_code_base64": null,
+          "qr_code_image_url": null,
+          "end_to_end_id": null,
+          "expires_at": null,
+          "paid_at": null,
+          "raw": {}
+        }
+      }
+    },
+    {
+      "op": "cancel",
+      "args": [
+        "nope"
+      ],
+      "result": {
+        "error": {
+          "unknown": true
+        }
+      }
+    },
+    {
+      "op": "refund",
+      "args": [
+        "openpix-2",
+        null,
+        "r-1"
+      ],
+      "result": {
+        "error": {
+          "value_error": "Cannot refund 'openpix-2': it is cancelled, not paid."
+        }
+      }
+    },
+    {
+      "op": "create",
+      "args": [
+        {
+          "amount_cents": 1000,
+          "reference": "order-2"
+        }
+      ],
+      "result": {
+        "ok": {
+          "provider": "openpix",
+          "provider_charge_id": "openpix-2",
+          "reference": "order-2",
+          "amount_cents": 1000,
+          "currency": "BRL",
+          "status": "cancelled",
+          "provider_status": "cancelled",
+          "br_code": "000201openpix-2",
+          "qr_code_base64": null,
+          "qr_code_image_url": null,
+          "end_to_end_id": null,
+          "expires_at": null,
+          "paid_at": null,
+          "raw": {}
+        }
+      }
+    },
+    {
+      "op": "advance",
+      "args": [
+        "openpix-2",
+        "pending"
+      ],
+      "result": {
+        "ok": {
+          "provider": "openpix",
+          "type": "unknown",
+          "provider_event_name": "fake.pending",
+          "charge": {
+            "provider": "openpix",
+            "provider_charge_id": "openpix-2",
+            "reference": "order-2",
+            "amount_cents": 1000,
+            "currency": "BRL",
+            "status": "pending",
+            "provider_status": "pending",
+            "br_code": "000201openpix-2",
+            "qr_code_base64": null,
+            "qr_code_image_url": null,
+            "end_to_end_id": null,
+            "expires_at": null,
+            "paid_at": null,
+            "raw": {}
+          },
+          "raw": {
+            "charge_id": "openpix-2",
+            "status": "pending"
+          }
+        }
+      }
+    },
+    {
+      "op": "advance",
+      "args": [
+        "openpix-2",
+        "authorized"
+      ],
+      "result": {
+        "ok": {
+          "provider": "openpix",
+          "type": "unknown",
+          "provider_event_name": "fake.authorized",
+          "charge": {
+            "provider": "openpix",
+            "provider_charge_id": "openpix-2",
+            "reference": "order-2",
+            "amount_cents": 1000,
+            "currency": "BRL",
+            "status": "authorized",
+            "provider_status": "authorized",
+            "br_code": "000201openpix-2",
+            "qr_code_base64": null,
+            "qr_code_image_url": null,
+            "end_to_end_id": null,
+            "expires_at": null,
+            "paid_at": null,
+            "raw": {}
+          },
+          "raw": {
+            "charge_id": "openpix-2",
+            "status": "authorized"
+          }
+        }
+      }
+    },
+    {
+      "op": "advance",
+      "args": [
+        "openpix-2",
+        "paid"
+      ],
+      "result": {
+        "ok": {
+          "provider": "openpix",
+          "type": "charge_paid",
+          "provider_event_name": "fake.paid",
+          "charge": {
+            "provider": "openpix",
+            "provider_charge_id": "openpix-2",
+            "reference": "order-2",
+            "amount_cents": 1000,
+            "currency": "BRL",
+            "status": "paid",
+            "provider_status": "paid",
+            "br_code": "000201openpix-2",
+            "qr_code_base64": null,
+            "qr_code_image_url": null,
+            "end_to_end_id": null,
+            "expires_at": null,
+            "paid_at": null,
+            "raw": {}
+          },
+          "raw": {
+            "charge_id": "openpix-2",
+            "status": "paid"
+          }
+        }
+      }
+    },
+    {
+      "op": "advance",
+      "args": [
+        "openpix-2",
+        "expired"
+      ],
+      "result": {
+        "ok": {
+          "provider": "openpix",
+          "type": "charge_expired",
+          "provider_event_name": "fake.expired",
+          "charge": {
+            "provider": "openpix",
+            "provider_charge_id": "openpix-2",
+            "reference": "order-2",
+            "amount_cents": 1000,
+            "currency": "BRL",
+            "status": "expired",
+            "provider_status": "expired",
+            "br_code": "000201openpix-2",
+            "qr_code_base64": null,
+            "qr_code_image_url": null,
+            "end_to_end_id": null,
+            "expires_at": null,
+            "paid_at": null,
+            "raw": {}
+          },
+          "raw": {
+            "charge_id": "openpix-2",
+            "status": "expired"
+          }
+        }
+      }
+    },
+    {
+      "op": "advance",
+      "args": [
+        "openpix-2",
+        "cancelled"
+      ],
+      "result": {
+        "ok": {
+          "provider": "openpix",
+          "type": "charge_cancelled",
+          "provider_event_name": "fake.cancelled",
+          "charge": {
+            "provider": "openpix",
+            "provider_charge_id": "openpix-2",
+            "reference": "order-2",
+            "amount_cents": 1000,
+            "currency": "BRL",
+            "status": "cancelled",
+            "provider_status": "cancelled",
+            "br_code": "000201openpix-2",
+            "qr_code_base64": null,
+            "qr_code_image_url": null,
+            "end_to_end_id": null,
+            "expires_at": null,
+            "paid_at": null,
+            "raw": {}
+          },
+          "raw": {
+            "charge_id": "openpix-2",
+            "status": "cancelled"
+          }
+        }
+      }
+    },
+    {
+      "op": "advance",
+      "args": [
+        "openpix-2",
+        "refunded"
+      ],
+      "result": {
+        "ok": {
+          "provider": "openpix",
+          "type": "charge_refunded",
+          "provider_event_name": "fake.refunded",
+          "charge": {
+            "provider": "openpix",
+            "provider_charge_id": "openpix-2",
+            "reference": "order-2",
+            "amount_cents": 1000,
+            "currency": "BRL",
+            "status": "refunded",
+            "provider_status": "refunded",
+            "br_code": "000201openpix-2",
+            "qr_code_base64": null,
+            "qr_code_image_url": null,
+            "end_to_end_id": null,
+            "expires_at": null,
+            "paid_at": null,
+            "raw": {}
+          },
+          "raw": {
+            "charge_id": "openpix-2",
+            "status": "refunded"
+          }
+        }
+      }
+    },
+    {
+      "op": "advance",
+      "args": [
+        "openpix-2",
+        "charged_back"
+      ],
+      "result": {
+        "ok": {
+          "provider": "openpix",
+          "type": "unknown",
+          "provider_event_name": "fake.charged_back",
+          "charge": {
+            "provider": "openpix",
+            "provider_charge_id": "openpix-2",
+            "reference": "order-2",
+            "amount_cents": 1000,
+            "currency": "BRL",
+            "status": "charged_back",
+            "provider_status": "charged_back",
+            "br_code": "000201openpix-2",
+            "qr_code_base64": null,
+            "qr_code_image_url": null,
+            "end_to_end_id": null,
+            "expires_at": null,
+            "paid_at": null,
+            "raw": {}
+          },
+          "raw": {
+            "charge_id": "openpix-2",
+            "status": "charged_back"
+          }
+        }
+      }
+    },
+    {
+      "op": "advance",
+      "args": [
+        "openpix-2",
+        "in_analysis"
+      ],
+      "result": {
+        "ok": {
+          "provider": "openpix",
+          "type": "unknown",
+          "provider_event_name": "fake.in_analysis",
+          "charge": {
+            "provider": "openpix",
+            "provider_charge_id": "openpix-2",
+            "reference": "order-2",
+            "amount_cents": 1000,
+            "currency": "BRL",
+            "status": "in_analysis",
+            "provider_status": "in_analysis",
+            "br_code": "000201openpix-2",
+            "qr_code_base64": null,
+            "qr_code_image_url": null,
+            "end_to_end_id": null,
+            "expires_at": null,
+            "paid_at": null,
+            "raw": {}
+          },
+          "raw": {
+            "charge_id": "openpix-2",
+            "status": "in_analysis"
+          }
+        }
+      }
+    },
+    {
+      "op": "advance",
+      "args": [
+        "openpix-2",
+        "failed"
+      ],
+      "result": {
+        "ok": {
+          "provider": "openpix",
+          "type": "unknown",
+          "provider_event_name": "fake.failed",
+          "charge": {
+            "provider": "openpix",
+            "provider_charge_id": "openpix-2",
+            "reference": "order-2",
+            "amount_cents": 1000,
+            "currency": "BRL",
+            "status": "failed",
+            "provider_status": "failed",
+            "br_code": "000201openpix-2",
+            "qr_code_base64": null,
+            "qr_code_image_url": null,
+            "end_to_end_id": null,
+            "expires_at": null,
+            "paid_at": null,
+            "raw": {}
+          },
+          "raw": {
+            "charge_id": "openpix-2",
+            "status": "failed"
+          }
+        }
+      }
+    },
+    {
+      "op": "advance",
+      "args": [
+        "openpix-2",
+        "unknown"
+      ],
+      "result": {
+        "ok": {
+          "provider": "openpix",
+          "type": "unknown",
+          "provider_event_name": "fake.unknown",
+          "charge": {
+            "provider": "openpix",
+            "provider_charge_id": "openpix-2",
+            "reference": "order-2",
+            "amount_cents": 1000,
+            "currency": "BRL",
+            "status": "unknown",
+            "provider_status": "unknown",
+            "br_code": "000201openpix-2",
+            "qr_code_base64": null,
+            "qr_code_image_url": null,
+            "end_to_end_id": null,
+            "expires_at": null,
+            "paid_at": null,
+            "raw": {}
+          },
+          "raw": {
+            "charge_id": "openpix-2",
+            "status": "unknown"
+          }
+        }
+      }
+    },
+    {
+      "op": "refund",
+      "args": [
+        "openpix-2",
+        null,
+        "r-1"
+      ],
+      "result": {
+        "error": {
+          "value_error": "Cannot refund 'openpix-2': it is unknown, not paid."
+        }
+      }
+    },
+    {
+      "op": "advance",
+      "args": [
+        "nope",
+        "paid"
+      ],
+      "result": {
+        "error": {
+          "unknown": true
+        }
+      }
+    },
+    {
+      "op": "webhook",
+      "args": [
+        "openpix-2",
+        "charged_back"
+      ],
+      "result": {
+        "ok": {
+          "provider": "openpix",
+          "type": "unknown",
+          "provider_event_name": "fake.charged_back",
+          "charge": {
+            "provider": "openpix",
+            "provider_charge_id": "openpix-2",
+            "reference": "order-2",
+            "amount_cents": 1000,
+            "currency": "BRL",
+            "status": "charged_back",
+            "provider_status": "charged_back",
+            "br_code": "000201openpix-2",
+            "qr_code_base64": null,
+            "qr_code_image_url": null,
+            "end_to_end_id": null,
+            "expires_at": null,
+            "paid_at": null,
+            "raw": {}
+          },
+          "raw": {
+            "charge_id": "openpix-2",
+            "status": "charged_back"
+          }
+        }
+      }
+    },
+    {
+      "op": "fail_next",
+      "args": [
+        "one"
+      ],
+      "result": {
+        "ok": null
+      }
+    },
+    {
+      "op": "fail_next",
+      "args": [
+        "two"
+      ],
+      "result": {
+        "ok": null
+      }
+    },
+    {
+      "op": "get",
+      "args": [
+        "openpix-2"
+      ],
+      "result": {
+        "error": {
+          "queued": "one"
+        }
+      }
+    },
+    {
+      "op": "webhook",
+      "args": [
+        "openpix-2",
+        "paid"
+      ],
+      "result": {
+        "error": {
+          "queued": "two"
+        }
+      }
+    },
+    {
+      "op": "get",
+      "args": [
+        "openpix-2"
+      ],
+      "result": {
+        "ok": {
+          "provider": "openpix",
+          "provider_charge_id": "openpix-2",
+          "reference": "order-2",
+          "amount_cents": 1000,
+          "currency": "BRL",
+          "status": "charged_back",
+          "provider_status": "charged_back",
+          "br_code": "000201openpix-2",
+          "qr_code_base64": null,
+          "qr_code_image_url": null,
+          "end_to_end_id": null,
+          "expires_at": null,
+          "paid_at": null,
+          "raw": {}
+        }
+      }
+    },
+    {
+      "op": "charges",
+      "args": [],
+      "result": {
+        "ok": {
+          "openpix-1": {
+            "provider": "openpix",
+            "provider_charge_id": "openpix-1",
+            "reference": "order-1",
+            "amount_cents": 1000,
+            "currency": "BRL",
+            "status": "refunded",
+            "provider_status": "refunded",
+            "br_code": "000201openpix-1",
+            "qr_code_base64": null,
+            "qr_code_image_url": null,
+            "end_to_end_id": null,
+            "expires_at": null,
+            "paid_at": null,
+            "raw": {}
+          },
+          "openpix-2": {
+            "provider": "openpix",
+            "provider_charge_id": "openpix-2",
+            "reference": "order-2",
+            "amount_cents": 1000,
+            "currency": "BRL",
+            "status": "charged_back",
+            "provider_status": "charged_back",
+            "br_code": "000201openpix-2",
+            "qr_code_base64": null,
+            "qr_code_image_url": null,
+            "end_to_end_id": null,
+            "expires_at": null,
+            "paid_at": null,
+            "raw": {}
+          }
+        }
+      }
+    },
+    {
+      "op": "refunds",
+      "args": [],
+      "result": {
+        "ok": {
+          "openpix-1": [
+            {
+              "provider": "openpix",
+              "provider_charge_id": "openpix-1",
+              "refund_reference": "r-1",
+              "provider_refund_id": "openpix-refund-1",
+              "amount_cents": 100,
+              "refunded_cents": 100,
+              "status": "completed",
+              "provider_status": "completed",
+              "end_to_end_id": null,
+              "raw": {}
+            },
+            {
+              "provider": "openpix",
+              "provider_charge_id": "openpix-1",
+              "refund_reference": "r-2",
+              "provider_refund_id": "openpix-refund-2",
+              "amount_cents": 300,
+              "refunded_cents": 400,
+              "status": "completed",
+              "provider_status": "completed",
+              "end_to_end_id": null,
+              "raw": {}
+            },
+            {
+              "provider": "openpix",
+              "provider_charge_id": "openpix-1",
+              "refund_reference": "r-3",
+              "provider_refund_id": "openpix-refund-3",
+              "amount_cents": 600,
+              "refunded_cents": 1000,
+              "status": "completed",
+              "provider_status": "completed",
+              "end_to_end_id": null,
+              "raw": {}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "op": "calls",
+      "args": [],
+      "result": {
+        "ok": [
+          "create_pix_charge",
+          "create_pix_charge",
+          "create_pix_charge",
+          "get_pix_charge",
+          "get_pix_charge",
+          "refund_pix_charge",
+          "refund_pix_charge",
+          "refund_pix_charge",
+          "get_refunded_cents",
+          "get_refunded_cents",
+          "parse_webhook",
+          "parse_webhook",
+          "refund_pix_charge",
+          "refund_pix_charge",
+          "refund_pix_charge",
+          "refund_pix_charge",
+          "refund_pix_charge",
+          "refund_pix_charge",
+          "refund_pix_charge",
+          "get_refunded_cents",
+          "get_pix_charge",
+          "refund_pix_charge",
+          "refund_pix_charge",
+          "get_pix_charge",
+          "refund_pix_charge",
+          "refund_pix_charge",
+          "cancel_pix_charge",
+          "cancel_pix_charge",
+          "cancel_pix_charge",
+          "refund_pix_charge",
+          "create_pix_charge",
+          "refund_pix_charge",
+          "parse_webhook",
+          "get_pix_charge",
+          "parse_webhook",
+          "get_pix_charge"
+        ]
+      }
+    }
+  ],
+  "card": [
+    {
+      "op": "create",
+      "args": [
+        {
+          "amount_cents": 1000,
+          "reference": "order-1",
+          "card_token": "tok_test",
+          "payment_method_id": "visa",
+          "installments": 3
+        }
+      ],
+      "result": {
+        "ok": {
+          "provider": "fake",
+          "provider_charge_id": "fake-1",
+          "reference": "order-1",
+          "amount_cents": 1000,
+          "refunded_cents": 0,
+          "currency": "BRL",
+          "status": "paid",
+          "provider_status": "paid",
+          "status_detail": "accredited",
+          "payment_method_id": "visa",
+          "installments": 3,
+          "installment_amount_cents": null,
+          "payer_total_cents": null,
+          "raw": {}
+        }
+      }
+    },
+    {
+      "op": "create",
+      "args": [
+        {
+          "amount_cents": 1000,
+          "reference": "order-1",
+          "card_token": "tok_test",
+          "payment_method_id": "visa",
+          "capture": false
+        }
+      ],
+      "result": {
+        "ok": {
+          "provider": "fake",
+          "provider_charge_id": "fake-2",
+          "reference": "order-1",
+          "amount_cents": 1000,
+          "refunded_cents": 0,
+          "currency": "BRL",
+          "status": "authorized",
+          "provider_status": "authorized",
+          "status_detail": "waiting_capture",
+          "payment_method_id": "visa",
+          "installments": 1,
+          "installment_amount_cents": null,
+          "payer_total_cents": null,
+          "raw": {}
+        }
+      }
+    },
+    {
+      "op": "create",
+      "args": [
+        {
+          "amount_cents": 1000,
+          "reference": "order-1",
+          "card_token": "tok_test",
+          "payment_method_id": "visa",
+          "capture": false
+        }
+      ],
+      "result": {
+        "ok": {
+          "provider": "fake",
+          "provider_charge_id": "fake-3",
+          "reference": "order-1",
+          "amount_cents": 1000,
+          "refunded_cents": 0,
+          "currency": "BRL",
+          "status": "authorized",
+          "provider_status": "authorized",
+          "status_detail": "waiting_capture",
+          "payment_method_id": "visa",
+          "installments": 1,
+          "installment_amount_cents": null,
+          "payer_total_cents": null,
+          "raw": {}
+        }
+      }
+    },
+    {
+      "op": "decline",
+      "args": [],
+      "result": {
+        "ok": null
+      }
+    },
+    {
+      "op": "decline",
+      "args": [
+        "insufficient_funds"
+      ],
+      "result": {
+        "ok": null
+      }
+    },
+    {
+      "op": "create",
+      "args": [
+        {
+          "amount_cents": 1000,
+          "reference": "order-1",
+          "card_token": "tok_test",
+          "payment_method_id": "visa"
+        }
+      ],
+      "result": {
+        "ok": {
+          "provider": "fake",
+          "provider_charge_id": "fake-4",
+          "reference": "order-1",
+          "amount_cents": 1000,
+          "refunded_cents": 0,
+          "currency": "BRL",
+          "status": "failed",
+          "provider_status": "failed",
+          "status_detail": "rejected_by_issuer",
+          "payment_method_id": "visa",
+          "installments": 1,
+          "installment_amount_cents": null,
+          "payer_total_cents": null,
+          "raw": {}
+        }
+      }
+    },
+    {
+      "op": "create",
+      "args": [
+        {
+          "amount_cents": 1000,
+          "reference": "order-1",
+          "card_token": "tok_test",
+          "payment_method_id": "visa",
+          "capture": false
+        }
+      ],
+      "result": {
+        "ok": {
+          "provider": "fake",
+          "provider_charge_id": "fake-5",
+          "reference": "order-1",
+          "amount_cents": 1000,
+          "refunded_cents": 0,
+          "currency": "BRL",
+          "status": "failed",
+          "provider_status": "failed",
+          "status_detail": "insufficient_funds",
+          "payment_method_id": "visa",
+          "installments": 1,
+          "installment_amount_cents": null,
+          "payer_total_cents": null,
+          "raw": {}
+        }
+      }
+    },
+    {
+      "op": "get",
+      "args": [
+        "fake-4"
+      ],
+      "result": {
+        "ok": {
+          "provider": "fake",
+          "provider_charge_id": "fake-4",
+          "reference": "order-1",
+          "amount_cents": 1000,
+          "refunded_cents": 0,
+          "currency": "BRL",
+          "status": "failed",
+          "provider_status": "failed",
+          "status_detail": "rejected_by_issuer",
+          "payment_method_id": "visa",
+          "installments": 1,
+          "installment_amount_cents": null,
+          "payer_total_cents": null,
+          "raw": {}
+        }
+      }
+    },
+    {
+      "op": "get",
+      "args": [
+        "nope"
+      ],
+      "result": {
+        "error": {
+          "unknown": true
+        }
+      }
+    },
+    {
+      "op": "capture",
+      "args": [
+        "fake-1"
+      ],
+      "result": {
+        "error": {
+          "value_error": "Cannot capture 'fake-1': it is paid, not authorized."
+        }
+      }
+    },
+    {
+      "op": "cancel",
+      "args": [
+        "fake-1"
+      ],
+      "result": {
+        "error": {
+          "value_error": "Cannot cancel 'fake-1': it is paid, not authorized."
+        }
+      }
+    },
+    {
+      "op": "refund",
+      "args": [
+        "fake-2",
+        null
+      ],
+      "result": {
+        "error": {
+          "value_error": "Cannot refund 'fake-2': it is authorized, not paid."
+        }
+      }
+    },
+    {
+      "op": "capture",
+      "args": [
+        "fake-2"
+      ],
+      "result": {
+        "ok": {
+          "provider": "fake",
+          "provider_charge_id": "fake-2",
+          "reference": "order-1",
+          "amount_cents": 1000,
+          "refunded_cents": 0,
+          "currency": "BRL",
+          "status": "paid",
+          "provider_status": "paid",
+          "status_detail": "accredited",
+          "payment_method_id": "visa",
+          "installments": 1,
+          "installment_amount_cents": null,
+          "payer_total_cents": null,
+          "raw": {}
+        }
+      }
+    },
+    {
+      "op": "cancel",
+      "args": [
+        "fake-3"
+      ],
+      "result": {
+        "ok": {
+          "provider": "fake",
+          "provider_charge_id": "fake-3",
+          "reference": "order-1",
+          "amount_cents": 1000,
+          "refunded_cents": 0,
+          "currency": "BRL",
+          "status": "cancelled",
+          "provider_status": "cancelled",
+          "status_detail": null,
+          "payment_method_id": "visa",
+          "installments": 1,
+          "installment_amount_cents": null,
+          "payer_total_cents": null,
+          "raw": {}
+        }
+      }
+    },
+    {
+      "op": "cancel",
+      "args": [
+        "fake-3"
+      ],
+      "result": {
+        "error": {
+          "value_error": "Cannot cancel 'fake-3': it is cancelled, not authorized."
+        }
+      }
+    },
+    {
+      "op": "refund",
+      "args": [
+        "fake-1",
+        0
+      ],
+      "result": {
+        "error": {
+          "value_error": "Cannot refund 0 cents of 'fake-1': 1000 left."
+        }
+      }
+    },
+    {
+      "op": "refund",
+      "args": [
+        "fake-1",
+        -1
+      ],
+      "result": {
+        "error": {
+          "value_error": "Cannot refund -1 cents of 'fake-1': 1000 left."
+        }
+      }
+    },
+    {
+      "op": "refund",
+      "args": [
+        "fake-1",
+        1001
+      ],
+      "result": {
+        "error": {
+          "value_error": "Cannot refund 1001 cents of 'fake-1': 1000 left."
+        }
+      }
+    },
+    {
+      "op": "refund",
+      "args": [
+        "fake-1",
+        400
+      ],
+      "result": {
+        "ok": {
+          "provider": "fake",
+          "provider_charge_id": "fake-1",
+          "reference": "order-1",
+          "amount_cents": 1000,
+          "refunded_cents": 400,
+          "currency": "BRL",
+          "status": "paid",
+          "provider_status": "paid",
+          "status_detail": "partially_refunded",
+          "payment_method_id": "visa",
+          "installments": 3,
+          "installment_amount_cents": null,
+          "payer_total_cents": null,
+          "raw": {}
+        }
+      }
+    },
+    {
+      "op": "refund",
+      "args": [
+        "fake-1",
+        601
+      ],
+      "result": {
+        "error": {
+          "value_error": "Cannot refund 601 cents of 'fake-1': 600 left."
+        }
+      }
+    },
+    {
+      "op": "refund",
+      "args": [
+        "fake-1",
+        null
+      ],
+      "result": {
+        "ok": {
+          "provider": "fake",
+          "provider_charge_id": "fake-1",
+          "reference": "order-1",
+          "amount_cents": 1000,
+          "refunded_cents": 1000,
+          "currency": "BRL",
+          "status": "refunded",
+          "provider_status": "refunded",
+          "status_detail": "refunded",
+          "payment_method_id": "visa",
+          "installments": 3,
+          "installment_amount_cents": null,
+          "payer_total_cents": null,
+          "raw": {}
+        }
+      }
+    },
+    {
+      "op": "refund",
+      "args": [
+        "fake-1",
+        null
+      ],
+      "result": {
+        "error": {
+          "value_error": "Cannot refund 'fake-1': it is refunded, not paid."
+        }
+      }
+    },
+    {
+      "op": "refund",
+      "args": [
+        "nope",
+        null
+      ],
+      "result": {
+        "error": {
+          "unknown": true
+        }
+      }
+    },
+    {
+      "op": "advance",
+      "args": [
+        "fake-2",
+        "charged_back",
+        "dispute"
+      ],
+      "result": {
+        "ok": {
+          "provider": "fake",
+          "provider_charge_id": "fake-2",
+          "reference": "order-1",
+          "amount_cents": 1000,
+          "refunded_cents": 0,
+          "currency": "BRL",
+          "status": "charged_back",
+          "provider_status": "charged_back",
+          "status_detail": "dispute",
+          "payment_method_id": "visa",
+          "installments": 1,
+          "installment_amount_cents": null,
+          "payer_total_cents": null,
+          "raw": {}
+        }
+      }
+    },
+    {
+      "op": "advance",
+      "args": [
+        "fake-2",
+        "in_analysis",
+        null
+      ],
+      "result": {
+        "ok": {
+          "provider": "fake",
+          "provider_charge_id": "fake-2",
+          "reference": "order-1",
+          "amount_cents": 1000,
+          "refunded_cents": 0,
+          "currency": "BRL",
+          "status": "in_analysis",
+          "provider_status": "in_analysis",
+          "status_detail": null,
+          "payment_method_id": "visa",
+          "installments": 1,
+          "installment_amount_cents": null,
+          "payer_total_cents": null,
+          "raw": {}
+        }
+      }
+    },
+    {
+      "op": "advance",
+      "args": [
+        "nope",
+        "paid",
+        null
+      ],
+      "result": {
+        "error": {
+          "unknown": true
+        }
+      }
+    },
+    {
+      "op": "fail_next",
+      "args": [
+        "down"
+      ],
+      "result": {
+        "ok": null
+      }
+    },
+    {
+      "op": "create",
+      "args": [
+        {
+          "amount_cents": 1000,
+          "reference": "order-1",
+          "card_token": "tok_test",
+          "payment_method_id": "visa"
+        }
+      ],
+      "result": {
+        "error": {
+          "queued": "down"
+        }
+      }
+    },
+    {
+      "op": "create",
+      "args": [
+        {
+          "amount_cents": 1000,
+          "reference": "order-1",
+          "card_token": "tok_test",
+          "payment_method_id": "visa"
+        }
+      ],
+      "result": {
+        "ok": {
+          "provider": "fake",
+          "provider_charge_id": "fake-6",
+          "reference": "order-1",
+          "amount_cents": 1000,
+          "refunded_cents": 0,
+          "currency": "BRL",
+          "status": "paid",
+          "provider_status": "paid",
+          "status_detail": "accredited",
+          "payment_method_id": "visa",
+          "installments": 1,
+          "installment_amount_cents": null,
+          "payer_total_cents": null,
+          "raw": {}
+        }
+      }
+    },
+    {
+      "op": "charges",
+      "args": [],
+      "result": {
+        "ok": {
+          "fake-1": {
+            "provider": "fake",
+            "provider_charge_id": "fake-1",
+            "reference": "order-1",
+            "amount_cents": 1000,
+            "refunded_cents": 1000,
+            "currency": "BRL",
+            "status": "refunded",
+            "provider_status": "refunded",
+            "status_detail": "refunded",
+            "payment_method_id": "visa",
+            "installments": 3,
+            "installment_amount_cents": null,
+            "payer_total_cents": null,
+            "raw": {}
+          },
+          "fake-2": {
+            "provider": "fake",
+            "provider_charge_id": "fake-2",
+            "reference": "order-1",
+            "amount_cents": 1000,
+            "refunded_cents": 0,
+            "currency": "BRL",
+            "status": "in_analysis",
+            "provider_status": "in_analysis",
+            "status_detail": null,
+            "payment_method_id": "visa",
+            "installments": 1,
+            "installment_amount_cents": null,
+            "payer_total_cents": null,
+            "raw": {}
+          },
+          "fake-3": {
+            "provider": "fake",
+            "provider_charge_id": "fake-3",
+            "reference": "order-1",
+            "amount_cents": 1000,
+            "refunded_cents": 0,
+            "currency": "BRL",
+            "status": "cancelled",
+            "provider_status": "cancelled",
+            "status_detail": null,
+            "payment_method_id": "visa",
+            "installments": 1,
+            "installment_amount_cents": null,
+            "payer_total_cents": null,
+            "raw": {}
+          },
+          "fake-4": {
+            "provider": "fake",
+            "provider_charge_id": "fake-4",
+            "reference": "order-1",
+            "amount_cents": 1000,
+            "refunded_cents": 0,
+            "currency": "BRL",
+            "status": "failed",
+            "provider_status": "failed",
+            "status_detail": "rejected_by_issuer",
+            "payment_method_id": "visa",
+            "installments": 1,
+            "installment_amount_cents": null,
+            "payer_total_cents": null,
+            "raw": {}
+          },
+          "fake-5": {
+            "provider": "fake",
+            "provider_charge_id": "fake-5",
+            "reference": "order-1",
+            "amount_cents": 1000,
+            "refunded_cents": 0,
+            "currency": "BRL",
+            "status": "failed",
+            "provider_status": "failed",
+            "status_detail": "insufficient_funds",
+            "payment_method_id": "visa",
+            "installments": 1,
+            "installment_amount_cents": null,
+            "payer_total_cents": null,
+            "raw": {}
+          },
+          "fake-6": {
+            "provider": "fake",
+            "provider_charge_id": "fake-6",
+            "reference": "order-1",
+            "amount_cents": 1000,
+            "refunded_cents": 0,
+            "currency": "BRL",
+            "status": "paid",
+            "provider_status": "paid",
+            "status_detail": "accredited",
+            "payment_method_id": "visa",
+            "installments": 1,
+            "installment_amount_cents": null,
+            "payer_total_cents": null,
+            "raw": {}
+          }
+        }
+      }
+    },
+    {
+      "op": "calls",
+      "args": [],
+      "result": {
+        "ok": [
+          "create_card_charge",
+          "create_card_charge",
+          "create_card_charge",
+          "create_card_charge",
+          "create_card_charge",
+          "get_card_charge",
+          "get_card_charge",
+          "capture_card_charge",
+          "cancel_card_charge",
+          "refund_card_charge",
+          "capture_card_charge",
+          "cancel_card_charge",
+          "cancel_card_charge",
+          "refund_card_charge",
+          "refund_card_charge",
+          "refund_card_charge",
+          "refund_card_charge",
+          "refund_card_charge",
+          "refund_card_charge",
+          "refund_card_charge",
+          "refund_card_charge",
+          "create_card_charge",
+          "create_card_charge"
+        ]
+      }
+    }
+  ],
+  "payout": {
+    "confirmed": [
+      {
+        "op": "transfer",
+        "args": [
+          {
+            "amount_cents": 500,
+            "pix_key": "ana@example.com",
+            "pix_key_type": "email",
+            "correlation_id": "w-1"
+          }
+        ],
+        "result": {
+          "ok": {
+            "correlation_id": "w-1",
+            "status": "confirmed",
+            "provider": "fake",
+            "provider_status": "confirmed"
+          }
+        }
+      },
+      {
+        "op": "fail_next",
+        "args": [
+          "down"
+        ],
+        "result": {
+          "ok": null
+        }
+      },
+      {
+        "op": "transfer",
+        "args": [
+          {
+            "amount_cents": 500,
+            "pix_key": "ana@example.com",
+            "pix_key_type": "email",
+            "correlation_id": "w-2"
+          }
+        ],
+        "result": {
+          "error": {
+            "queued": "down"
+          }
+        }
+      },
+      {
+        "op": "transfer",
+        "args": [
+          {
+            "amount_cents": 500,
+            "pix_key": "ana@example.com",
+            "pix_key_type": "email",
+            "correlation_id": "w-1"
+          }
+        ],
+        "result": {
+          "ok": {
+            "correlation_id": "w-1",
+            "status": "confirmed",
+            "provider": "fake",
+            "provider_status": "confirmed"
+          }
+        }
+      },
+      {
+        "op": "transfers",
+        "args": [],
+        "result": {
+          "ok": [
+            {
+              "amount_cents": 500,
+              "pix_key": "ana@example.com",
+              "pix_key_type": "email",
+              "correlation_id": "w-1",
+              "comment": null,
+              "payee_id": null
+            },
+            {
+              "amount_cents": 500,
+              "pix_key": "ana@example.com",
+              "pix_key_type": "email",
+              "correlation_id": "w-1",
+              "comment": null,
+              "payee_id": null
+            }
+          ]
+        }
+      },
+      {
+        "op": "calls",
+        "args": [],
+        "result": {
+          "ok": [
+            "transfer_to_pix_key",
+            "transfer_to_pix_key",
+            "transfer_to_pix_key"
+          ]
+        }
+      }
+    ],
+    "pending": [
+      {
+        "op": "transfer",
+        "args": [
+          {
+            "amount_cents": 500,
+            "pix_key": "ana@example.com",
+            "pix_key_type": "email",
+            "correlation_id": "w-1"
+          }
+        ],
+        "result": {
+          "ok": {
+            "correlation_id": "w-1",
+            "status": "pending",
+            "provider": "fake",
+            "provider_status": "pending"
+          }
+        }
+      },
+      {
+        "op": "fail_next",
+        "args": [
+          "down"
+        ],
+        "result": {
+          "ok": null
+        }
+      },
+      {
+        "op": "transfer",
+        "args": [
+          {
+            "amount_cents": 500,
+            "pix_key": "ana@example.com",
+            "pix_key_type": "email",
+            "correlation_id": "w-2"
+          }
+        ],
+        "result": {
+          "error": {
+            "queued": "down"
+          }
+        }
+      },
+      {
+        "op": "transfer",
+        "args": [
+          {
+            "amount_cents": 500,
+            "pix_key": "ana@example.com",
+            "pix_key_type": "email",
+            "correlation_id": "w-1"
+          }
+        ],
+        "result": {
+          "ok": {
+            "correlation_id": "w-1",
+            "status": "pending",
+            "provider": "fake",
+            "provider_status": "pending"
+          }
+        }
+      },
+      {
+        "op": "transfers",
+        "args": [],
+        "result": {
+          "ok": [
+            {
+              "amount_cents": 500,
+              "pix_key": "ana@example.com",
+              "pix_key_type": "email",
+              "correlation_id": "w-1",
+              "comment": null,
+              "payee_id": null
+            },
+            {
+              "amount_cents": 500,
+              "pix_key": "ana@example.com",
+              "pix_key_type": "email",
+              "correlation_id": "w-1",
+              "comment": null,
+              "payee_id": null
+            }
+          ]
+        }
+      },
+      {
+        "op": "calls",
+        "args": [],
+        "result": {
+          "ok": [
+            "transfer_to_pix_key",
+            "transfer_to_pix_key",
+            "transfer_to_pix_key"
+          ]
+        }
+      }
+    ]
+  },
+  "cancel_paid": {
+    "provider": "fake",
+    "provider_charge_id": "fake-1",
+    "reference": "order-1",
+    "amount_cents": 1,
+    "currency": "BRL",
+    "status": "cancelled",
+    "provider_status": "cancelled",
+    "br_code": "000201fake-1",
+    "qr_code_base64": null,
+    "qr_code_image_url": null,
+    "end_to_end_id": null,
+    "expires_at": null,
+    "paid_at": null,
+    "raw": {}
+  }
+}
