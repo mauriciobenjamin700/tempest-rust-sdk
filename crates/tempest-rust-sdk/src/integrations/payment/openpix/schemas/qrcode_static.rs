@@ -15,7 +15,7 @@ wire_model! {
         /// `correlationID`, undocumented by the provider.
         optional correlation_id: String = "correlationID";
         /// `brCode`, undocumented by the provider.
-        optional br_code: String = "brCode";
+        optional br_code: String = "brCode", secret();
         ..extra
     }
 
@@ -86,15 +86,15 @@ wire_model! {
     /// Schema generated for PixQrCodePayload.
     struct PixQrCodePayload {
         /// Name of this pix qrcode
-        required name: String = "name";
+        required name: String = "name", secret();
         /// Your correlation ID to keep track of this qrcode
         optional correlation_id: String = "correlationID";
         /// Value in cents of this qrcode
         optional value: i64 = "value";
         /// Comment to be added in infoPagador
-        optional comment: String = "comment";
+        optional comment: String = "comment", secret();
         /// The pix key that this qrcode is associated with
-        optional pix_key: String = "pixKey";
+        optional pix_key: String = "pixKey", secret();
     }
     new(name: String) default(correlation_id, value, comment, pix_key);
     setters yes;

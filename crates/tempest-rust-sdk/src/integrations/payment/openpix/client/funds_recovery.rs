@@ -20,6 +20,8 @@ impl OpenPixClient {
     /// Only one funds recovery can be opened per transaction. The transaction
     /// must have been sent from your account and cannot have been rejected.
     ///
+    /// Sent once, whatever the retry policy says.
+    ///
     /// # Errors
     ///
     /// See [`OpenPixClient`]. The document lists 400, 401, 403, 404, 422.
@@ -27,7 +29,9 @@ impl OpenPixClient {
         &self,
         body: &FundsRecoveryPayload,
     ) -> Result<FundsRecovery, PaymentClientError> {
-        let call: Call = Call::new(Method::POST, "/api/v1/funds-recovery", &[]).body(body);
+        let call: Call = Call::new(Method::POST, "/api/v1/funds-recovery", &[])
+            .body(body)
+            .once();
         self.api.send(call).await?.json()
     }
 

@@ -36,7 +36,7 @@ wire_model! {
     #[derive(Default)]
     struct Application {
         /// Name of the application
-        optional name: String = "name";
+        optional name: String = "name", secret();
         /// Whether the application is active
         optional is_active: bool = "isActive";
         /// Type of the application (API, POS, PLUGIN, CHECKOUT)
@@ -68,7 +68,7 @@ wire_model! {
     #[derive(Default)]
     struct ApplicationPayloadApplication {
         /// Name of the application
-        optional name: String = "name";
+        optional name: String = "name", secret();
         /// Type of the application (API)
         optional r#type: ApplicationPayloadApplicationType = "type";
         /// List of scopes to assign to the application. When provided,

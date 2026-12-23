@@ -26,6 +26,8 @@
 mod api;
 mod card;
 mod charge;
+#[cfg(any(feature = "openpix", feature = "settings"))]
+pub(crate) mod environment;
 mod error;
 #[cfg(feature = "openpix")]
 pub mod openpix;

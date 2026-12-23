@@ -127,6 +127,7 @@ from python_testing_fakes_fixtures import record_testing_fakes
 from python_text_fixtures import record_text, write_unicode_tables
 from python_reviews_fixtures import record_reviews
 from python_revenuecat_fixtures import record_revenuecat
+from python_openpix_fixtures import record_openpix
 from python_payment_client_fixtures import write_payment_client
 from python_payment_fixtures import record_payment
 from python_stripe_fixtures import record_stripe, write_stripe_events
@@ -450,6 +451,7 @@ def main() -> None:
         ("linkedin.json", record_linkedin),
         ("payment.json", record_payment),
         ("stripe.json", record_stripe),
+        ("openpix.json", record_openpix),
         ("zap.json", record_zap),
         ("zap_inbox.json", record_zap_inbox),
         ("zap_stream.json", record_zap_stream),

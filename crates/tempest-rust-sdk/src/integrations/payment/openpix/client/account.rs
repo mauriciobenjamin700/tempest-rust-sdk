@@ -63,11 +63,13 @@ impl OpenPixClient {
     /// Duplicates the account associated with the authorization appId. Requires
     /// the bank account feature to be enabled.
     ///
+    /// Sent once, whatever the retry policy says.
+    ///
     /// # Errors
     ///
     /// See [`OpenPixClient`]. The document lists 400, 403.
     pub async fn duplicate_account(&self) -> Result<DuplicateAccountResponse, PaymentClientError> {
-        let call: Call = Call::new(Method::POST, "/api/v1/account", &[]);
+        let call: Call = Call::new(Method::POST, "/api/v1/account", &[]).once();
         self.api.send(call).await?.json()
     }
 
@@ -117,6 +119,8 @@ impl OpenPixClient {
     ///
     /// - `account_id`: ID of the Account
     ///
+    /// Sent once, whatever the retry policy says.
+    ///
     /// # Errors
     ///
     /// See [`OpenPixClient`]. The document lists 400.
@@ -130,7 +134,8 @@ impl OpenPixClient {
             "/api/v1/account/{account_id}/withdraw",
             &[&account_id],
         )
-        .body(body);
+        .body(body)
+        .once();
         self.api.send(call).await?.json()
     }
 

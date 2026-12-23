@@ -193,6 +193,19 @@ pub(crate) trait CallParams {
     fn apply(&self, call: Call) -> Call;
 }
 
+/// What a call must carry for the provider to recognize a repetition.
+#[allow(dead_code)]
+pub(crate) enum Key {
+    /// A query parameter with this value.
+    Flag(&'static str, &'static str),
+    /// A header with any value.
+    Header(&'static str),
+    /// A form field with any value.
+    Form(&'static str),
+    /// A text field of the JSON body with any value.
+    Body(&'static str),
+}
+
 /// One request, built argument by argument. The first invalid argument is
 /// kept and answered when the call is sent, before anything leaves.
 pub(crate) struct Call {
@@ -204,6 +217,7 @@ pub(crate) struct Call {
     form: Vec<(String, String)>,
     files: Vec<(String, FilePart)>,
     json: Option<Value>,
+    once: bool,
     invalid: Option<PaymentClientError>,
 }
 
@@ -233,6 +247,7 @@ impl Call {
             form: Vec::new(),
             files: Vec::new(),
             json: None,
+            once: false,
             invalid,
         }
     }
@@ -256,6 +271,7 @@ impl Call {
     }
 
     /// A text field of a multipart form, left out when `None`.
+    #[cfg_attr(not(feature = "openpix"), allow(dead_code))]
     pub(crate) fn form(mut self, name: &str, value: Option<&dyn Argument>) -> Self {
         if let Some(value) = value {
             self.form.push((name.to_owned(), value.text()));
@@ -301,6 +317,38 @@ impl Call {
         }
     }
 
+    /// Send it a single time, whatever the retry policy of the client says.
+    pub(crate) const fn once(mut self) -> Self {
+        self.once = true;
+        self
+    }
+
+    /// Send it a single time unless it carries `key`. Goes after the
+    /// arguments.
+    pub(crate) fn once_without(mut self, key: &Key) -> Self {
+        let holds = |pairs: &[(String, String)], name: &str| -> bool {
+            pairs
+                .iter()
+                .any(|(sent, value)| sent == name && !value.trim().is_empty())
+        };
+        let recognized: bool = match key {
+            Key::Flag(name, wanted) => self
+                .query
+                .iter()
+                .flatten()
+                .any(|(sent, value)| sent == name && value == wanted),
+            Key::Header(name) => holds(&self.headers, name),
+            Key::Form(name) => holds(&self.form, name),
+            Key::Body(name) => self
+                .json
+                .as_ref()
+                .and_then(|body| body.get(name)?.as_str())
+                .is_some_and(|value| !value.trim().is_empty()),
+        };
+        self.once = !recognized;
+        self
+    }
+
     /// The method and the route, for an error message.
     fn operation(&self) -> String {
         format!("{} {}", self.method, self.route)
@@ -339,9 +387,10 @@ impl PaymentApi {
             headers: call.headers,
             timeout: None,
         };
+        let limit: u32 = if call.once { 1 } else { u32::MAX };
         let response: Box<HttpResponse> = self
             .http
-            .request(call.method, &call.path, options)
+            .request_limited(call.method, &call.path, options, limit)
             .await
             .map(Box::new)
             .map_err(|error| PaymentClientError::Http(without_url(error)))?;
@@ -427,7 +476,7 @@ macro_rules! call_params {
         }
     )+) => {$(
         $(#[$meta])*
-        #[derive(Debug, Clone, Default, PartialEq)]
+        #[derive(Clone, Default, PartialEq)]
         #[non_exhaustive]
         pub struct $name {
             $(
@@ -445,6 +494,18 @@ macro_rules! call_params {
                     self
                 }
             )+
+        }
+
+        impl ::std::fmt::Debug for $name {
+            /// The names of the arguments that were set: a filter may be
+            /// somebody's email.
+            fn fmt(&self, formatter: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+                let set: Vec<&str> = [$((stringify!($field), self.$field.is_some())),+]
+                    .into_iter()
+                    .filter_map(|(name, set)| set.then_some(name))
+                    .collect();
+                formatter.debug_tuple(stringify!($name)).field(&set).finish()
+            }
         }
 
         impl $crate::integrations::payment::api::CallParams for $name {

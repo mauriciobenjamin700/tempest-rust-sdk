@@ -39,6 +39,8 @@ impl OpenPixClient {
     ///
     /// Endpoint to create a new Webhook
     ///
+    /// Sent once, whatever the retry policy says.
+    ///
     /// # Errors
     ///
     /// See [`OpenPixClient`]. The document lists 400.
@@ -46,7 +48,9 @@ impl OpenPixClient {
         &self,
         body: &CreateWebhookBody,
     ) -> Result<CreateWebhookResponse, PaymentClientError> {
-        let call: Call = Call::new(Method::POST, "/api/v1/webhook", &[]).body(body);
+        let call: Call = Call::new(Method::POST, "/api/v1/webhook", &[])
+            .body(body)
+            .once();
         self.api.send(call).await?.json()
     }
 

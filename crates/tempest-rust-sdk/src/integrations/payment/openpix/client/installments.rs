@@ -37,6 +37,8 @@ impl OpenPixClient {
     ///
     /// - `id`: The globalID of the installment.
     ///
+    /// Sent once, whatever the retry policy says.
+    ///
     /// # Errors
     ///
     /// See [`OpenPixClient`]. The document lists 400.
@@ -46,7 +48,8 @@ impl OpenPixClient {
         body: Option<&CreateInstallmentCobrBody>,
     ) -> Result<Map<String, Value>, PaymentClientError> {
         let call: Call = Call::new(Method::POST, "/api/v1/installments/{id}/cobr", &[&id])
-            .optional_body(body.map(|body| body as &dyn WireField));
+            .optional_body(body.map(|body| body as &dyn WireField))
+            .once();
         self.api.send(call).await?.object()
     }
 
@@ -55,6 +58,8 @@ impl OpenPixClient {
     /// Create a new Retry Manually.
     ///
     /// - `id`: The globalID of the installment.
+    ///
+    /// Sent once, whatever the retry policy says.
     ///
     /// # Errors
     ///
@@ -65,7 +70,8 @@ impl OpenPixClient {
         body: Option<&RetryInstallmentCobrBody>,
     ) -> Result<Map<String, Value>, PaymentClientError> {
         let call: Call = Call::new(Method::POST, "/api/v1/installments/{id}/cobr/retry", &[&id])
-            .optional_body(body.map(|body| body as &dyn WireField));
+            .optional_body(body.map(|body| body as &dyn WireField))
+            .once();
         self.api.send(call).await?.object()
     }
 }

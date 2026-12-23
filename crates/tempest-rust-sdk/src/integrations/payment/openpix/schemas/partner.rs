@@ -45,9 +45,9 @@ wire_model! {
         /// The ID of the company that is related to this preregistration.
         optional id: String = "id";
         /// The name of the company that is related to this preregistration.
-        optional name: String = "name";
+        optional name: String = "name", secret();
         /// `taxID`, undocumented by the provider.
-        optional tax_id: TaxIdObjectPayload = "taxID";
+        optional tax_id: TaxIdObjectPayload = "taxID", secret();
         ..extra
     }
 
@@ -57,14 +57,14 @@ wire_model! {
         /// `application`, undocumented by the provider.
         optional application: CreatePartnerApplicationBodyApplication = "application";
         /// `taxID`, undocumented by the provider.
-        optional tax_id: TaxIdObjectPayload = "taxID";
+        optional tax_id: TaxIdObjectPayload = "taxID", secret();
     }
     setters yes;
 
     /// Schema generated for CreatePartnerApplicationBodyApplication.
     struct CreatePartnerApplicationBodyApplication {
         /// The name you want to give your application
-        required name: String = "name";
+        required name: String = "name", secret();
         /// Type of the application that you want to register. Each of this has
         /// some kind of permissions.
         required r#type: ApplicationEnumTypePayload = "type";
@@ -100,7 +100,7 @@ wire_model! {
         /// `company`, undocumented by the provider.
         optional company: CompanyObjectPayload = "company";
         /// `account`, undocumented by the provider.
-        optional account: AccountObjectPayload = "account";
+        optional account: AccountObjectPayload = "account", secret();
         ..extra
     }
 
@@ -119,7 +119,7 @@ wire_model! {
         /// `company`, undocumented by the provider.
         required company: CompanyObjectPayload = "company";
         /// `account`, undocumented by the provider.
-        optional account: AccountObjectPayload = "account";
+        optional account: AccountObjectPayload = "account", secret();
         ..extra
     }
 
@@ -215,7 +215,7 @@ wire_model! {
         /// `company`, undocumented by the provider.
         optional company: CompanyObjectPayload = "company";
         /// `account`, undocumented by the provider.
-        optional account: AccountObjectPayload = "account";
+        optional account: AccountObjectPayload = "account", secret();
         ..extra
     }
 
@@ -223,7 +223,7 @@ wire_model! {
     #[derive(Default)]
     struct PartnerApplicationPayload {
         /// The name that identifies your application.
-        optional name: String = "name";
+        optional name: String = "name", secret();
         /// Current status of your application.
         optional is_active: bool = "isActive";
         /// Type of the application that you want to register. Each of this has
@@ -242,11 +242,11 @@ wire_model! {
     struct PreRegistrationObject {
         /// The name of this preregistration. It'll be related as your company
         /// name too.
-        required name: String = "name";
+        required name: String = "name", secret();
         /// A website that is related to this preregistration.
         optional website: String = "website";
         /// `taxID`, undocumented by the provider.
-        required tax_id: TaxIdObjectPayload = "taxID";
+        required tax_id: TaxIdObjectPayload = "taxID", secret();
     }
     new(name: String, tax_id: TaxIdObjectPayload) default(website);
     setters yes;
@@ -256,9 +256,9 @@ wire_model! {
     struct PreRegistrationObjectPayload {
         /// When the preregistration will turn a company, this will be the name
         /// of the company that this preregistration is related.
-        optional name: String = "name";
+        optional name: String = "name", secret();
         /// `taxID`, undocumented by the provider.
-        optional tax_id: TaxIdObjectPayload = "taxID";
+        optional tax_id: TaxIdObjectPayload = "taxID", secret();
         ..extra
     }
 
@@ -276,22 +276,22 @@ wire_model! {
     struct PreRegistrationUserObject {
         /// The user's first name. If the pre registration has been approved,
         /// this will be turn the company's first user first name.
-        required first_name: String = "firstName";
+        required first_name: String = "firstName", secret();
         /// The user's last name. If the pre registration has been approved,
         /// this will be turn the company's first user last name.
-        required last_name: String = "lastName";
+        required last_name: String = "lastName", secret();
         /// The user's email. It'll be the email that will entered in contact to
         /// validate that it's a real person (it's a step to approve the
         /// preregistration). After approving the preregistration, it'll be the
         /// company's user email.
-        required email: String = "email";
+        required email: String = "email", secret();
         /// The user's phone number, need to be a validated phone number because
         /// it'll receive a SMS confirming that is a real person. We're accept
         /// only values that matches the E.164 standard, that follows this
         /// pattern: \[+\]\[country code\]\[local phone number\].
-        required phone: String = "phone";
+        required phone: String = "phone", secret();
         /// `taxID`, undocumented by the provider.
-        required tax_id: TaxIdObjectPayload = "taxID";
+        required tax_id: TaxIdObjectPayload = "taxID", secret();
     }
     new(first_name: String, last_name: String, email: String, phone: String, tax_id: TaxIdObjectPayload) default();
 
@@ -300,7 +300,7 @@ wire_model! {
     struct TaxIdObjectPayload {
         /// The tax identifier of your account holder. This should be a raw
         /// string with only digits.
-        optional tax_id: String = "taxID";
+        optional tax_id: String = "taxID", secret();
         /// `type`, undocumented by the provider.
         optional r#type: TaxIdObjectPayloadType = "type";
     }

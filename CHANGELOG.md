@@ -5,6 +5,18 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Adicionado
+
+- `integrations::payment::openpix` (D134, feature nova `openpix`, que liga a `http`):
+  `OpenPixClient` com as 125 operações da API e os 686 tipos do documento,
+  `OpenPixEnvironmentEnum`, `OpenPixEventEnum`, `to_cents`, `reais_to_cents`,
+  `cents_to_reais`, `webhook_verifier`, `decode_public_key`, `parse_event` e, com `api`, o
+  extrator `OpenPixWebhookEvent` com `Extension(OpenPixWebhookVerification)`. Escrita que pode
+  ser aplicada duas vezes sai uma vez só, qualquer que seja a `RetryPolicy`. Novos:
+  `PaymentClientError` e `RsaWebhookSignatureVerifier` (`RSAWebhookSignatureVerifier`, em
+  `webhooks`, com a mesma feature). O texto do erro de UUID, e-mail e enum das integrações não
+  repete mais o valor recebido.
+
 ## [0.2.0] — 2026-12-22
 
 Base do contrato: `tempest-fastapi-sdk` v1.0.0. Fora desta versão: OpenPix e

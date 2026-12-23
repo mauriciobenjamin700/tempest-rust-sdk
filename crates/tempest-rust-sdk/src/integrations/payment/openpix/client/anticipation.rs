@@ -7,7 +7,7 @@ use reqwest::Method;
 
 use super::OpenPixClient;
 use crate::integrations::payment::PaymentClientError;
-use crate::integrations::payment::api::{Call, call_params};
+use crate::integrations::payment::api::{Call, Key, call_params};
 use crate::integrations::payment::openpix::schemas::{
     ActivateAnticipationBeneficiaryResponse, AnticipationBalanceBatchPayload,
     AnticipationBalanceBatchResult, AnticipationBeneficiaryCreatePayload,
@@ -76,6 +76,8 @@ impl OpenPixClient {
     /// Idempotent on the payout key: send `?return_existing=true` to get the
     /// existing beneficiary (200) instead of a 409.
     ///
+    /// Sent again after a failure only when `return_existing=true` is there.
+    ///
     /// # Errors
     ///
     /// See [`OpenPixClient`]. The document lists 400, 401, 403, 409.
@@ -86,7 +88,8 @@ impl OpenPixClient {
     ) -> Result<CreateAnticipationBeneficiaryResponse, PaymentClientError> {
         let call: Call = Call::new(Method::POST, "/api/v1/anticipation/beneficiary", &[])
             .params(params)
-            .body(body);
+            .body(body)
+            .once_without(&Key::Flag("return_existing", "true"));
         self.api.send(call).await?.json()
     }
 

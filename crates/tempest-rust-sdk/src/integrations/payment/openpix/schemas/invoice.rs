@@ -41,7 +41,7 @@ wire_model! {
         /// `statusRaw`, undocumented by the provider.
         optional status_raw: String = "statusRaw";
         /// `customer`, undocumented by the provider.
-        optional customer: CreateInvoiceResponseInvoiceCustomer = "customer";
+        optional customer: CreateInvoiceResponseInvoiceCustomer = "customer", secret();
         /// `charge`, undocumented by the provider.
         optional charge: CreateInvoiceResponseInvoiceCharge = "charge";
         ..extra
@@ -69,7 +69,7 @@ wire_model! {
         /// `correlationID`, undocumented by the provider.
         optional correlation_id: String = "correlationID";
         /// `name`, undocumented by the provider.
-        optional name: String = "name";
+        optional name: String = "name", secret();
         ..extra
     }
 
@@ -134,7 +134,7 @@ wire_model! {
         /// `cityServiceCode`, undocumented by the provider.
         optional city_service_code: String = "cityServiceCode";
         /// `municipalSubscription`, undocumented by the provider.
-        optional municipal_subscription: String = "municipalSubscription";
+        optional municipal_subscription: String = "municipalSubscription", secret();
         /// `rpsNumber`, undocumented by the provider.
         optional rps_number: String = "rpsNumber";
         /// `specialTax`, undocumented by the provider.
@@ -196,7 +196,7 @@ wire_model! {
         /// `cityServiceCode`, undocumented by the provider.
         optional city_service_code: String = "cityServiceCode";
         /// `municipalSubscription`, undocumented by the provider.
-        optional municipal_subscription: String = "municipalSubscription";
+        optional municipal_subscription: String = "municipalSubscription", secret();
         /// `rpsNumber`, undocumented by the provider.
         optional rps_number: String = "rpsNumber";
         /// `specialTax`, undocumented by the provider.
@@ -234,7 +234,7 @@ wire_model! {
         /// `isActive`, undocumented by the provider.
         optional is_active: bool = "isActive";
         /// `metadata`, undocumented by the provider.
-        optional metadata: UpsertInvoiceIntegrationResponseIntegrationMetadata = "metadata";
+        optional metadata: UpsertInvoiceIntegrationResponseIntegrationMetadata = "metadata", secret();
         ..extra
     }
 
@@ -260,7 +260,7 @@ wire_model! {
         /// `isPortalNacional`, undocumented by the provider.
         optional is_portal_nacional: bool = "isPortalNacional";
         /// `municipalSubscription`, undocumented by the provider.
-        optional municipal_subscription: String = "municipalSubscription";
+        optional municipal_subscription: String = "municipalSubscription", secret();
         /// `rpsNumber`, undocumented by the provider.
         optional rps_number: String = "rpsNumber";
         /// `specialTax`, undocumented by the provider.

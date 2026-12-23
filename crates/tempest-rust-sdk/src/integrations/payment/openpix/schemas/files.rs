@@ -50,7 +50,7 @@ wire_model! {
         /// Name of the file as you sent it
         ///
         /// Example: `"evidence.png"`.
-        optional file_name: String = "fileName";
+        optional file_name: String = "fileName", secret();
         /// Content type of the file
         ///
         /// Example: `"image/png"`.
@@ -60,7 +60,7 @@ wire_model! {
         /// Example: `20480`.
         optional size: i64 = "size";
         /// Temporary pre-signed download URL
-        optional url: String = "url";
+        optional url: String = "url", secret();
         /// When `url` stops working
         ///
         /// Example: `"2026-08-22T15:30:00.000Z"`.

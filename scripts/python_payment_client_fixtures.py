@@ -8,7 +8,9 @@ Imported by ``scripts/python_fixtures.py``, which calls
 * ``calls``: each operation with only its required arguments, with all of them,
   with each shape of a body that is a union and with ``null`` in every field of
   the body that takes one: the arguments, the request a
-  loopback :class:`FakeHttp` received, the reply and what Python returned;
+  loopback :class:`FakeHttp` received, the reply, what Python returned and
+  whether Rust may send it again (Python always does), from the tables of
+  ``payment_codegen/writes.py``;
 * ``types``: for each type, objects and what Python made of them: the dump
   (``model_dump(mode="json", by_alias=True)``, left out when it is the input)
   or the errors as ``[type, loc, message]``.
@@ -224,6 +226,7 @@ class Recorder:
             **spec,
             "request": request,
             "result": dump(answer),
+            "repeats": self.client.repeats(operation, args),
         }
         if operation.collapsed:
             recorded["python_target"] = request["target"]

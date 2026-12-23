@@ -33,11 +33,11 @@ wire_model! {
     #[derive(Default)]
     struct AccountRegister {
         /// Official name of the company
-        optional official_name: String = "officialName";
+        optional official_name: String = "officialName", secret();
         /// Trade name of the company
-        optional trade_name: String = "tradeName";
+        optional trade_name: String = "tradeName", secret();
         /// `taxID`, undocumented by the provider.
-        optional tax_id: AccountRegisterTaxId = "taxID";
+        optional tax_id: AccountRegisterTaxId = "taxID", secret();
         /// Status of the account registration
         optional status: String = "status";
         /// Annual revenue of the company
@@ -47,11 +47,11 @@ wire_model! {
     /// Schema generated for AccountRegisterPayload.
     struct AccountRegisterPayload {
         /// Official name of the company
-        required official_name: String = "officialName";
+        required official_name: String = "officialName", secret();
         /// Trade name of the company
-        required trade_name: String = "tradeName";
+        required trade_name: String = "tradeName", secret();
         /// Tax ID of the company
-        required tax_id: String = "taxID";
+        required tax_id: String = "taxID", secret();
         /// Annual revenue of the company
         required annual_revenue: f64 = "annualRevenue";
     }
@@ -60,11 +60,11 @@ wire_model! {
     #[derive(Default)]
     struct AccountRegisterResponse {
         /// Official name of the company
-        optional official_name: String = "officialName";
+        optional official_name: String = "officialName", secret();
         /// Trade name of the company
-        optional trade_name: String = "tradeName";
+        optional trade_name: String = "tradeName", secret();
         /// `taxID`, undocumented by the provider.
-        optional tax_id: AccountRegisterResponseTaxId = "taxID";
+        optional tax_id: AccountRegisterResponseTaxId = "taxID", secret();
         /// Status of the account registration
         optional status: String = "status";
     }
@@ -73,7 +73,7 @@ wire_model! {
     #[derive(Default)]
     struct AccountRegisterResponseTaxId {
         /// The tax ID value
-        optional tax_id: String = "taxID";
+        optional tax_id: String = "taxID", secret();
         /// The type of tax ID
         optional r#type: String = "type";
     }
@@ -82,7 +82,7 @@ wire_model! {
     #[derive(Default)]
     struct AccountRegisterTaxId {
         /// The tax ID value
-        optional tax_id: String = "taxID";
+        optional tax_id: String = "taxID", secret();
         /// The type of tax ID
         optional r#type: String = "type";
     }
@@ -137,11 +137,11 @@ wire_model! {
     #[derive(Default)]
     struct Company {
         /// Official name of the company
-        optional official_name: String = "officialName";
+        optional official_name: String = "officialName", secret();
         /// Trade name of the company
-        optional trade_name: String = "tradeName";
+        optional trade_name: String = "tradeName", secret();
         /// Tax ID of the company
-        optional tax_id: String = "taxID";
+        optional tax_id: String = "taxID", secret();
         /// Correlation ID of the company
         optional correlation_id: String = "correlationID";
     }
@@ -159,11 +159,11 @@ wire_model! {
         /// `status`, undocumented by the provider.
         optional status: DisputeStatus = "status";
         /// The name of the payer who created this dispute.
-        optional name: String = "name";
+        optional name: String = "name", secret();
         /// The Email of the payer who created this dispute.
-        optional email: String = "email";
+        optional email: String = "email", secret();
         /// The phone number of the payer who created this dispute.
-        optional phone_number: String = "phoneNumber";
+        optional phone_number: String = "phoneNumber", secret();
         /// The value of the dispute.
         optional value: i64 = "value";
         /// Reason provided to justify the dispute.
@@ -182,11 +182,11 @@ wire_model! {
         /// `status`, undocumented by the provider.
         optional status: DisputePayloadStatus = "status";
         /// The name of the payer who created this dispute.
-        required name: String = "name";
+        required name: String = "name", secret();
         /// The Email of the payer who created this dispute.
-        required email: String = "email";
+        required email: String = "email", secret();
         /// The phone number of the payer who created this dispute.
-        required phone_number: String = "phoneNumber";
+        required phone_number: String = "phoneNumber", secret();
         /// The value of the dispute.
         required value: i64 = "value";
         /// Reason provided to justify the dispute.
@@ -327,15 +327,15 @@ wire_model! {
         /// the boleto barcode to be paid (44, 47 or 48 digits). The amount, due
         /// date and beneficiary are resolved from the validated boleto, so
         /// value and destination are not sent in the body
-        required boleto_barcode: String = "boletoBarcode";
+        required boleto_barcode: String = "boletoBarcode", secret();
         /// a unique identifier for your payment
         required correlation_id: String = "correlationID";
         /// optional source account ID to use for the payment
         optional source_account_id: String = "sourceAccountId";
         /// the comment that will be sent alongside your payment
-        optional comment: String = "comment";
+        optional comment: String = "comment", secret();
         /// additional metadata for the payment (max 30 keys)
-        optional metadata: Map<String, Value> = "metadata";
+        optional metadata: Map<String, Value> = "metadata", secret();
     }
 
     /// Manual.
@@ -354,17 +354,17 @@ wire_model! {
         /// `holder`, undocumented by the provider.
         required holder: PaymentCreatePayloadManualHolder = "holder";
         /// `account`, undocumented by the provider.
-        required account: PaymentCreatePayloadManualAccount = "account";
+        required account: PaymentCreatePayloadManualAccount = "account", secret();
         /// additional metadata for the payment (max 30 keys)
-        optional metadata: Map<String, Value> = "metadata";
+        optional metadata: Map<String, Value> = "metadata", secret();
     }
 
     /// Schema generated for PaymentCreatePayloadManualAccount.
     struct PaymentCreatePayloadManualAccount {
         /// account number
-        required account: String = "account";
+        required account: String = "account", secret();
         /// branch number
-        required branch: String = "branch";
+        required branch: String = "branch", secret();
         /// type of the account (e.g., TRAN)
         required account_type: String = "accountType";
     }
@@ -372,9 +372,9 @@ wire_model! {
     /// Schema generated for PaymentCreatePayloadManualHolder.
     struct PaymentCreatePayloadManualHolder {
         /// name of the account holder
-        required name: String = "name";
+        required name: String = "name", secret();
         /// `taxID`, undocumented by the provider.
-        required tax_id: PaymentCreatePayloadManualHolderTaxId = "taxID";
+        required tax_id: PaymentCreatePayloadManualHolderTaxId = "taxID", secret();
     }
 
     /// Schema generated for PaymentCreatePayloadManualHolderTaxId.
@@ -382,7 +382,7 @@ wire_model! {
         /// type of the tax ID (e.g., BR:CNPJ)
         required r#type: String = "type";
         /// tax ID number
-        required tax_id: String = "taxID";
+        required tax_id: String = "taxID", secret();
     }
 
     /// Pix key.
@@ -392,7 +392,7 @@ wire_model! {
         /// value of the requested payment in cents
         required value: i64 = "value";
         /// the pix key the payment should be sent to
-        required destination_alias: String = "destinationAlias";
+        required destination_alias: String = "destinationAlias", secret();
         /// the type of the pix key the payment should be sent to
         required destination_alias_type: PaymentCreatePayloadPixKeyDestinationAliasType = "destinationAliasType";
         /// a unique identifier for your payment
@@ -401,9 +401,9 @@ wire_model! {
         /// consultations
         optional pix_key_end_to_end_id: String = "pixKeyEndToEndId";
         /// the comment that will be sent alongside your payment
-        optional comment: String = "comment";
+        optional comment: String = "comment", secret();
         /// additional metadata for the payment (max 30 keys)
-        optional metadata: Map<String, Value> = "metadata";
+        optional metadata: Map<String, Value> = "metadata", secret();
     }
 
     /// QR Code.
@@ -412,7 +412,7 @@ wire_model! {
         required r#type: PaymentCreatePayloadPixKeyType = "type";
         /// the BR Code (Pix QR Code) string to be paid. The system will decode
         /// it and extract the destination and value automatically
-        required qr_code: String = "qrCode";
+        required qr_code: String = "qrCode", secret();
         /// optional value in cents. Use this to override the value extracted
         /// from the QR Code, or to set a value for QR Codes without a fixed
         /// amount
@@ -422,9 +422,9 @@ wire_model! {
         /// optional source account ID to use for the payment
         optional source_account_id: String = "sourceAccountId";
         /// the comment that will be sent alongside your payment
-        optional comment: String = "comment";
+        optional comment: String = "comment", secret();
         /// additional metadata for the payment (max 30 keys)
-        optional metadata: Map<String, Value> = "metadata";
+        optional metadata: Map<String, Value> = "metadata", secret();
     }
 
     /// Schema generated for PixKeyFraudValidationData.
@@ -451,7 +451,7 @@ wire_model! {
         /// The name of the PSP
         ///
         /// Example: `"BCO DO BRASIL S.A."`.
-        optional name: String = "name";
+        optional name: String = "name", secret();
         /// The ISPB code of the PSP (8 digits)
         ///
         /// Example: `"00000000"`.

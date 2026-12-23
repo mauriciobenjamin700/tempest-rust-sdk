@@ -8,7 +8,7 @@ use reqwest::Method;
 use super::OpenPixClient;
 use crate::http_client::FilePart;
 use crate::integrations::payment::PaymentClientError;
-use crate::integrations::payment::api::{Call, call_params};
+use crate::integrations::payment::api::{Call, Key, call_params};
 use crate::integrations::payment::openpix::schemas::{FilePayload, FilePurpose};
 
 call_params! {
@@ -45,6 +45,8 @@ impl OpenPixClient {
     ///   `application/pdf`, `image/png`, `image/jpeg` or `image/webp`, and its
     ///   leading bytes must match the declared content type.
     ///
+    /// Sent again after a failure only when `correlationID` is there.
+    ///
     /// # Errors
     ///
     /// See [`OpenPixClient`]. The document lists 400, 401, 403, 413, 415, 502.
@@ -57,7 +59,8 @@ impl OpenPixClient {
         let call: Call = Call::new(Method::POST, "/api/v1/files", &[])
             .form("purpose", Some(&purpose))
             .file("file", file)
-            .params(params);
+            .params(params)
+            .once_without(&Key::Form("correlationID"));
         self.api.send(call).await?.json()
     }
 }

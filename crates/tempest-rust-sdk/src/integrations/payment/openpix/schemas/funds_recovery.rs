@@ -70,7 +70,7 @@ wire_model! {
         /// The situation that motivated the funds recovery
         optional situation_type: FundsRecoverySituationType = "situationType";
         /// Detailed description of what happened
-        optional report_details: String = "reportDetails";
+        optional report_details: String = "reportDetails", secret();
         /// Current status of the funds recovery. COMPLETED and CANCELLED are
         /// terminal.
         optional status: FundsRecoveryStatus = "status";
@@ -119,7 +119,7 @@ wire_model! {
         required situation_type: FundsRecoverySituationType = "situationType";
         /// Detailed description of what happened. The more context, the better
         /// for the analysis.
-        required details: String = "details";
+        required details: String = "details", secret();
     }
     new(transaction_end_to_end_id: String, situation_type: FundsRecoverySituationType, details: String) default();
 }

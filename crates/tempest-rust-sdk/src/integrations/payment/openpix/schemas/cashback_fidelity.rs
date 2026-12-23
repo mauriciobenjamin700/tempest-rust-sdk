@@ -10,7 +10,7 @@ wire_model! {
     #[derive(Default)]
     struct CreateCashbackFidelityBody {
         /// Customer taxID (CPF or CNPJ)
-        optional tax_id: String = "taxID";
+        optional tax_id: String = "taxID", secret();
         /// Cashback value in centavos
         optional value: i64 = "value";
     }

@@ -70,6 +70,8 @@ impl OpenPixClient {
     /// destination data. Without this flag, the payment is created in `CREATED`
     /// status and can be approved later via `POST /api/v1/payment/approve`.
     ///
+    /// Sent once, whatever the retry policy says.
+    ///
     /// # Errors
     ///
     /// See [`OpenPixClient`]. The document lists 400.
@@ -77,13 +79,17 @@ impl OpenPixClient {
         &self,
         body: &CreatePaymentBody,
     ) -> Result<CreatePaymentResponse, PaymentClientError> {
-        let call: Call = Call::new(Method::POST, "/api/v1/payment", &[]).body(body);
+        let call: Call = Call::new(Method::POST, "/api/v1/payment", &[])
+            .body(body)
+            .once();
         self.api.send(call).await?.json()
     }
 
     /// Approve a Payment Request.
     ///
     /// Endpoint to approve a payment
+    ///
+    /// Sent once, whatever the retry policy says.
     ///
     /// # Errors
     ///
@@ -92,7 +98,9 @@ impl OpenPixClient {
         &self,
         body: &PaymentApprovePayload,
     ) -> Result<ApprovePaymentResponse, PaymentClientError> {
-        let call: Call = Call::new(Method::POST, "/api/v1/payment/approve", &[]).body(body);
+        let call: Call = Call::new(Method::POST, "/api/v1/payment/approve", &[])
+            .body(body)
+            .once();
         self.api.send(call).await?.json()
     }
 

@@ -44,6 +44,8 @@ impl OpenPixClient {
 
     /// Create a subaccount.
     ///
+    /// Sent once, whatever the retry policy says.
+    ///
     /// # Errors
     ///
     /// See [`OpenPixClient`]. The document lists 400.
@@ -51,11 +53,15 @@ impl OpenPixClient {
         &self,
         body: &SubAccountPayload,
     ) -> Result<CreateSubaccountResponse, PaymentClientError> {
-        let call: Call = Call::new(Method::POST, "/api/v1/subaccount", &[]).body(body);
+        let call: Call = Call::new(Method::POST, "/api/v1/subaccount", &[])
+            .body(body)
+            .once();
         self.api.send(call).await?.json()
     }
 
     /// Transfer between subaccounts.
+    ///
+    /// Sent once, whatever the retry policy says.
     ///
     /// # Errors
     ///
@@ -64,7 +70,9 @@ impl OpenPixClient {
         &self,
         body: &SubAccountTransferPayload,
     ) -> Result<SubAccountTransferResponsePayload, PaymentClientError> {
-        let call: Call = Call::new(Method::POST, "/api/v1/subaccount/transfer", &[]).body(body);
+        let call: Call = Call::new(Method::POST, "/api/v1/subaccount/transfer", &[])
+            .body(body)
+            .once();
         self.api.send(call).await?.json()
     }
 
@@ -106,6 +114,8 @@ impl OpenPixClient {
     ///
     /// - `id`: Pix key registered to the subaccount
     ///
+    /// Sent once, whatever the retry policy says.
+    ///
     /// # Errors
     ///
     /// See [`OpenPixClient`]. The document lists 400, 403.
@@ -114,8 +124,9 @@ impl OpenPixClient {
         id: &str,
         body: &CreditSubaccountBody,
     ) -> Result<CreditSubaccountResponse, PaymentClientError> {
-        let call: Call =
-            Call::new(Method::POST, "/api/v1/subaccount/{id}/credit", &[&id]).body(body);
+        let call: Call = Call::new(Method::POST, "/api/v1/subaccount/{id}/credit", &[&id])
+            .body(body)
+            .once();
         self.api.send(call).await?.json()
     }
 
@@ -125,6 +136,8 @@ impl OpenPixClient {
     ///
     /// - `id`: Pix key registered to the subaccount
     ///
+    /// Sent once, whatever the retry policy says.
+    ///
     /// # Errors
     ///
     /// See [`OpenPixClient`]. The document lists 400, 403.
@@ -133,8 +146,9 @@ impl OpenPixClient {
         id: &str,
         body: &DebitSubaccountBody,
     ) -> Result<DebitSubaccountResponse, PaymentClientError> {
-        let call: Call =
-            Call::new(Method::POST, "/api/v1/subaccount/{id}/debit", &[&id]).body(body);
+        let call: Call = Call::new(Method::POST, "/api/v1/subaccount/{id}/debit", &[&id])
+            .body(body)
+            .once();
         self.api.send(call).await?.json()
     }
 
@@ -164,6 +178,8 @@ impl OpenPixClient {
     ///
     /// - `id`: pix key registered to the subaccount
     ///
+    /// Sent once, whatever the retry policy says.
+    ///
     /// # Errors
     ///
     /// See [`OpenPixClient`]. The document lists 400.
@@ -172,8 +188,9 @@ impl OpenPixClient {
         id: &str,
         body: &SubAccountWithdrawPayload,
     ) -> Result<WithdrawFromSubaccountResponse, PaymentClientError> {
-        let call: Call =
-            Call::new(Method::POST, "/api/v1/subaccount/{id}/withdraw", &[&id]).body(body);
+        let call: Call = Call::new(Method::POST, "/api/v1/subaccount/{id}/withdraw", &[&id])
+            .body(body)
+            .once();
         self.api.send(call).await?.json()
     }
 }

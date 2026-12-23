@@ -41,9 +41,9 @@ wire_model! {
     #[derive(Default)]
     struct WebhookPixTransactionRefundReceivedConfirmedPayloadOrig2 {
         /// `name`, undocumented by the provider.
-        optional name: String = "name";
+        optional name: String = "name", secret();
         /// `taxID`, undocumented by the provider.
-        optional tax_id: WebhookPixTransactionRefundReceivedConfirmedPayloadOrig3 = "taxID";
+        optional tax_id: WebhookPixTransactionRefundReceivedConfirmedPayloadOrig3 = "taxID", secret();
         /// `correlationID`, undocumented by the provider.
         optional correlation_id: String = "correlationID";
     }
@@ -53,7 +53,7 @@ wire_model! {
     #[derive(Default)]
     struct WebhookPixTransactionRefundReceivedConfirmedPayloadOrig3 {
         /// `taxID`, undocumented by the provider.
-        optional tax_id: String = "taxID";
+        optional tax_id: String = "taxID", secret();
         /// `type`, undocumented by the provider.
         optional r#type: String = "type";
     }
@@ -63,7 +63,7 @@ wire_model! {
     #[derive(Default)]
     struct WebhookPixTransactionRefundReceivedConfirmedPayloadOrig4 {
         /// `account`, undocumented by the provider.
-        optional account: WebhookPixTransactionRefundReceivedConfirmedPayloadOrig5 = "account";
+        optional account: WebhookPixTransactionRefundReceivedConfirmedPayloadOrig5 = "account", secret();
         /// `psp`, undocumented by the provider.
         optional psp: WebhookPixTransactionRefundReceivedConfirmedPayloadOrig6 = "psp";
         /// `holder`, undocumented by the provider.
@@ -75,9 +75,9 @@ wire_model! {
     #[derive(Default)]
     struct WebhookPixTransactionRefundReceivedConfirmedPayloadOrig5 {
         /// `branch`, undocumented by the provider.
-        optional branch: String = "branch";
+        optional branch: String = "branch", secret();
         /// `account`, undocumented by the provider.
-        optional account: String = "account";
+        optional account: String = "account", secret();
         /// `accountType`, undocumented by the provider.
         optional account_type: String = "accountType";
     }
@@ -89,7 +89,7 @@ wire_model! {
         /// `id`, undocumented by the provider.
         optional id: String = "id";
         /// `name`, undocumented by the provider.
-        optional name: String = "name";
+        optional name: String = "name", secret();
     }
 
     /// Schema generated for
@@ -97,9 +97,9 @@ wire_model! {
     #[derive(Default)]
     struct WebhookPixTransactionRefundReceivedConfirmedPayloadOrig7 {
         /// `name`, undocumented by the provider.
-        optional name: String = "name";
+        optional name: String = "name", secret();
         /// `taxID`, undocumented by the provider.
-        optional tax_id: WebhookPixTransactionRefundReceivedConfirmedPayloadOrig8 = "taxID";
+        optional tax_id: WebhookPixTransactionRefundReceivedConfirmedPayloadOrig8 = "taxID", secret();
     }
 
     /// Schema generated for
@@ -107,7 +107,7 @@ wire_model! {
     #[derive(Default)]
     struct WebhookPixTransactionRefundReceivedConfirmedPayloadOrig8 {
         /// `taxID`, undocumented by the provider.
-        optional tax_id: String = "taxID";
+        optional tax_id: String = "taxID", secret();
         /// `type`, undocumented by the provider.
         optional r#type: String = "type";
     }
@@ -117,9 +117,9 @@ wire_model! {
     #[derive(Default)]
     struct WebhookPixTransactionRefundReceivedConfirmedPayloadOrig9 {
         /// `pixKey`, undocumented by the provider.
-        optional pix_key: WebhookPixTransactionRefundReceivedConfirmedPayloadOrig10 = "pixKey";
+        optional pix_key: WebhookPixTransactionRefundReceivedConfirmedPayloadOrig10 = "pixKey", secret();
         /// `account`, undocumented by the provider.
-        optional account: WebhookPixTransactionRefundReceivedConfirmedPayloadOrig11 = "account";
+        optional account: WebhookPixTransactionRefundReceivedConfirmedPayloadOrig11 = "account", secret();
         /// `psp`, undocumented by the provider.
         optional psp: WebhookPixTransactionRefundReceivedConfirmedPayloadOrig12 = "psp";
         /// `holder`, undocumented by the provider.
@@ -131,7 +131,7 @@ wire_model! {
     #[derive(Default)]
     struct WebhookPixTransactionRefundReceivedConfirmedPayloadOrig10 {
         /// `pixKey`, undocumented by the provider.
-        optional pix_key: String = "pixKey";
+        optional pix_key: String = "pixKey", secret();
         /// `type`, undocumented by the provider.
         optional r#type: String = "type";
     }
@@ -141,9 +141,9 @@ wire_model! {
     #[derive(Default)]
     struct WebhookPixTransactionRefundReceivedConfirmedPayloadOrig11 {
         /// `branch`, undocumented by the provider.
-        optional branch: String = "branch";
+        optional branch: String = "branch", secret();
         /// `account`, undocumented by the provider.
-        optional account: String = "account";
+        optional account: String = "account", secret();
         /// `accountType`, undocumented by the provider.
         optional account_type: String = "accountType";
     }
@@ -155,7 +155,7 @@ wire_model! {
         /// `id`, undocumented by the provider.
         optional id: String = "id";
         /// `name`, undocumented by the provider.
-        optional name: String = "name";
+        optional name: String = "name", secret();
     }
 
     /// Schema generated for
@@ -163,7 +163,7 @@ wire_model! {
     #[derive(Default)]
     struct WebhookPixTransactionRefundReceivedConfirmedPayloadOrig13 {
         /// `taxID`, undocumented by the provider.
-        optional tax_id: WebhookPixTransactionRefundReceivedConfirmedPayloadOrig14 = "taxID";
+        optional tax_id: WebhookPixTransactionRefundReceivedConfirmedPayloadOrig14 = "taxID", secret();
     }
 
     /// Schema generated for
@@ -171,7 +171,7 @@ wire_model! {
     #[derive(Default)]
     struct WebhookPixTransactionRefundReceivedConfirmedPayloadOrig14 {
         /// `taxID`, undocumented by the provider.
-        optional tax_id: String = "taxID";
+        optional tax_id: String = "taxID", secret();
         /// `type`, undocumented by the provider.
         optional r#type: String = "type";
     }
@@ -207,9 +207,9 @@ wire_model! {
     #[derive(Default)]
     struct WebhookPixTransactionRefundReceivedConfirmedPayloadRefu2 {
         /// `pixKey`, undocumented by the provider.
-        optional pix_key: WebhookPixTransactionRefundReceivedConfirmedPayloadRefu3 = "pixKey";
+        optional pix_key: WebhookPixTransactionRefundReceivedConfirmedPayloadRefu3 = "pixKey", secret();
         /// `account`, undocumented by the provider.
-        optional account: WebhookPixTransactionRefundReceivedConfirmedPayloadRefu4 = "account";
+        optional account: WebhookPixTransactionRefundReceivedConfirmedPayloadRefu4 = "account", secret();
         /// `psp`, undocumented by the provider.
         optional psp: WebhookPixTransactionRefundReceivedConfirmedPayloadRefu5 = "psp";
         /// `holder`, undocumented by the provider.
@@ -221,7 +221,7 @@ wire_model! {
     #[derive(Default)]
     struct WebhookPixTransactionRefundReceivedConfirmedPayloadRefu3 {
         /// `pixKey`, undocumented by the provider.
-        optional pix_key: String = "pixKey";
+        optional pix_key: String = "pixKey", secret();
         /// `type`, undocumented by the provider.
         optional r#type: String = "type";
     }
@@ -231,9 +231,9 @@ wire_model! {
     #[derive(Default)]
     struct WebhookPixTransactionRefundReceivedConfirmedPayloadRefu4 {
         /// `branch`, undocumented by the provider.
-        optional branch: String = "branch";
+        optional branch: String = "branch", secret();
         /// `account`, undocumented by the provider.
-        optional account: String = "account";
+        optional account: String = "account", secret();
         /// `accountType`, undocumented by the provider.
         optional account_type: String = "accountType";
     }
@@ -245,7 +245,7 @@ wire_model! {
         /// `id`, undocumented by the provider.
         optional id: String = "id";
         /// `name`, undocumented by the provider.
-        optional name: String = "name";
+        optional name: String = "name", secret();
     }
 
     /// Schema generated for
@@ -253,7 +253,7 @@ wire_model! {
     #[derive(Default)]
     struct WebhookPixTransactionRefundReceivedConfirmedPayloadRefu6 {
         /// `taxID`, undocumented by the provider.
-        optional tax_id: WebhookPixTransactionRefundReceivedConfirmedPayloadRefu7 = "taxID";
+        optional tax_id: WebhookPixTransactionRefundReceivedConfirmedPayloadRefu7 = "taxID", secret();
     }
 
     /// Schema generated for
@@ -261,7 +261,7 @@ wire_model! {
     #[derive(Default)]
     struct WebhookPixTransactionRefundReceivedConfirmedPayloadRefu7 {
         /// `taxID`, undocumented by the provider.
-        optional tax_id: String = "taxID";
+        optional tax_id: String = "taxID", secret();
         /// `type`, undocumented by the provider.
         optional r#type: String = "type";
     }
@@ -271,7 +271,7 @@ wire_model! {
     #[derive(Default)]
     struct WebhookPixTransactionRefundReceivedConfirmedPayloadRefu8 {
         /// `account`, undocumented by the provider.
-        optional account: WebhookPixTransactionRefundReceivedConfirmedPayloadRefu9 = "account";
+        optional account: WebhookPixTransactionRefundReceivedConfirmedPayloadRefu9 = "account", secret();
         /// `psp`, undocumented by the provider.
         optional psp: WebhookPixTransactionRefundReceivedConfirmedPayloadRefu10 = "psp";
         /// `holder`, undocumented by the provider.
@@ -283,9 +283,9 @@ wire_model! {
     #[derive(Default)]
     struct WebhookPixTransactionRefundReceivedConfirmedPayloadRefu9 {
         /// `branch`, undocumented by the provider.
-        optional branch: String = "branch";
+        optional branch: String = "branch", secret();
         /// `account`, undocumented by the provider.
-        optional account: String = "account";
+        optional account: String = "account", secret();
         /// `accountType`, undocumented by the provider.
         optional account_type: String = "accountType";
     }
@@ -297,7 +297,7 @@ wire_model! {
         /// `id`, undocumented by the provider.
         optional id: String = "id";
         /// `name`, undocumented by the provider.
-        optional name: String = "name";
+        optional name: String = "name", secret();
     }
 
     /// Schema generated for
@@ -305,9 +305,9 @@ wire_model! {
     #[derive(Default)]
     struct WebhookPixTransactionRefundReceivedConfirmedPayloadRefu11 {
         /// `name`, undocumented by the provider.
-        optional name: String = "name";
+        optional name: String = "name", secret();
         /// `taxID`, undocumented by the provider.
-        optional tax_id: WebhookPixTransactionRefundReceivedConfirmedPayloadRefu12 = "taxID";
+        optional tax_id: WebhookPixTransactionRefundReceivedConfirmedPayloadRefu12 = "taxID", secret();
     }
 
     /// Schema generated for
@@ -315,7 +315,7 @@ wire_model! {
     #[derive(Default)]
     struct WebhookPixTransactionRefundReceivedConfirmedPayloadRefu12 {
         /// `taxID`, undocumented by the provider.
-        optional tax_id: String = "taxID";
+        optional tax_id: String = "taxID", secret();
         /// `type`, undocumented by the provider.
         optional r#type: String = "type";
     }
@@ -332,7 +332,7 @@ wire_model! {
         /// `company`, undocumented by the provider.
         optional company: WebhookPixTransactionRefundReceivedRejectedPayloadCompa = "company";
         /// `account`, undocumented by the provider.
-        optional account: WebhookPixTransactionRefundReceivedRejectedPayloadAccou = "account";
+        optional account: WebhookPixTransactionRefundReceivedRejectedPayloadAccou = "account", secret();
         /// `error`, undocumented by the provider.
         optional error: String = "error";
     }
@@ -344,15 +344,15 @@ wire_model! {
         /// `id`, undocumented by the provider.
         optional id: String = "id";
         /// `name`, undocumented by the provider.
-        optional name: String = "name";
+        optional name: String = "name", secret();
         /// `status`, undocumented by the provider.
         optional status: String = "status";
         /// `code`, undocumented by the provider.
         optional code: String = "code";
         /// `branch`, undocumented by the provider.
-        optional branch: String = "branch";
+        optional branch: String = "branch", secret();
         /// `account`, undocumented by the provider.
-        optional account: String = "account";
+        optional account: String = "account", secret();
     }
 
     /// Schema generated for
@@ -362,9 +362,9 @@ wire_model! {
         /// `id`, undocumented by the provider.
         optional id: String = "id";
         /// `name`, undocumented by the provider.
-        optional name: String = "name";
+        optional name: String = "name", secret();
         /// `nameFriendly`, undocumented by the provider.
-        optional name_friendly: String = "nameFriendly";
+        optional name_friendly: String = "nameFriendly", secret();
         /// `correlationID`, undocumented by the provider.
         optional correlation_id: String = "correlationID";
     }
@@ -398,7 +398,7 @@ wire_model! {
     #[derive(Default)]
     struct WebhookPixTransactionRefundReceivedRejectedPayloadOrigi2 {
         /// `account`, undocumented by the provider.
-        optional account: WebhookPixTransactionRefundReceivedRejectedPayloadOrigi3 = "account";
+        optional account: WebhookPixTransactionRefundReceivedRejectedPayloadOrigi3 = "account", secret();
         /// `psp`, undocumented by the provider.
         optional psp: WebhookPixTransactionRefundReceivedRejectedPayloadOrigi4 = "psp";
         /// `holder`, undocumented by the provider.
@@ -410,9 +410,9 @@ wire_model! {
     #[derive(Default)]
     struct WebhookPixTransactionRefundReceivedRejectedPayloadOrigi3 {
         /// `branch`, undocumented by the provider.
-        optional branch: String = "branch";
+        optional branch: String = "branch", secret();
         /// `account`, undocumented by the provider.
-        optional account: String = "account";
+        optional account: String = "account", secret();
         /// `accountType`, undocumented by the provider.
         optional account_type: String = "accountType";
     }
@@ -424,7 +424,7 @@ wire_model! {
         /// `id`, undocumented by the provider.
         optional id: String = "id";
         /// `name`, undocumented by the provider.
-        optional name: String = "name";
+        optional name: String = "name", secret();
         /// `code`, undocumented by the provider.
         optional code: String = "code";
     }
@@ -434,11 +434,11 @@ wire_model! {
     #[derive(Default)]
     struct WebhookPixTransactionRefundReceivedRejectedPayloadOrigi5 {
         /// `name`, undocumented by the provider.
-        optional name: String = "name";
+        optional name: String = "name", secret();
         /// `nameFriendly`, undocumented by the provider.
-        optional name_friendly: String = "nameFriendly";
+        optional name_friendly: String = "nameFriendly", secret();
         /// `taxID`, undocumented by the provider.
-        optional tax_id: WebhookPixTransactionRefundReceivedRejectedPayloadOrigi6 = "taxID";
+        optional tax_id: WebhookPixTransactionRefundReceivedRejectedPayloadOrigi6 = "taxID", secret();
     }
 
     /// Schema generated for
@@ -446,7 +446,7 @@ wire_model! {
     #[derive(Default)]
     struct WebhookPixTransactionRefundReceivedRejectedPayloadOrigi6 {
         /// `taxID`, undocumented by the provider.
-        optional tax_id: String = "taxID";
+        optional tax_id: String = "taxID", secret();
         /// `type`, undocumented by the provider.
         optional r#type: String = "type";
     }
@@ -456,9 +456,9 @@ wire_model! {
     #[derive(Default)]
     struct WebhookPixTransactionRefundReceivedRejectedPayloadOrigi7 {
         /// `pixKey`, undocumented by the provider.
-        optional pix_key: WebhookPixTransactionRefundReceivedRejectedPayloadOrigi8 = "pixKey";
+        optional pix_key: WebhookPixTransactionRefundReceivedRejectedPayloadOrigi8 = "pixKey", secret();
         /// `account`, undocumented by the provider.
-        optional account: WebhookPixTransactionRefundReceivedRejectedPayloadOrigi9 = "account";
+        optional account: WebhookPixTransactionRefundReceivedRejectedPayloadOrigi9 = "account", secret();
         /// `psp`, undocumented by the provider.
         optional psp: WebhookPixTransactionRefundReceivedRejectedPayloadOrigi10 = "psp";
         /// `holder`, undocumented by the provider.
@@ -470,7 +470,7 @@ wire_model! {
     #[derive(Default)]
     struct WebhookPixTransactionRefundReceivedRejectedPayloadOrigi8 {
         /// `pixKey`, undocumented by the provider.
-        optional pix_key: String = "pixKey";
+        optional pix_key: String = "pixKey", secret();
         /// `type`, undocumented by the provider.
         optional r#type: String = "type";
     }
@@ -480,9 +480,9 @@ wire_model! {
     #[derive(Default)]
     struct WebhookPixTransactionRefundReceivedRejectedPayloadOrigi9 {
         /// `branch`, undocumented by the provider.
-        optional branch: String = "branch";
+        optional branch: String = "branch", secret();
         /// `account`, undocumented by the provider.
-        optional account: String = "account";
+        optional account: String = "account", secret();
         /// `accountType`, undocumented by the provider.
         optional account_type: String = "accountType";
     }
@@ -494,7 +494,7 @@ wire_model! {
         /// `id`, undocumented by the provider.
         optional id: String = "id";
         /// `name`, undocumented by the provider.
-        optional name: String = "name";
+        optional name: String = "name", secret();
     }
 
     /// Schema generated for
@@ -502,11 +502,11 @@ wire_model! {
     #[derive(Default)]
     struct WebhookPixTransactionRefundReceivedRejectedPayloadOrigi11 {
         /// `name`, undocumented by the provider.
-        optional name: String = "name";
+        optional name: String = "name", secret();
         /// `nameFriendly`, undocumented by the provider.
-        optional name_friendly: String = "nameFriendly";
+        optional name_friendly: String = "nameFriendly", secret();
         /// `taxID`, undocumented by the provider.
-        optional tax_id: WebhookPixTransactionRefundReceivedRejectedPayloadOrigi12 = "taxID";
+        optional tax_id: WebhookPixTransactionRefundReceivedRejectedPayloadOrigi12 = "taxID", secret();
     }
 
     /// Schema generated for
@@ -514,7 +514,7 @@ wire_model! {
     #[derive(Default)]
     struct WebhookPixTransactionRefundReceivedRejectedPayloadOrigi12 {
         /// `taxID`, undocumented by the provider.
-        optional tax_id: String = "taxID";
+        optional tax_id: String = "taxID", secret();
         /// `type`, undocumented by the provider.
         optional r#type: String = "type";
     }
@@ -550,9 +550,9 @@ wire_model! {
     #[derive(Default)]
     struct WebhookPixTransactionRefundReceivedRejectedPayloadRefun2 {
         /// `pixKey`, undocumented by the provider.
-        optional pix_key: WebhookPixTransactionRefundReceivedRejectedPayloadRefun3 = "pixKey";
+        optional pix_key: WebhookPixTransactionRefundReceivedRejectedPayloadRefun3 = "pixKey", secret();
         /// `account`, undocumented by the provider.
-        optional account: WebhookPixTransactionRefundReceivedRejectedPayloadRefun4 = "account";
+        optional account: WebhookPixTransactionRefundReceivedRejectedPayloadRefun4 = "account", secret();
         /// `psp`, undocumented by the provider.
         optional psp: WebhookPixTransactionRefundReceivedRejectedPayloadRefun5 = "psp";
         /// `holder`, undocumented by the provider.
@@ -564,7 +564,7 @@ wire_model! {
     #[derive(Default)]
     struct WebhookPixTransactionRefundReceivedRejectedPayloadRefun3 {
         /// `pixKey`, undocumented by the provider.
-        optional pix_key: String = "pixKey";
+        optional pix_key: String = "pixKey", secret();
         /// `type`, undocumented by the provider.
         optional r#type: String = "type";
     }
@@ -574,9 +574,9 @@ wire_model! {
     #[derive(Default)]
     struct WebhookPixTransactionRefundReceivedRejectedPayloadRefun4 {
         /// `branch`, undocumented by the provider.
-        optional branch: String = "branch";
+        optional branch: String = "branch", secret();
         /// `account`, undocumented by the provider.
-        optional account: String = "account";
+        optional account: String = "account", secret();
         /// `accountType`, undocumented by the provider.
         optional account_type: String = "accountType";
     }
@@ -588,7 +588,7 @@ wire_model! {
         /// `id`, undocumented by the provider.
         optional id: String = "id";
         /// `name`, undocumented by the provider.
-        optional name: String = "name";
+        optional name: String = "name", secret();
     }
 
     /// Schema generated for
@@ -596,7 +596,7 @@ wire_model! {
     #[derive(Default)]
     struct WebhookPixTransactionRefundReceivedRejectedPayloadRefun6 {
         /// `taxID`, undocumented by the provider.
-        optional tax_id: WebhookPixTransactionRefundReceivedRejectedPayloadRefun7 = "taxID";
+        optional tax_id: WebhookPixTransactionRefundReceivedRejectedPayloadRefun7 = "taxID", secret();
     }
 
     /// Schema generated for
@@ -604,7 +604,7 @@ wire_model! {
     #[derive(Default)]
     struct WebhookPixTransactionRefundReceivedRejectedPayloadRefun7 {
         /// `taxID`, undocumented by the provider.
-        optional tax_id: String = "taxID";
+        optional tax_id: String = "taxID", secret();
         /// `type`, undocumented by the provider.
         optional r#type: String = "type";
     }
@@ -614,7 +614,7 @@ wire_model! {
     #[derive(Default)]
     struct WebhookPixTransactionRefundReceivedRejectedPayloadRefun8 {
         /// `account`, undocumented by the provider.
-        optional account: WebhookPixTransactionRefundReceivedRejectedPayloadRefun9 = "account";
+        optional account: WebhookPixTransactionRefundReceivedRejectedPayloadRefun9 = "account", secret();
         /// `psp`, undocumented by the provider.
         optional psp: WebhookPixTransactionRefundReceivedRejectedPayloadRefun10 = "psp";
         /// `holder`, undocumented by the provider.
@@ -626,9 +626,9 @@ wire_model! {
     #[derive(Default)]
     struct WebhookPixTransactionRefundReceivedRejectedPayloadRefun9 {
         /// `branch`, undocumented by the provider.
-        optional branch: String = "branch";
+        optional branch: String = "branch", secret();
         /// `account`, undocumented by the provider.
-        optional account: String = "account";
+        optional account: String = "account", secret();
         /// `accountType`, undocumented by the provider.
         optional account_type: String = "accountType";
     }
@@ -640,7 +640,7 @@ wire_model! {
         /// `id`, undocumented by the provider.
         optional id: String = "id";
         /// `name`, undocumented by the provider.
-        optional name: String = "name";
+        optional name: String = "name", secret();
     }
 
     /// Schema generated for
@@ -648,9 +648,9 @@ wire_model! {
     #[derive(Default)]
     struct WebhookPixTransactionRefundReceivedRejectedPayloadRefun11 {
         /// `name`, undocumented by the provider.
-        optional name: String = "name";
+        optional name: String = "name", secret();
         /// `taxID`, undocumented by the provider.
-        optional tax_id: WebhookPixTransactionRefundReceivedRejectedPayloadRefun12 = "taxID";
+        optional tax_id: WebhookPixTransactionRefundReceivedRejectedPayloadRefun12 = "taxID", secret();
     }
 
     /// Schema generated for
@@ -658,7 +658,7 @@ wire_model! {
     #[derive(Default)]
     struct WebhookPixTransactionRefundReceivedRejectedPayloadRefun12 {
         /// `taxID`, undocumented by the provider.
-        optional tax_id: String = "taxID";
+        optional tax_id: String = "taxID", secret();
         /// `type`, undocumented by the provider.
         optional r#type: String = "type";
     }
@@ -674,7 +674,7 @@ wire_model! {
         /// `company`, undocumented by the provider.
         optional company: WebhookPixTransactionRefundSentConfirmedPayloadCompany = "company";
         /// `account`, undocumented by the provider.
-        optional account: WebhookPixTransactionRefundSentConfirmedPayloadAccount = "account";
+        optional account: WebhookPixTransactionRefundSentConfirmedPayloadAccount = "account", secret();
     }
 
     /// Schema generated for
@@ -684,15 +684,15 @@ wire_model! {
         /// `id`, undocumented by the provider.
         optional id: String = "id";
         /// `name`, undocumented by the provider.
-        optional name: String = "name";
+        optional name: String = "name", secret();
         /// `status`, undocumented by the provider.
         optional status: String = "status";
         /// `code`, undocumented by the provider.
         optional code: String = "code";
         /// `branch`, undocumented by the provider.
-        optional branch: String = "branch";
+        optional branch: String = "branch", secret();
         /// `account`, undocumented by the provider.
-        optional account: String = "account";
+        optional account: String = "account", secret();
     }
 
     /// Schema generated for
@@ -702,9 +702,9 @@ wire_model! {
         /// `id`, undocumented by the provider.
         optional id: String = "id";
         /// `name`, undocumented by the provider.
-        optional name: String = "name";
+        optional name: String = "name", secret();
         /// `nameFriendly`, undocumented by the provider.
-        optional name_friendly: String = "nameFriendly";
+        optional name_friendly: String = "nameFriendly", secret();
         /// `correlationID`, undocumented by the provider.
         optional correlation_id: String = "correlationID";
     }
@@ -740,9 +740,9 @@ wire_model! {
     #[derive(Default)]
     struct WebhookPixTransactionRefundSentConfirmedPayloadOriginal2 {
         /// `name`, undocumented by the provider.
-        optional name: String = "name";
+        optional name: String = "name", secret();
         /// `taxID`, undocumented by the provider.
-        optional tax_id: WebhookPixTransactionRefundSentConfirmedPayloadOriginal3 = "taxID";
+        optional tax_id: WebhookPixTransactionRefundSentConfirmedPayloadOriginal3 = "taxID", secret();
         /// `correlationID`, undocumented by the provider.
         optional correlation_id: String = "correlationID";
     }
@@ -752,7 +752,7 @@ wire_model! {
     #[derive(Default)]
     struct WebhookPixTransactionRefundSentConfirmedPayloadOriginal3 {
         /// `taxID`, undocumented by the provider.
-        optional tax_id: String = "taxID";
+        optional tax_id: String = "taxID", secret();
         /// `type`, undocumented by the provider.
         optional r#type: String = "type";
     }
@@ -762,7 +762,7 @@ wire_model! {
     #[derive(Default)]
     struct WebhookPixTransactionRefundSentConfirmedPayloadOriginal4 {
         /// `account`, undocumented by the provider.
-        optional account: WebhookPixTransactionRefundSentConfirmedPayloadOriginal5 = "account";
+        optional account: WebhookPixTransactionRefundSentConfirmedPayloadOriginal5 = "account", secret();
         /// `psp`, undocumented by the provider.
         optional psp: WebhookPixTransactionRefundSentConfirmedPayloadOriginal6 = "psp";
         /// `holder`, undocumented by the provider.
@@ -774,9 +774,9 @@ wire_model! {
     #[derive(Default)]
     struct WebhookPixTransactionRefundSentConfirmedPayloadOriginal5 {
         /// `branch`, undocumented by the provider.
-        optional branch: String = "branch";
+        optional branch: String = "branch", secret();
         /// `account`, undocumented by the provider.
-        optional account: String = "account";
+        optional account: String = "account", secret();
         /// `accountType`, undocumented by the provider.
         optional account_type: String = "accountType";
     }
@@ -788,7 +788,7 @@ wire_model! {
         /// `id`, undocumented by the provider.
         optional id: String = "id";
         /// `name`, undocumented by the provider.
-        optional name: String = "name";
+        optional name: String = "name", secret();
     }
 
     /// Schema generated for
@@ -796,9 +796,9 @@ wire_model! {
     #[derive(Default)]
     struct WebhookPixTransactionRefundSentConfirmedPayloadOriginal7 {
         /// `name`, undocumented by the provider.
-        optional name: String = "name";
+        optional name: String = "name", secret();
         /// `taxID`, undocumented by the provider.
-        optional tax_id: WebhookPixTransactionRefundSentConfirmedPayloadOriginal8 = "taxID";
+        optional tax_id: WebhookPixTransactionRefundSentConfirmedPayloadOriginal8 = "taxID", secret();
     }
 
     /// Schema generated for
@@ -806,7 +806,7 @@ wire_model! {
     #[derive(Default)]
     struct WebhookPixTransactionRefundSentConfirmedPayloadOriginal8 {
         /// `taxID`, undocumented by the provider.
-        optional tax_id: String = "taxID";
+        optional tax_id: String = "taxID", secret();
         /// `type`, undocumented by the provider.
         optional r#type: String = "type";
     }
@@ -816,9 +816,9 @@ wire_model! {
     #[derive(Default)]
     struct WebhookPixTransactionRefundSentConfirmedPayloadOriginal9 {
         /// `pixKey`, undocumented by the provider.
-        optional pix_key: WebhookPixTransactionRefundSentConfirmedPayloadOriginal10 = "pixKey";
+        optional pix_key: WebhookPixTransactionRefundSentConfirmedPayloadOriginal10 = "pixKey", secret();
         /// `account`, undocumented by the provider.
-        optional account: WebhookPixTransactionRefundSentConfirmedPayloadOriginal11 = "account";
+        optional account: WebhookPixTransactionRefundSentConfirmedPayloadOriginal11 = "account", secret();
         /// `psp`, undocumented by the provider.
         optional psp: WebhookPixTransactionRefundSentConfirmedPayloadOriginal12 = "psp";
         /// `holder`, undocumented by the provider.
@@ -830,7 +830,7 @@ wire_model! {
     #[derive(Default)]
     struct WebhookPixTransactionRefundSentConfirmedPayloadOriginal10 {
         /// `pixKey`, undocumented by the provider.
-        optional pix_key: String = "pixKey";
+        optional pix_key: String = "pixKey", secret();
         /// `type`, undocumented by the provider.
         optional r#type: String = "type";
     }
@@ -840,9 +840,9 @@ wire_model! {
     #[derive(Default)]
     struct WebhookPixTransactionRefundSentConfirmedPayloadOriginal11 {
         /// `branch`, undocumented by the provider.
-        optional branch: String = "branch";
+        optional branch: String = "branch", secret();
         /// `account`, undocumented by the provider.
-        optional account: String = "account";
+        optional account: String = "account", secret();
         /// `accountType`, undocumented by the provider.
         optional account_type: String = "accountType";
     }
@@ -854,7 +854,7 @@ wire_model! {
         /// `id`, undocumented by the provider.
         optional id: String = "id";
         /// `name`, undocumented by the provider.
-        optional name: String = "name";
+        optional name: String = "name", secret();
     }
 
     /// Schema generated for
@@ -862,7 +862,7 @@ wire_model! {
     #[derive(Default)]
     struct WebhookPixTransactionRefundSentConfirmedPayloadOriginal13 {
         /// `taxID`, undocumented by the provider.
-        optional tax_id: WebhookPixTransactionRefundSentConfirmedPayloadOriginal14 = "taxID";
+        optional tax_id: WebhookPixTransactionRefundSentConfirmedPayloadOriginal14 = "taxID", secret();
     }
 
     /// Schema generated for
@@ -870,7 +870,7 @@ wire_model! {
     #[derive(Default)]
     struct WebhookPixTransactionRefundSentConfirmedPayloadOriginal14 {
         /// `taxID`, undocumented by the provider.
-        optional tax_id: String = "taxID";
+        optional tax_id: String = "taxID", secret();
         /// `type`, undocumented by the provider.
         optional r#type: String = "type";
     }

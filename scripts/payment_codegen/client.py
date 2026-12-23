@@ -3,6 +3,9 @@
 import ast
 import dataclasses
 import re
+from typing import Any
+
+from pydantic import BaseModel
 
 from payment_codegen.providers import Provider
 from payment_codegen.schemas import Schemas
@@ -15,6 +18,7 @@ from payment_codegen.text import (
     pascal,
     prose,
 )
+from payment_codegen.writes import Key, Writes, check_writes
 
 ARGUMENTS: dict[str, tuple[str, str, str]] = {
     "str": ("&str", "String", ""),
@@ -141,6 +145,57 @@ class Client:
                 ]
         if not self.base_url or not self.operations:
             raise UnknownConstructError(f"no client in {provider.name}")
+        self.writes: Writes = check_writes(
+            provider.name, {operation.name: operation.method for operation in self.operations}
+        )
+        for operation in self.operations:
+            key: Key | None = self.writes.keyed.get(operation.name)
+            if key and key.name not in self._names(operation, key.place):
+                raise UnknownConstructError(f"{operation.name}: no {key.place} {key.name}")
+
+    def _names(self, operation: Operation, place: str) -> set[str]:
+        """What an operation can send in one place.
+
+        Args:
+            operation (Operation): The operation.
+            place (str): ``query``, ``header``, ``form`` or ``body``.
+
+        Returns:
+            set[str]: The names in the request; for a body that is a union,
+            the ones every shape has.
+        """
+        if place != "body":
+            return {argument.wire for argument in operation.arguments if argument.place == place}
+        shapes: tuple[type[BaseModel], ...] = self.schemas.unions.get(operation.body, ())
+        if operation.body in self.schemas.models:
+            shapes = (self.schemas.models[operation.body],)
+        names: list[set[str]] = [
+            {field.serialization_alias or name for name, field in shape.model_fields.items()}
+            for shape in shapes
+        ]
+        return set.intersection(*names) if names else set()
+
+    def repeats(self, operation: Operation, args: dict[str, Any]) -> bool:
+        """Whether a call is sent again after a failure.
+
+        Args:
+            operation (Operation): The operation.
+            args (dict[str, Any]): The JSON arguments, by Python name.
+
+        Returns:
+            bool: What the tables of :mod:`payment_codegen.writes` say.
+        """
+        key: Key | None = self.writes.keyed.get(operation.name)
+        if key is None:
+            return operation.name not in self.writes.once
+        sent: dict[str, Any] = (
+            args["body"]
+            if key.place == "body"
+            else {x.wire: args[x.name] for x in operation.arguments if x.name in args}
+        )
+        value: Any = sent.get(key.name)
+        text: str = str(value).lower() if isinstance(value, bool) else str(value or "")
+        return text == key.value if key.value else bool(text)
 
     def _operation(self, node: ast.AsyncFunctionDef) -> Operation:
         """Read one method.
@@ -491,6 +546,18 @@ class Client:
                 signature.append(f"body: Option<&{rust}>")
                 uses.add("use crate::integrations::wire::WireField;")
                 chain += ".optional_body(body.map(|body| body as &dyn WireField))"
+        key: Key | None = self.writes.keyed.get(operation.name)
+        sending: str = ""
+        if operation.name in self.writes.once:
+            chain += ".once()"
+            sending = "Sent once, whatever the retry policy says."
+        elif key:
+            uses.add("use crate::integrations::payment::api::Key;")
+            wanted: str = f", {literal(key.value)}" if key.value else ""
+            kind: str = "Flag" if key.value else pascal(key.place)
+            chain += f".once_without(&Key::{kind}({literal(key.name)}{wanted}))"
+            sent: str = f"`{key.name}={key.value}`" if key.value else f"`{key.name}`"
+            sending = f"Sent again after a failure only when {sent} is there."
         result: str = self._result(operation.returns, uses)
         items: list[str] = [
             f"`{name}`: {prose(operation.notes[name])}"
@@ -501,6 +568,8 @@ class Client:
             f" The document lists {operation.statuses}." if operation.statuses else ""
         )
         lines: list[str] = doc(paragraphs_of(operation.summary), "    ", items)
+        if sending:
+            lines += ["    ///", *doc([sending], "    ")]
         lines += [
             "    ///",
             "    /// # Errors",

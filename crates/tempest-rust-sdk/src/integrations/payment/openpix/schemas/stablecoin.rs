@@ -78,11 +78,11 @@ wire_model! {
         /// Destination Pix key.
         ///
         /// Example: `"13d3109f-3a1e-4c56-b76d-d2db7213b9f2"`.
-        required pix_key: String = "pixKey";
+        required pix_key: String = "pixKey", secret();
         /// Optional idempotency key echoed back on the response.
         optional correlation_id: String = "correlationId";
         /// Optional Pix message sent with the transfer.
-        optional pix_message: String = "pixMessage";
+        optional pix_message: String = "pixMessage", secret();
     }
     new(value: i64, currency: StablecoinDepositRequestCurrency, pix_key: String) default(correlation_id, pix_message);
     setters yes;
@@ -99,7 +99,7 @@ wire_model! {
         /// `correlationId`, undocumented by the provider.
         optional correlation_id: String = "correlationId";
         /// `pixKey`, undocumented by the provider.
-        optional pix_key: String = "pixKey";
+        optional pix_key: String = "pixKey", secret();
         /// `pixKeyOwner`, undocumented by the provider.
         optional pix_key_owner: CreateStablecoinPayoutResponsePixKeyOwner = "pixKeyOwner";
         /// `quote`, undocumented by the provider.
@@ -111,9 +111,9 @@ wire_model! {
     #[derive(Default)]
     struct CreateStablecoinPayoutResponsePixKeyOwner {
         /// `name`, undocumented by the provider.
-        optional name: String = "name";
+        optional name: String = "name", secret();
         /// `taxId`, undocumented by the provider.
-        optional tax_id: String = "taxId";
+        optional tax_id: String = "taxId", secret();
         /// `bankName`, undocumented by the provider.
         optional bank_name: String = "bankName";
         ..extra
@@ -237,7 +237,7 @@ wire_model! {
         /// `address`, undocumented by the provider.
         ///
         /// Example: `"0xbd374a94d88F19b80F6aD8A3AE418e3f1eb054AE"`.
-        optional address: String = "address";
+        optional address: String = "address", secret();
         /// `currency`, undocumented by the provider.
         ///
         /// Example: `"USDC"`.
@@ -269,7 +269,7 @@ wire_model! {
     #[derive(Default)]
     struct ListStablecoinWalletsResponseWalletsItem {
         /// `address`, undocumented by the provider.
-        optional address: String = "address";
+        optional address: String = "address", secret();
         /// `currency`, undocumented by the provider.
         optional currency: String = "currency";
         /// `network`, undocumented by the provider.
@@ -360,7 +360,7 @@ wire_model! {
         /// Unique identifier for idempotency. Optional.
         optional correlation_id: String = "correlationId";
         /// Explicit destination wallet address for the stablecoin. Optional.
-        optional destination_wallet_address: String = "destinationWalletAddress";
+        optional destination_wallet_address: String = "destinationWalletAddress", secret();
     }
     new(value: i64, currency: StablecoinDepositRequestCurrency) default(network, sub_account_id, correlation_id, destination_wallet_address);
     setters yes;
@@ -448,7 +448,7 @@ wire_model! {
         /// The associated company bank account id. May be absent.
         ///
         /// Example: `"6650def1234abc567890bbbb"`.
-        optional account: String = "account";
+        optional account: String = "account", secret();
         /// `createdAt`, undocumented by the provider.
         ///
         /// Example: `"2026-06-05T12:00:00.000Z"`.

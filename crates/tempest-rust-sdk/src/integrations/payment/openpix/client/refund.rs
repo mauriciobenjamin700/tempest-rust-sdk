@@ -27,6 +27,8 @@ impl OpenPixClient {
     ///
     /// Endpoint to create a new refund for a customer
     ///
+    /// Sent once, whatever the retry policy says.
+    ///
     /// # Errors
     ///
     /// See [`OpenPixClient`]. The document lists 400.
@@ -34,7 +36,9 @@ impl OpenPixClient {
         &self,
         body: &RefundPayload,
     ) -> Result<CreateRefundResponse, PaymentClientError> {
-        let call: Call = Call::new(Method::POST, "/api/v1/refund", &[]).body(body);
+        let call: Call = Call::new(Method::POST, "/api/v1/refund", &[])
+            .body(body)
+            .once();
         self.api.send(call).await?.json()
     }
 

@@ -73,7 +73,7 @@ wire_model! {
     #[derive(Default)]
     struct DuplicateAccountResponse {
         /// `account`, undocumented by the provider.
-        optional account: CompanyBankAccount = "account";
+        optional account: CompanyBankAccount = "account", secret();
         ..extra
     }
 
@@ -89,7 +89,7 @@ wire_model! {
     #[derive(Default)]
     struct GetAccountResponse {
         /// `account`, undocumented by the provider.
-        optional account: CompanyBankAccount = "account";
+        optional account: CompanyBankAccount = "account", secret();
         ..extra
     }
 
@@ -105,11 +105,11 @@ wire_model! {
     #[derive(Default)]
     struct GetCompanyResponseCompany {
         /// `officialName`, undocumented by the provider.
-        optional official_name: String = "officialName";
+        optional official_name: String = "officialName", secret();
         /// `tradeName`, undocumented by the provider.
-        optional trade_name: String = "tradeName";
+        optional trade_name: String = "tradeName", secret();
         /// `taxID`, undocumented by the provider.
-        optional tax_id: String = "taxID";
+        optional tax_id: String = "taxID", secret();
         /// `correlationID`, undocumented by the provider.
         optional correlation_id: String = "correlationID";
         ..extra
@@ -129,7 +129,7 @@ wire_model! {
         /// Description of the transaction
         ///
         /// Example: `"Payment received from customer"`.
-        optional description: String = "description";
+        optional description: String = "description", secret();
         /// Account balance after this transaction
         ///
         /// Example: `1500.5`.
@@ -215,7 +215,7 @@ wire_model! {
     #[derive(Default)]
     struct WithdrawFromAccountResponseWithdraw {
         /// `account`, undocumented by the provider.
-        optional account: CompanyBankAccount = "account";
+        optional account: CompanyBankAccount = "account", secret();
         /// `transaction`, undocumented by the provider.
         optional transaction: WithdrawTransaction = "transaction";
         ..extra

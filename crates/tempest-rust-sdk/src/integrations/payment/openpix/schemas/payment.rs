@@ -72,15 +72,15 @@ wire_model! {
         /// the boleto barcode to be paid (44, 47 or 48 digits). The amount, due
         /// date and beneficiary are resolved from the validated boleto, so
         /// value and destination are not sent in the body
-        required boleto_barcode: String = "boletoBarcode";
+        required boleto_barcode: String = "boletoBarcode", secret();
         /// a unique identifier for your payment
         required correlation_id: String = "correlationID";
         /// optional source account ID to use for the payment
         optional source_account_id: String = "sourceAccountId";
         /// the comment that will be sent alongside your payment
-        optional comment: String = "comment";
+        optional comment: String = "comment", secret();
         /// additional metadata for the payment (max 30 keys)
-        optional metadata: Map<String, Value> = "metadata";
+        optional metadata: Map<String, Value> = "metadata", secret();
         /// When true, creates and approves the payment in a single call
         /// returning the enriched response. Defaults to false.
         optional auto_approve: bool = "autoApprove";
@@ -104,9 +104,9 @@ wire_model! {
         /// `holder`, undocumented by the provider.
         required holder: CreatePaymentBodyManualHolder = "holder";
         /// `account`, undocumented by the provider.
-        required account: CreatePaymentBodyManualAccount = "account";
+        required account: CreatePaymentBodyManualAccount = "account", secret();
         /// additional metadata for the payment (max 30 keys)
-        optional metadata: Map<String, Value> = "metadata";
+        optional metadata: Map<String, Value> = "metadata", secret();
         /// When true, creates and approves the payment in a single call
         /// returning the enriched response. Defaults to false.
         optional auto_approve: bool = "autoApprove";
@@ -117,9 +117,9 @@ wire_model! {
     /// Schema generated for CreatePaymentBodyManualAccount.
     struct CreatePaymentBodyManualAccount {
         /// account number
-        required account: String = "account";
+        required account: String = "account", secret();
         /// branch number
-        required branch: String = "branch";
+        required branch: String = "branch", secret();
         /// type of the account (e.g., TRAN)
         required account_type: String = "accountType";
     }
@@ -128,9 +128,9 @@ wire_model! {
     /// Schema generated for CreatePaymentBodyManualHolder.
     struct CreatePaymentBodyManualHolder {
         /// name of the account holder
-        required name: String = "name";
+        required name: String = "name", secret();
         /// `taxID`, undocumented by the provider.
-        required tax_id: CreatePaymentBodyManualHolderTaxId = "taxID";
+        required tax_id: CreatePaymentBodyManualHolderTaxId = "taxID", secret();
     }
     new(name: String, tax_id: CreatePaymentBodyManualHolderTaxId) default();
 
@@ -139,7 +139,7 @@ wire_model! {
         /// type of the tax ID (e.g., BR:CNPJ)
         required r#type: String = "type";
         /// tax ID number
-        required tax_id: String = "taxID";
+        required tax_id: String = "taxID", secret();
     }
     new(r#type: String, tax_id: String) default();
 
@@ -150,7 +150,7 @@ wire_model! {
         /// value of the requested payment in cents
         required value: i64 = "value";
         /// the pix key the payment should be sent to
-        required destination_alias: String = "destinationAlias";
+        required destination_alias: String = "destinationAlias", secret();
         /// the type of the pix key the payment should be sent to
         required destination_alias_type: PaymentCreatePayloadPixKeyDestinationAliasType = "destinationAliasType";
         /// a unique identifier for your payment
@@ -159,9 +159,9 @@ wire_model! {
         /// consultations
         optional pix_key_end_to_end_id: String = "pixKeyEndToEndId";
         /// the comment that will be sent alongside your payment
-        optional comment: String = "comment";
+        optional comment: String = "comment", secret();
         /// additional metadata for the payment (max 30 keys)
-        optional metadata: Map<String, Value> = "metadata";
+        optional metadata: Map<String, Value> = "metadata", secret();
         /// When true, creates and approves the payment in a single call
         /// returning the enriched response. Defaults to false.
         optional auto_approve: bool = "autoApprove";
@@ -175,7 +175,7 @@ wire_model! {
         required r#type: PaymentCreatePayloadPixKeyType = "type";
         /// the BR Code (Pix QR Code) string to be paid. The system will decode
         /// it and extract the destination and value automatically
-        required qr_code: String = "qrCode";
+        required qr_code: String = "qrCode", secret();
         /// optional value in cents. Use this to override the value extracted
         /// from the QR Code, or to set a value for QR Codes without a fixed
         /// amount
@@ -185,9 +185,9 @@ wire_model! {
         /// optional source account ID to use for the payment
         optional source_account_id: String = "sourceAccountId";
         /// the comment that will be sent alongside your payment
-        optional comment: String = "comment";
+        optional comment: String = "comment", secret();
         /// additional metadata for the payment (max 30 keys)
-        optional metadata: Map<String, Value> = "metadata";
+        optional metadata: Map<String, Value> = "metadata", secret();
         /// When true, creates and approves the payment in a single call
         /// returning the enriched response. Defaults to false.
         optional auto_approve: bool = "autoApprove";
@@ -210,7 +210,7 @@ wire_model! {
     /// Schema generated for DecodeEmvBody.
     struct DecodeEmvBody {
         /// Raw EMV / PIX QR payload (text)
-        required emv: String = "emv";
+        required emv: String = "emv", secret();
     }
     new(emv: String) default();
 
@@ -218,7 +218,7 @@ wire_model! {
     #[derive(Default)]
     struct DecodeEmvResponse {
         /// `emv`, undocumented by the provider.
-        optional emv: DecodeEmvResponseEmv = "emv";
+        optional emv: DecodeEmvResponseEmv = "emv", secret();
         /// Resolved COB (charge) location details when the EMV points to a COB
         /// endpoint
         optional cob_location: DecodeEmvResponseCobLocation = "cobLocation";
@@ -239,7 +239,7 @@ wire_model! {
         /// `payload`, undocumented by the provider.
         optional payload: DecodeEmvResponseCobLocationPayload = "payload";
         /// `url`, undocumented by the provider.
-        optional url: String = "url";
+        optional url: String = "url", secret();
         ..extra
     }
 
@@ -249,11 +249,11 @@ wire_model! {
         /// `calendar`, undocumented by the provider.
         optional calendar: DecodeEmvResponseCobLocationPayloadCalendar = "calendar";
         /// `key`, undocumented by the provider.
-        optional key: String = "key";
+        optional key: String = "key", secret();
         /// `debtor`, undocumented by the provider.
         optional debtor: DecodeEmvResponseCobLocationPayloadDebtor = "debtor";
         /// `additionalInfo`, undocumented by the provider.
-        list additional_info: DecodeEmvResponseCobLocationPayloadAdditionalInfoItem = "additionalInfo";
+        list additional_info: DecodeEmvResponseCobLocationPayloadAdditionalInfoItem = "additionalInfo", secret();
         /// `revision`, undocumented by the provider.
         optional revision: i64 = "revision";
         /// `status`, undocumented by the provider.
@@ -270,7 +270,7 @@ wire_model! {
     #[derive(Default)]
     struct DecodeEmvResponseCobLocationPayloadAdditionalInfoItem {
         /// `name`, undocumented by the provider.
-        optional name: String = "name";
+        optional name: String = "name", secret();
         /// `value`, undocumented by the provider.
         optional value: String = "value";
         ..extra
@@ -292,9 +292,9 @@ wire_model! {
     #[derive(Default)]
     struct DecodeEmvResponseCobLocationPayloadDebtor {
         /// `cpf`, undocumented by the provider.
-        optional cpf: String = "cpf";
+        optional cpf: String = "cpf", secret();
         /// `name`, undocumented by the provider.
-        optional name: String = "name";
+        optional name: String = "name", secret();
         ..extra
     }
 
@@ -324,9 +324,9 @@ wire_model! {
         /// `countryCode`, undocumented by the provider.
         optional country_code: String = "countryCode";
         /// `merchantName`, undocumented by the provider.
-        optional merchant_name: String = "merchantName";
+        optional merchant_name: String = "merchantName", secret();
         /// `merchantCity`, undocumented by the provider.
-        optional merchant_city: String = "merchantCity";
+        optional merchant_city: String = "merchantCity", secret();
         /// `additionalDataFieldTemplate`, undocumented by the provider.
         optional additional_data_field_template: DecodeEmvResponseEmvAdditionalDataFieldTemplate = "additionalDataFieldTemplate";
         /// `unreservedTemplates`, undocumented by the provider.
@@ -340,7 +340,7 @@ wire_model! {
     #[derive(Default)]
     struct DecodeEmvResponseEmvAdditionalDataFieldTemplate {
         /// `referenceLabel`, undocumented by the provider.
-        optional reference_label: String = "referenceLabel";
+        optional reference_label: String = "referenceLabel", secret();
         ..extra
     }
 
@@ -350,11 +350,11 @@ wire_model! {
         /// `gui`, undocumented by the provider.
         optional gui: String = "gui";
         /// UUID or key when Pix key present
-        optional pix_key: String = "pixKey";
+        optional pix_key: String = "pixKey", secret();
         /// URL when location points to a COB/REC resource
-        optional url: String = "url";
+        optional url: String = "url", secret();
         /// `additionalInformation`, undocumented by the provider.
-        optional additional_information: String = "additionalInformation";
+        optional additional_information: String = "additionalInformation", secret();
         ..extra
     }
 
@@ -364,7 +364,7 @@ wire_model! {
         /// `gui`, undocumented by the provider.
         optional gui: String = "gui";
         /// `url`, undocumented by the provider.
-        optional url: String = "url";
+        optional url: String = "url", secret();
         ..extra
     }
 
@@ -379,7 +379,7 @@ wire_model! {
         /// `payload`, undocumented by the provider.
         optional payload: DecodeEmvResponseRecLocationPayload = "payload";
         /// `url`, undocumented by the provider.
-        optional url: String = "url";
+        optional url: String = "url", secret();
         ..extra
     }
 
@@ -427,9 +427,9 @@ wire_model! {
     #[derive(Default)]
     struct DecodeEmvResponseRecLocationPayloadLinkDebtor {
         /// `cpf`, undocumented by the provider.
-        optional cpf: String = "cpf";
+        optional cpf: String = "cpf", secret();
         /// `name`, undocumented by the provider.
-        optional name: String = "name";
+        optional name: String = "name", secret();
         ..extra
     }
 
@@ -437,11 +437,11 @@ wire_model! {
     #[derive(Default)]
     struct DecodeEmvResponseRecLocationPayloadReceiver {
         /// `cnpj`, undocumented by the provider.
-        optional cnpj: String = "cnpj";
+        optional cnpj: String = "cnpj", secret();
         /// `participantIspb`, undocumented by the provider.
         optional participant_ispb: String = "participantIspb";
         /// `name`, undocumented by the provider.
-        optional name: String = "name";
+        optional name: String = "name", secret();
         ..extra
     }
 
@@ -553,7 +553,7 @@ wire_model! {
         /// The name of the PSP
         ///
         /// Example: `"BCO DO BRASIL S.A."`.
-        optional name: String = "name";
+        optional name: String = "name", secret();
         /// The ISPB code of the PSP
         ///
         /// Example: `"00000000"`.
@@ -573,13 +573,13 @@ wire_model! {
     #[derive(Default)]
     struct Party {
         /// `account`, undocumented by the provider.
-        optional account: PartyAccount = "account";
+        optional account: PartyAccount = "account", secret();
         /// `psp`, undocumented by the provider.
         optional psp: PartyPsp = "psp";
         /// `holder`, undocumented by the provider.
         optional holder: PartyHolder = "holder";
         /// `taxID`, undocumented by the provider.
-        optional tax_id: PartyTaxId = "taxID";
+        optional tax_id: PartyTaxId = "taxID", secret();
         ..extra
     }
 
@@ -587,9 +587,9 @@ wire_model! {
     #[derive(Default)]
     struct PartyAccount {
         /// account branch
-        optional branch: String = "branch";
+        optional branch: String = "branch", secret();
         /// account number
-        optional account: String = "account";
+        optional account: String = "account", secret();
         /// account type
         optional account_type: String = "accountType";
         ..extra
@@ -599,9 +599,9 @@ wire_model! {
     #[derive(Default)]
     struct PartyHolder {
         /// holder name
-        optional name: String = "name";
+        optional name: String = "name", secret();
         /// holder name friendly
-        optional name_friendly: String = "nameFriendly";
+        optional name_friendly: String = "nameFriendly", secret();
         ..extra
     }
 
@@ -611,7 +611,7 @@ wire_model! {
         /// psp id
         optional id: String = "id";
         /// psp name
-        optional name: String = "name";
+        optional name: String = "name", secret();
         /// psp code
         optional code: String = "code";
         ..extra
@@ -621,7 +621,7 @@ wire_model! {
     #[derive(Default)]
     struct PartyTaxId {
         /// taxID
-        optional tax_id: String = "taxID";
+        optional tax_id: String = "taxID", secret();
         /// taxID type
         optional r#type: String = "type";
         ..extra
@@ -635,15 +635,15 @@ wire_model! {
         /// value of the requested payment in cents
         optional value: i64 = "value";
         /// the pix key the payment should be sent to
-        optional destination_alias: String = "destinationAlias";
+        optional destination_alias: String = "destinationAlias", secret();
         /// the type of the pix key the payment should be sent to
         optional destination_alias_type: PaymentCreatePayloadPixKeyDestinationAliasType = "destinationAliasType";
         /// the QR Code to be paid
-        optional qr_code: String = "qrCode";
+        optional qr_code: String = "qrCode", secret();
         /// Your correlation ID to keep track of this payment
         optional correlation_id: String = "correlationID";
         /// the comment that will be sent alongside your payment
-        optional comment: String = "comment";
+        optional comment: String = "comment", secret();
         /// the source account the payment was created from
         optional source_account_id: String = "sourceAccountId";
         /// payment status
@@ -667,7 +667,7 @@ wire_model! {
     #[derive(Default)]
     struct PaymentBoleto {
         /// the boleto barcode
-        optional barcode: String = "barcode";
+        optional barcode: String = "barcode", secret();
         /// due date (ISO 8601)
         optional expires_date: String = "expiresDate";
         /// total amount to pay, in cents
@@ -683,9 +683,9 @@ wire_model! {
     #[derive(Default)]
     struct PaymentBoletoFinalBeneficiary {
         /// `name`, undocumented by the provider.
-        optional name: String = "name";
+        optional name: String = "name", secret();
         /// `taxID`, undocumented by the provider.
-        optional tax_id: String = "taxID";
+        optional tax_id: String = "taxID", secret();
         ..extra
     }
 
@@ -695,7 +695,7 @@ wire_model! {
         /// `code`, undocumented by the provider.
         optional code: String = "code";
         /// `name`, undocumented by the provider.
-        optional name: String = "name";
+        optional name: String = "name", secret();
         ..extra
     }
 
@@ -703,17 +703,17 @@ wire_model! {
     #[derive(Default)]
     struct PaymentDestination {
         /// the name of the payment destination
-        optional name: String = "name";
+        optional name: String = "name", secret();
         /// the tax id of the payment destination
-        optional tax_id: String = "taxID";
+        optional tax_id: String = "taxID", secret();
         /// the pix key of the payment destination
-        optional pix_key: String = "pixKey";
+        optional pix_key: String = "pixKey", secret();
         /// the payment destination bank name
         optional bank: String = "bank";
         /// the payment destination bank branch
-        optional branch: String = "branch";
+        optional branch: String = "branch", secret();
         /// the payment destination bank account
-        optional account: String = "account";
+        optional account: String = "account", secret();
         ..extra
     }
 

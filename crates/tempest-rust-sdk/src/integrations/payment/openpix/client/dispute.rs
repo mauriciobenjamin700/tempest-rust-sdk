@@ -60,6 +60,8 @@ impl OpenPixClient {
     ///
     /// - `id`: id of the dispute the evidence belongs to
     ///
+    /// Sent once, whatever the retry policy says.
+    ///
     /// # Errors
     ///
     /// See [`OpenPixClient`]. The document lists 400, 403.
@@ -68,8 +70,9 @@ impl OpenPixClient {
         id: &str,
         body: &UploadDisputeEvidenceBody,
     ) -> Result<UploadDisputeEvidenceResponse, PaymentClientError> {
-        let call: Call =
-            Call::new(Method::POST, "/api/v1/dispute/{id}/evidence", &[&id]).body(body);
+        let call: Call = Call::new(Method::POST, "/api/v1/dispute/{id}/evidence", &[&id])
+            .body(body)
+            .once();
         self.api.send(call).await?.json()
     }
 }

@@ -51,7 +51,7 @@ wire_model! {
     /// Schema generated for CheckPixKeyBody.
     struct CheckPixKeyBody {
         /// The Pix key to check
-        required pix_key: String = "pixKey";
+        required pix_key: String = "pixKey", secret();
     }
     new(pix_key: String) default();
 
@@ -107,7 +107,7 @@ wire_model! {
         /// `pixKeys`, undocumented by the provider.
         list pix_keys: PixKey = "pixKeys";
         /// `account`, undocumented by the provider.
-        optional account: CompanyBankAccount = "account";
+        optional account: CompanyBankAccount = "account", secret();
         ..extra
     }
 
@@ -115,7 +115,7 @@ wire_model! {
     #[derive(Default)]
     struct PixKey {
         /// `key`, undocumented by the provider.
-        optional key: String = "key";
+        optional key: String = "key", secret();
         /// `type`, undocumented by the provider.
         optional r#type: PixKeyType = "type";
         /// `isDefault`, undocumented by the provider.
@@ -127,7 +127,7 @@ wire_model! {
     #[derive(Default)]
     struct PixKeyCheck {
         /// `pixKey`, undocumented by the provider.
-        optional pix_key: String = "pixKey";
+        optional pix_key: String = "pixKey", secret();
         /// `type`, undocumented by the provider.
         optional r#type: PixKeyType = "type";
         /// `pixKeyEndToEndId`, undocumented by the provider.
@@ -141,22 +141,22 @@ wire_model! {
     #[derive(Default)]
     struct PixKeyCheckOwner {
         /// `account`, undocumented by the provider.
-        optional account: String = "account";
+        optional account: String = "account", secret();
         /// `branch`, undocumented by the provider.
-        optional branch: String = "branch";
+        optional branch: String = "branch", secret();
         /// `psp`, undocumented by the provider.
         optional psp: String = "psp";
         /// `name`, undocumented by the provider.
-        optional name: String = "name";
+        optional name: String = "name", secret();
         /// `taxID`, undocumented by the provider.
-        optional tax_id: String = "taxID";
+        optional tax_id: String = "taxID", secret();
         ..extra
     }
 
     /// Schema generated for PixKeyCreate.
     struct PixKeyCreate {
         /// `key`, undocumented by the provider.
-        required key: String = "key";
+        required key: String = "key", secret();
         /// `type`, undocumented by the provider.
         required r#type: PixKeyCreateType = "type";
     }
@@ -194,7 +194,7 @@ wire_model! {
         /// `endToEndId`, undocumented by the provider.
         optional end_to_end_id: String = "endToEndId";
         /// `pixKey`, undocumented by the provider.
-        optional pix_key: String = "pixKey";
+        optional pix_key: String = "pixKey", secret();
         /// `createdAt`, undocumented by the provider.
         optional created_at: DateTime<Utc> = "createdAt";
         /// `updatedAt`, undocumented by the provider.

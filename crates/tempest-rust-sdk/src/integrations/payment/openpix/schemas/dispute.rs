@@ -76,11 +76,11 @@ wire_model! {
         /// `status`, undocumented by the provider.
         optional status: GetDisputeResponseDisputeStatus = "status";
         /// The name of the payer who created this dispute.
-        optional name: String = "name";
+        optional name: String = "name", secret();
         /// The Email of the payer who created this dispute.
-        optional email: String = "email";
+        optional email: String = "email", secret();
         /// The phone number of the payer who created this dispute.
-        optional phone_number: String = "phoneNumber";
+        optional phone_number: String = "phoneNumber", secret();
         /// The value of the dispute, in cents. Declared `string` on this inline
         /// response schema while the `Dispute` component declares the same
         /// field `number`.
@@ -111,11 +111,11 @@ wire_model! {
         /// `status`, undocumented by the provider.
         optional status: DisputeStatus = "status";
         /// The name of the payer who created this dispute.
-        optional name: String = "name";
+        optional name: String = "name", secret();
         /// The Email of the payer who created this dispute.
-        optional email: String = "email";
+        optional email: String = "email", secret();
         /// The phone number of the payer who created this dispute.
-        optional phone_number: String = "phoneNumber";
+        optional phone_number: String = "phoneNumber", secret();
         /// The value of the dispute.
         optional value: i64 = "value";
         /// Reason provided to justify the dispute.
@@ -181,7 +181,7 @@ wire_model! {
     struct UploadDisputeEvidenceBodyDocumentsItem {
         /// Public url to download the document from. Send either url or fileId,
         /// not both.
-        optional url: String = "url", rule(Rule::at_least(1));
+        optional url: String = "url", rule(Rule::at_least(1)), secret();
         /// Id of a file previously uploaded to POST /api/v1/files with purpose
         /// DISPUTE_EVIDENCE. Send either url or fileId, not both. Requires the
         /// DISPUTE_EVIDENCE_FILE_ID feature.
@@ -189,7 +189,7 @@ wire_model! {
         /// Id used by the client
         optional correlation_id: String = "correlationID";
         /// `description`, undocumented by the provider.
-        optional description: String = "description";
+        optional description: String = "description", secret();
     }
     setters yes;
 
@@ -207,7 +207,7 @@ wire_model! {
         /// Document url
         ///
         /// Example: `"http://www.url.com"`.
-        optional url: String = "url", rule(Rule::at_least(1));
+        optional url: String = "url", rule(Rule::at_least(1)), secret();
         /// Id of the uploaded file, echoed back when the document was sent by
         /// fileId
         ///
@@ -220,7 +220,7 @@ wire_model! {
         /// `description`, undocumented by the provider.
         ///
         /// Example: `"description for my document"`.
-        optional description: String = "description";
+        optional description: String = "description", secret();
         ..extra
     }
 }

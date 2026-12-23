@@ -17,6 +17,8 @@ impl OpenPixClient {
     ///
     /// Endpoint to to transfer values between accounts
     ///
+    /// Sent once, whatever the retry policy says.
+    ///
     /// # Errors
     ///
     /// See [`OpenPixClient`]. The document lists 400.
@@ -24,7 +26,9 @@ impl OpenPixClient {
         &self,
         body: &TransferCreatePayload,
     ) -> Result<CreateTransferResponse, PaymentClientError> {
-        let call: Call = Call::new(Method::POST, "/api/v1/transfer", &[]).body(body);
+        let call: Call = Call::new(Method::POST, "/api/v1/transfer", &[])
+            .body(body)
+            .once();
         self.api.send(call).await?.json()
     }
 }

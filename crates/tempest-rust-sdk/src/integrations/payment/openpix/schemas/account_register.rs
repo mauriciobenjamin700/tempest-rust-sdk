@@ -26,17 +26,17 @@ wire_model! {
         /// `officialName`, undocumented by the provider.
         ///
         /// Example: `"Company Official Name"`.
-        optional official_name: String = "officialName";
+        optional official_name: String = "officialName", secret();
         /// `tradeName`, undocumented by the provider.
         ///
         /// Example: `"Company Trade Name"`.
-        optional trade_name: String = "tradeName";
+        optional trade_name: String = "tradeName", secret();
         /// `type`, undocumented by the provider.
         ///
         /// Example: `"BAAS"`.
         optional r#type: String = "type";
         /// `taxID`, undocumented by the provider.
-        optional tax_id: GetAccountRegisterResponseTaxId = "taxID";
+        optional tax_id: GetAccountRegisterResponseTaxId = "taxID", secret();
         /// `status`, undocumented by the provider.
         ///
         /// Example: `"PENDING"`.
@@ -54,7 +54,7 @@ wire_model! {
         /// `taxID`, undocumented by the provider.
         ///
         /// Example: `"12345678901234"`.
-        optional tax_id: String = "taxID";
+        optional tax_id: String = "taxID", secret();
         /// `type`, undocumented by the provider.
         ///
         /// Example: `"BR_CNPJ"`.

@@ -31,6 +31,8 @@ impl OpenPixClient {
     ///
     /// Endpoint to create a new Subcription
     ///
+    /// Sent once, whatever the retry policy says.
+    ///
     /// # Errors
     ///
     /// See [`OpenPixClient`]. The document lists 400.
@@ -38,7 +40,9 @@ impl OpenPixClient {
         &self,
         body: &SubscriptionPayload,
     ) -> Result<CreateSubscriptionResponse, PaymentClientError> {
-        let call: Call = Call::new(Method::POST, "/api/v1/subscriptions", &[]).body(body);
+        let call: Call = Call::new(Method::POST, "/api/v1/subscriptions", &[])
+            .body(body)
+            .once();
         self.api.send(call).await?.json()
     }
 

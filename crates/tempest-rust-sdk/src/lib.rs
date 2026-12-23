@@ -47,7 +47,8 @@
 //! too. The canonical payment contract (Pix charge, refund, card, payout,
 //! provider rollout, settlement check) lives under
 //! `tempest_rust_sdk::integrations::payment`, always compiled, with Stripe
-//! in its `stripe` module behind `http`,
+//! in its `stripe` module behind `http` and `OpenPix` in `openpix` behind the
+//! feature of the same name,
 //! and `PixKeyType` under `tempest_rust_sdk::pix`. `.xlsx` writing
 //! (`SheetWriter`) lives under `tempest_rust_sdk::spreadsheet`, behind
 //! `spreadsheet`; its number formats and theme always compile. Data-subject
@@ -831,6 +832,14 @@ mod docs_examples {
     #[cfg(all(feature = "http", feature = "api"))]
     #[doc = include_str!("../../../docs/stripe.en.md")]
     struct StripeEnUs;
+
+    #[cfg(all(feature = "openpix", feature = "api", feature = "settings"))]
+    #[doc = include_str!("../../../docs/openpix.md")]
+    struct OpenPixPtBr;
+
+    #[cfg(all(feature = "openpix", feature = "api", feature = "settings"))]
+    #[doc = include_str!("../../../docs/openpix.en.md")]
+    struct OpenPixEnUs;
 
     #[cfg(all(
         feature = "http",

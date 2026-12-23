@@ -17,9 +17,9 @@ class Provider:
             good name.
         nested (frozenset[str]): First segments that say too little, so the
             second one names the file.
-        secrets (frozenset[str]): ``Class.field`` of every credential, or
-            ``*.field`` for a field that is one wherever it appears. ``Debug``
-            hides them.
+        secrets (frozenset[str]): ``Class.field`` of every credential and
+            every piece of personal or card data, or ``*.field`` for a field
+            that is one wherever it appears. ``Debug`` hides them.
         public (frozenset[str]): Fields, written the same way, that look like
             a credential to :data:`SUSPECT` and are not.
     """
@@ -31,6 +31,84 @@ class Provider:
     secrets: frozenset[str]
     public: frozenset[str]
 
+
+_OPENPIX_PERSONAL: frozenset[str] = frozenset(
+    {
+        "*.name",
+        "*.official_name",
+        "*.trade_name",
+        "*.name_friendly",
+        "*.first_name",
+        "*.last_name",
+        "*.account_name",
+        "*.merchant_name",
+        "*.email",
+        "*.notify_email",
+        "*.notify_phone",
+        "*.phone",
+        "*.phone_number",
+        "*.tax_id",
+        "*.beneficiary_tax_id",
+        "*.cpf",
+        "*.cnpj",
+        "*.municipal_subscription",
+        "*.address",
+        "*.street",
+        "*.number",
+        "*.complement",
+        "*.neighborhood",
+        "*.zipcode",
+        "*.city",
+        "*.merchant_city",
+        "*.state",
+        "*.coordinates",
+    }
+)
+"""What identifies a person or a company."""
+
+_OPENPIX_BANK: frozenset[str] = frozenset(
+    {
+        "*.account",
+        "*.branch",
+        "*.pix_key",
+        "*.from_pix_key",
+        "*.to_pix_key",
+        "*.destination_alias",
+        "*.key",
+        "*.subaccount",
+        "*.destination_wallet_address",
+        "*.barcode",
+        "*.boleto_barcode",
+        "*.boleto_digitable",
+        "*.digitable",
+        "*.br_code",
+        "*.qr_code",
+        "*.qr_code_image",
+        "*.emv",
+        "*.image_base64",
+        "*.payment_link_url",
+    }
+)
+"""Accounts, Pix keys and what pays or opens a charge."""
+
+_OPENPIX_FREE_FORM: frozenset[str] = frozenset(
+    {
+        "*.comment",
+        "*.info_pagador",
+        "*.pix_message",
+        "*.description",
+        "*.details",
+        "*.report_details",
+        "*.reference_label",
+        "*.additional_info",
+        "*.addtional_info",
+        "*.additional_information",
+        "*.metadata",
+        "*.customer",
+        "*.file_name",
+    }
+)
+"""Untyped objects and text a person wrote: nobody can say what they hold."""
 
 SUSPECT: re.Pattern[str] = re.compile(
     r"secret|token|passw|passphrase|authorization|cvv|security_code|credential|app_id"
@@ -62,8 +140,13 @@ PROVIDERS: dict[str, Provider] = {
                 "*.client_secret",
                 "UploadInvoiceIntegrationCertificateBody.pcks12",
                 "UploadInvoiceIntegrationCertificateBody.passphrase",
+                "*.url",
+                "*.link_onboarding",
             }
-        ),
+        )
+        | _OPENPIX_PERSONAL
+        | _OPENPIX_BANK
+        | _OPENPIX_FREE_FORM,
         public=frozenset(
             {
                 "PixKeyTokens.tokens",

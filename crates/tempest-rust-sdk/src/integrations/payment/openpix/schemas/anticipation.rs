@@ -59,7 +59,7 @@ wire_model! {
     /// Schema generated for AnticipationBalanceBatchPayloadItemsItem.
     struct AnticipationBalanceBatchPayloadItemsItem {
         /// Beneficiary payout key (CPF or CNPJ).
-        required tax_id: String = "taxID";
+        required tax_id: String = "taxID", secret();
         /// Available balance, in cents.
         required available_amount: i64 = "availableAmount", rule(Rule::ANY.ge(0));
         /// Advanceable limit, in cents. Cannot exceed availableAmount.
@@ -85,7 +85,7 @@ wire_model! {
     #[derive(Default)]
     struct AnticipationBalanceBatchResultResultsItem {
         /// `taxID`, undocumented by the provider.
-        optional tax_id: String = "taxID";
+        optional tax_id: String = "taxID", secret();
         /// `ok`, undocumented by the provider.
         optional ok: bool = "ok";
         /// `error`, undocumented by the provider.
@@ -97,9 +97,9 @@ wire_model! {
     #[derive(Default)]
     struct AnticipationBeneficiary {
         /// `name`, undocumented by the provider.
-        optional name: String = "name";
+        optional name: String = "name", secret();
         /// `taxID`, undocumented by the provider.
-        optional tax_id: AnticipationBeneficiaryTaxId = "taxID";
+        optional tax_id: AnticipationBeneficiaryTaxId = "taxID", secret();
         /// `isActive`, undocumented by the provider.
         optional is_active: bool = "isActive";
         /// Available balance, in cents.
@@ -107,9 +107,9 @@ wire_model! {
         /// Advanceable limit, in cents.
         optional max_advanceable_amount: i64 = "maxAdvanceableAmount";
         /// `notifyEmail`, undocumented by the provider.
-        optional notify_email: String = "notifyEmail";
+        optional notify_email: String = "notifyEmail", secret();
         /// `notifyPhone`, undocumented by the provider.
-        optional notify_phone: String = "notifyPhone";
+        optional notify_phone: String = "notifyPhone", secret();
         /// Whether the beneficiary completed identity verification (pix-auth).
         optional verified: bool = "verified";
         /// `createdAt`, undocumented by the provider.
@@ -120,15 +120,15 @@ wire_model! {
     /// Schema generated for AnticipationBeneficiaryCreatePayload.
     struct AnticipationBeneficiaryCreatePayload {
         /// Beneficiary name.
-        required name: String = "name", rule(Rule::length(2, 120));
+        required name: String = "name", rule(Rule::length(2, 120)), secret();
         /// Payout key (CPF or CNPJ), with or without mask.
-        required tax_id: String = "taxID";
+        required tax_id: String = "taxID", secret();
         /// The person's CPF. Required when taxID is a CNPJ.
-        optional cpf: String = "cpf";
+        optional cpf: String = "cpf", secret();
         /// Email used for notifications.
-        optional notify_email: EmailStr = "notifyEmail";
+        optional notify_email: EmailStr = "notifyEmail", secret();
         /// Phone used for notifications.
-        optional notify_phone: String = "notifyPhone";
+        optional notify_phone: String = "notifyPhone", secret();
         /// Available balance, in cents.
         optional available_amount: i64 = "availableAmount", rule(Rule::ANY.ge(0));
         /// Advanceable limit, in cents.
@@ -161,7 +161,7 @@ wire_model! {
     #[derive(Default)]
     struct AnticipationBeneficiaryTaxId {
         /// `taxID`, undocumented by the provider.
-        optional tax_id: String = "taxID";
+        optional tax_id: String = "taxID", secret();
         /// `type`, undocumented by the provider.
         optional r#type: AnticipationBeneficiaryTaxIdType = "type";
         ..extra
@@ -175,7 +175,7 @@ wire_model! {
         /// `status`, undocumented by the provider.
         optional status: AnticipationRequestStatus = "status";
         /// Beneficiary payout key (CPF or CNPJ).
-        optional beneficiary_tax_id: String = "beneficiaryTaxID";
+        optional beneficiary_tax_id: String = "beneficiaryTaxID", secret();
         /// Advanced amount, in cents.
         optional requested_amount: i64 = "requestedAmount";
         /// Fee charged to the beneficiary, in cents.

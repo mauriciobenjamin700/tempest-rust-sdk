@@ -27,7 +27,7 @@ wire_model! {
         /// `company`, undocumented by the provider.
         optional company: WebhookOpenpixTransactionReceivedPayloadCompany = "company";
         /// `account`, undocumented by the provider.
-        optional account: WebhookOpenpixTransactionReceivedPayloadAccount = "account";
+        optional account: WebhookOpenpixTransactionReceivedPayloadAccount = "account", secret();
         /// `refunds`, undocumented by the provider.
         list refunds: Refund = "refunds";
     }
@@ -38,11 +38,11 @@ wire_model! {
         /// `accountId`, undocumented by the provider.
         optional account_id: String = "accountId";
         /// `branch`, undocumented by the provider.
-        optional branch: String = "branch";
+        optional branch: String = "branch", secret();
         /// `account`, undocumented by the provider.
-        optional account: String = "account";
+        optional account: String = "account", secret();
         /// `taxID`, undocumented by the provider.
-        optional tax_id: String = "taxID";
+        optional tax_id: String = "taxID", secret();
     }
 
     /// Schema generated for WebhookOpenpixTransactionReceivedPayloadCompany.
@@ -51,9 +51,9 @@ wire_model! {
         /// `id`, undocumented by the provider.
         optional id: String = "id";
         /// `name`, undocumented by the provider.
-        optional name: String = "name";
+        optional name: String = "name", secret();
         /// `taxID`, undocumented by the provider.
-        optional tax_id: String = "taxID";
+        optional tax_id: String = "taxID", secret();
     }
 
     /// Schema generated for WebhookOpenpixTransactionReceivedPayloadPix.
@@ -80,7 +80,7 @@ wire_model! {
         /// `createdAt`, undocumented by the provider.
         optional created_at: String = "createdAt";
         /// `pixKey`, undocumented by the provider.
-        optional pix_key: String = "pixKey";
+        optional pix_key: String = "pixKey", secret();
         /// `globalID`, undocumented by the provider.
         optional global_id: String = "globalID";
     }
@@ -90,9 +90,9 @@ wire_model! {
     #[derive(Default)]
     struct WebhookOpenpixTransactionReceivedPayloadPixCreditParty {
         /// `pixKey`, undocumented by the provider.
-        optional pix_key: WebhookOpenpixTransactionReceivedPayloadPixCreditPartyP = "pixKey";
+        optional pix_key: WebhookOpenpixTransactionReceivedPayloadPixCreditPartyP = "pixKey", secret();
         /// `account`, undocumented by the provider.
-        optional account: WebhookOpenpixTransactionReceivedPayloadPixCreditPartyA = "account";
+        optional account: WebhookOpenpixTransactionReceivedPayloadPixCreditPartyA = "account", secret();
         /// `psp`, undocumented by the provider.
         optional psp: WebhookOpenpixTransactionReceivedPayloadPixCreditPartyP2 = "psp";
         /// `holder`, undocumented by the provider.
@@ -104,9 +104,9 @@ wire_model! {
     #[derive(Default)]
     struct WebhookOpenpixTransactionReceivedPayloadPixCreditPartyA {
         /// `branch`, undocumented by the provider.
-        optional branch: String = "branch";
+        optional branch: String = "branch", secret();
         /// `account`, undocumented by the provider.
-        optional account: String = "account";
+        optional account: String = "account", secret();
         /// `accountType`, undocumented by the provider.
         optional account_type: String = "accountType";
     }
@@ -116,7 +116,7 @@ wire_model! {
     #[derive(Default)]
     struct WebhookOpenpixTransactionReceivedPayloadPixCreditPartyH {
         /// `taxID`, undocumented by the provider.
-        optional tax_id: WebhookOpenpixTransactionReceivedPayloadPixCreditPartyH2 = "taxID";
+        optional tax_id: WebhookOpenpixTransactionReceivedPayloadPixCreditPartyH2 = "taxID", secret();
     }
 
     /// Schema generated for
@@ -124,7 +124,7 @@ wire_model! {
     #[derive(Default)]
     struct WebhookOpenpixTransactionReceivedPayloadPixCreditPartyH2 {
         /// `taxID`, undocumented by the provider.
-        optional tax_id: String = "taxID";
+        optional tax_id: String = "taxID", secret();
         /// `type`, undocumented by the provider.
         optional r#type: String = "type";
     }
@@ -134,7 +134,7 @@ wire_model! {
     #[derive(Default)]
     struct WebhookOpenpixTransactionReceivedPayloadPixCreditPartyP {
         /// `pixKey`, undocumented by the provider.
-        optional pix_key: String = "pixKey";
+        optional pix_key: String = "pixKey", secret();
         /// `type`, undocumented by the provider.
         optional r#type: String = "type";
     }
@@ -146,7 +146,7 @@ wire_model! {
         /// `id`, undocumented by the provider.
         optional id: String = "id";
         /// `name`, undocumented by the provider.
-        optional name: String = "name";
+        optional name: String = "name", secret();
     }
 
     /// Schema generated for
@@ -154,7 +154,7 @@ wire_model! {
     #[derive(Default)]
     struct WebhookOpenpixTransactionReceivedPayloadPixDebitParty {
         /// `account`, undocumented by the provider.
-        optional account: WebhookOpenpixTransactionReceivedPayloadPixDebitPartyAc = "account";
+        optional account: WebhookOpenpixTransactionReceivedPayloadPixDebitPartyAc = "account", secret();
         /// `psp`, undocumented by the provider.
         optional psp: WebhookOpenpixTransactionReceivedPayloadPixDebitPartyPs = "psp";
         /// `holder`, undocumented by the provider.
@@ -166,9 +166,9 @@ wire_model! {
     #[derive(Default)]
     struct WebhookOpenpixTransactionReceivedPayloadPixDebitPartyAc {
         /// `branch`, undocumented by the provider.
-        optional branch: String = "branch";
+        optional branch: String = "branch", secret();
         /// `account`, undocumented by the provider.
-        optional account: String = "account";
+        optional account: String = "account", secret();
         /// `accountType`, undocumented by the provider.
         optional account_type: String = "accountType";
     }
@@ -178,9 +178,9 @@ wire_model! {
     #[derive(Default)]
     struct WebhookOpenpixTransactionReceivedPayloadPixDebitPartyHo {
         /// `taxID`, undocumented by the provider.
-        optional tax_id: WebhookOpenpixTransactionReceivedPayloadPixDebitPartyHo2 = "taxID";
+        optional tax_id: WebhookOpenpixTransactionReceivedPayloadPixDebitPartyHo2 = "taxID", secret();
         /// `name`, undocumented by the provider.
-        optional name: String = "name";
+        optional name: String = "name", secret();
     }
 
     /// Schema generated for
@@ -188,7 +188,7 @@ wire_model! {
     #[derive(Default)]
     struct WebhookOpenpixTransactionReceivedPayloadPixDebitPartyHo2 {
         /// `taxID`, undocumented by the provider.
-        optional tax_id: String = "taxID";
+        optional tax_id: String = "taxID", secret();
         /// `type`, undocumented by the provider.
         optional r#type: String = "type";
     }
@@ -200,20 +200,20 @@ wire_model! {
         /// `id`, undocumented by the provider.
         optional id: String = "id";
         /// `name`, undocumented by the provider.
-        optional name: String = "name";
+        optional name: String = "name", secret();
     }
 
     /// Schema generated for WebhookOpenpixTransactionReceivedPayloadPixPayer.
     #[derive(Default)]
     struct WebhookOpenpixTransactionReceivedPayloadPixPayer {
         /// `name`, undocumented by the provider.
-        optional name: String = "name";
+        optional name: String = "name", secret();
         /// `email`, undocumented by the provider.
-        optional email: String = "email";
+        optional email: String = "email", secret();
         /// `phone`, undocumented by the provider.
-        optional phone: String = "phone";
+        optional phone: String = "phone", secret();
         /// `taxID`, undocumented by the provider.
-        optional tax_id: WebhookOpenpixTransactionReceivedPayloadPixPayerTaxId = "taxID";
+        optional tax_id: WebhookOpenpixTransactionReceivedPayloadPixPayerTaxId = "taxID", secret();
         /// `correlationID`, undocumented by the provider.
         optional correlation_id: String = "correlationID";
     }
@@ -223,7 +223,7 @@ wire_model! {
     #[derive(Default)]
     struct WebhookOpenpixTransactionReceivedPayloadPixPayerTaxId {
         /// `taxID`, undocumented by the provider.
-        optional tax_id: String = "taxID";
+        optional tax_id: String = "taxID", secret();
         /// `type`, undocumented by the provider.
         optional r#type: String = "type";
     }
@@ -244,7 +244,7 @@ wire_model! {
         /// `company`, undocumented by the provider.
         optional company: WebhookOpenpixTransactionRefundReceivedPayloadCompany = "company";
         /// `account`, undocumented by the provider.
-        optional account: WebhookOpenpixTransactionRefundReceivedPayloadAccount = "account";
+        optional account: WebhookOpenpixTransactionRefundReceivedPayloadAccount = "account", secret();
         /// `refunds`, undocumented by the provider.
         list refunds: Refund = "refunds";
     }
@@ -264,16 +264,16 @@ wire_model! {
         /// `id`, undocumented by the provider.
         optional id: String = "id";
         /// `name`, undocumented by the provider.
-        optional name: String = "name";
+        optional name: String = "name", secret();
         /// `taxID`, undocumented by the provider.
-        optional tax_id: String = "taxID";
+        optional tax_id: String = "taxID", secret();
     }
 
     /// Schema generated for WebhookOpenpixTransactionRefundReceivedPayloadPix.
     #[derive(Default)]
     struct WebhookOpenpixTransactionRefundReceivedPayloadPix {
         /// `customer`, undocumented by the provider.
-        optional customer: Value = "customer";
+        optional customer: Value = "customer", secret();
         /// `value`, undocumented by the provider.
         optional value: i64 = "value";
         /// `time`, undocumented by the provider.
@@ -283,7 +283,7 @@ wire_model! {
         /// `createdAt`, undocumented by the provider.
         optional created_at: String = "createdAt";
         /// `pixKey`, undocumented by the provider.
-        optional pix_key: String = "pixKey";
+        optional pix_key: String = "pixKey", secret();
         /// `partial`, undocumented by the provider.
         optional partial: bool = "partial";
         /// `globalID`, undocumented by the provider.
@@ -295,7 +295,7 @@ wire_model! {
         /// `event`, undocumented by the provider.
         required event: String = "event";
         /// `customer`, undocumented by the provider.
-        optional customer: WebhookPixAutomaticApprovedPayloadCustomer = "customer";
+        optional customer: WebhookPixAutomaticApprovedPayloadCustomer = "customer", secret();
         /// `dayGenerateCharge`, undocumented by the provider.
         optional day_generate_charge: i64 = "dayGenerateCharge";
         /// `value`, undocumented by the provider.
@@ -314,15 +314,15 @@ wire_model! {
     #[derive(Default)]
     struct WebhookPixAutomaticApprovedPayloadCustomer {
         /// `name`, undocumented by the provider.
-        optional name: String = "name";
+        optional name: String = "name", secret();
         /// `email`, undocumented by the provider.
-        optional email: String = "email";
+        optional email: String = "email", secret();
         /// `phone`, undocumented by the provider.
-        optional phone: String = "phone";
+        optional phone: String = "phone", secret();
         /// `address`, undocumented by the provider.
-        optional address: WebhookPixAutomaticApprovedPayloadCustomerAddress = "address";
+        optional address: WebhookPixAutomaticApprovedPayloadCustomerAddress = "address", secret();
         /// `taxID`, undocumented by the provider.
-        optional tax_id: WebhookPixAutomaticApprovedPayloadCustomerTaxId = "taxID";
+        optional tax_id: WebhookPixAutomaticApprovedPayloadCustomerTaxId = "taxID", secret();
         /// `correlationID`, undocumented by the provider.
         optional correlation_id: String = "correlationID";
     }
@@ -331,19 +331,19 @@ wire_model! {
     #[derive(Default)]
     struct WebhookPixAutomaticApprovedPayloadCustomerAddress {
         /// `zipcode`, undocumented by the provider.
-        optional zipcode: String = "zipcode";
+        optional zipcode: String = "zipcode", secret();
         /// `street`, undocumented by the provider.
-        optional street: String = "street";
+        optional street: String = "street", secret();
         /// `number`, undocumented by the provider.
-        optional number: String = "number";
+        optional number: String = "number", secret();
         /// `neighborhood`, undocumented by the provider.
-        optional neighborhood: String = "neighborhood";
+        optional neighborhood: String = "neighborhood", secret();
         /// `city`, undocumented by the provider.
-        optional city: String = "city";
+        optional city: String = "city", secret();
         /// `state`, undocumented by the provider.
-        optional state: String = "state";
+        optional state: String = "state", secret();
         /// `complement`, undocumented by the provider.
-        optional complement: String = "complement";
+        optional complement: String = "complement", secret();
         /// `country`, undocumented by the provider.
         optional country: String = "country";
         /// `location`, undocumented by the provider.
@@ -357,14 +357,14 @@ wire_model! {
     #[derive(Default)]
     struct WebhookPixAutomaticApprovedPayloadCustomerAddressLocati {
         /// `coordinates`, undocumented by the provider.
-        list coordinates: Value = "coordinates";
+        list coordinates: Value = "coordinates", secret();
     }
 
     /// Schema generated for WebhookPixAutomaticApprovedPayloadCustomerTaxId.
     #[derive(Default)]
     struct WebhookPixAutomaticApprovedPayloadCustomerTaxId {
         /// `taxID`, undocumented by the provider.
-        optional tax_id: String = "taxID";
+        optional tax_id: String = "taxID", secret();
         /// `type`, undocumented by the provider.
         optional r#type: String = "type";
     }
@@ -375,7 +375,7 @@ wire_model! {
         /// `recurrencyId`, undocumented by the provider.
         optional recurrency_id: String = "recurrencyId";
         /// `emv`, undocumented by the provider.
-        optional emv: String = "emv";
+        optional emv: String = "emv", secret();
         /// `journey`, undocumented by the provider.
         optional journey: String = "journey";
         /// `status`, undocumented by the provider.
@@ -671,7 +671,7 @@ wire_model! {
         /// `value`, undocumented by the provider.
         optional value: i64 = "value";
         /// `description`, undocumented by the provider.
-        optional description: String = "description";
+        optional description: String = "description", secret();
         /// `createdAt`, undocumented by the provider.
         optional created_at: String = "createdAt";
     }
@@ -736,7 +736,7 @@ wire_model! {
         /// `value`, undocumented by the provider.
         optional value: i64 = "value";
         /// `description`, undocumented by the provider.
-        optional description: String = "description";
+        optional description: String = "description", secret();
         /// `createdAt`, undocumented by the provider.
         optional created_at: String = "createdAt";
     }
@@ -766,7 +766,7 @@ wire_model! {
         /// `event`, undocumented by the provider.
         required event: String = "event";
         /// `customer`, undocumented by the provider.
-        optional customer: WebhookPixAutomaticRejectedPayloadCustomer = "customer";
+        optional customer: WebhookPixAutomaticRejectedPayloadCustomer = "customer", secret();
         /// `dayGenerateCharge`, undocumented by the provider.
         optional day_generate_charge: i64 = "dayGenerateCharge";
         /// `value`, undocumented by the provider.
@@ -785,15 +785,15 @@ wire_model! {
     #[derive(Default)]
     struct WebhookPixAutomaticRejectedPayloadCustomer {
         /// `name`, undocumented by the provider.
-        optional name: String = "name";
+        optional name: String = "name", secret();
         /// `email`, undocumented by the provider.
-        optional email: String = "email";
+        optional email: String = "email", secret();
         /// `phone`, undocumented by the provider.
-        optional phone: String = "phone";
+        optional phone: String = "phone", secret();
         /// `address`, undocumented by the provider.
-        optional address: WebhookPixAutomaticRejectedPayloadCustomerAddress = "address";
+        optional address: WebhookPixAutomaticRejectedPayloadCustomerAddress = "address", secret();
         /// `taxID`, undocumented by the provider.
-        optional tax_id: WebhookPixAutomaticRejectedPayloadCustomerTaxId = "taxID";
+        optional tax_id: WebhookPixAutomaticRejectedPayloadCustomerTaxId = "taxID", secret();
         /// `correlationID`, undocumented by the provider.
         optional correlation_id: String = "correlationID";
     }
@@ -802,19 +802,19 @@ wire_model! {
     #[derive(Default)]
     struct WebhookPixAutomaticRejectedPayloadCustomerAddress {
         /// `zipcode`, undocumented by the provider.
-        optional zipcode: String = "zipcode";
+        optional zipcode: String = "zipcode", secret();
         /// `street`, undocumented by the provider.
-        optional street: String = "street";
+        optional street: String = "street", secret();
         /// `number`, undocumented by the provider.
-        optional number: String = "number";
+        optional number: String = "number", secret();
         /// `neighborhood`, undocumented by the provider.
-        optional neighborhood: String = "neighborhood";
+        optional neighborhood: String = "neighborhood", secret();
         /// `city`, undocumented by the provider.
-        optional city: String = "city";
+        optional city: String = "city", secret();
         /// `state`, undocumented by the provider.
-        optional state: String = "state";
+        optional state: String = "state", secret();
         /// `complement`, undocumented by the provider.
-        optional complement: String = "complement";
+        optional complement: String = "complement", secret();
         /// `country`, undocumented by the provider.
         optional country: String = "country";
         /// `location`, undocumented by the provider.
@@ -828,14 +828,14 @@ wire_model! {
     #[derive(Default)]
     struct WebhookPixAutomaticRejectedPayloadCustomerAddressLocati {
         /// `coordinates`, undocumented by the provider.
-        list coordinates: Value = "coordinates";
+        list coordinates: Value = "coordinates", secret();
     }
 
     /// Schema generated for WebhookPixAutomaticRejectedPayloadCustomerTaxId.
     #[derive(Default)]
     struct WebhookPixAutomaticRejectedPayloadCustomerTaxId {
         /// `taxID`, undocumented by the provider.
-        optional tax_id: String = "taxID";
+        optional tax_id: String = "taxID", secret();
         /// `type`, undocumented by the provider.
         optional r#type: String = "type";
     }
@@ -846,7 +846,7 @@ wire_model! {
         /// `recurrencyId`, undocumented by the provider.
         optional recurrency_id: String = "recurrencyId";
         /// `emv`, undocumented by the provider.
-        optional emv: String = "emv";
+        optional emv: String = "emv", secret();
         /// `journey`, undocumented by the provider.
         optional journey: String = "journey";
         /// `status`, undocumented by the provider.
@@ -864,7 +864,7 @@ wire_model! {
         /// `company`, undocumented by the provider.
         optional company: WebhookPixTransactionRefundReceivedConfirmedPayloadComp = "company";
         /// `account`, undocumented by the provider.
-        optional account: WebhookPixTransactionRefundReceivedConfirmedPayloadAcco = "account";
+        optional account: WebhookPixTransactionRefundReceivedConfirmedPayloadAcco = "account", secret();
     }
 
     /// Schema generated for
@@ -874,15 +874,15 @@ wire_model! {
         /// `id`, undocumented by the provider.
         optional id: String = "id";
         /// `name`, undocumented by the provider.
-        optional name: String = "name";
+        optional name: String = "name", secret();
         /// `status`, undocumented by the provider.
         optional status: String = "status";
         /// `code`, undocumented by the provider.
         optional code: String = "code";
         /// `branch`, undocumented by the provider.
-        optional branch: String = "branch";
+        optional branch: String = "branch", secret();
         /// `account`, undocumented by the provider.
-        optional account: String = "account";
+        optional account: String = "account", secret();
     }
 
     /// Schema generated for
@@ -892,9 +892,9 @@ wire_model! {
         /// `id`, undocumented by the provider.
         optional id: String = "id";
         /// `name`, undocumented by the provider.
-        optional name: String = "name";
+        optional name: String = "name", secret();
         /// `nameFriendly`, undocumented by the provider.
-        optional name_friendly: String = "nameFriendly";
+        optional name_friendly: String = "nameFriendly", secret();
         /// `correlationID`, undocumented by the provider.
         optional correlation_id: String = "correlationID";
     }

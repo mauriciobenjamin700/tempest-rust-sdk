@@ -8,7 +8,7 @@ use reqwest::Method;
 
 use super::OpenPixClient;
 use crate::integrations::payment::PaymentClientError;
-use crate::integrations::payment::api::{Call, call_params};
+use crate::integrations::payment::api::{Call, Key, call_params};
 use crate::integrations::payment::openpix::schemas::{
     ChargePatchPayload, ChargePayload, ChargeRefundPayload, ChargeStatus, CreateChargeResponse,
     DeleteChargeResponse, GetChargeQrCodeBase64Response, GetChargeResponse,
@@ -102,6 +102,8 @@ impl OpenPixClient {
     /// See the *Charge with Split Internal Transfer* and *Charge with Split
     /// Subaccounts* request body examples below for the full payload shape.
     ///
+    /// Sent again after a failure only when `return_existing=true` is there.
+    ///
     /// # Errors
     ///
     /// See [`OpenPixClient`]. The document lists 400.
@@ -112,7 +114,8 @@ impl OpenPixClient {
     ) -> Result<CreateChargeResponse, PaymentClientError> {
         let call: Call = Call::new(Method::POST, "/api/v1/charge", &[])
             .params(params)
-            .body(body);
+            .body(body)
+            .once_without(&Key::Flag("return_existing", "true"));
         self.api.send(call).await?.json()
     }
 
@@ -192,6 +195,8 @@ impl OpenPixClient {
     ///   your correlation ID has characters outside the ASCII set or reserved
     ///   characters (%, \\#, /).
     ///
+    /// Sent once, whatever the retry policy says.
+    ///
     /// # Errors
     ///
     /// See [`OpenPixClient`]. The document lists 400.
@@ -200,7 +205,9 @@ impl OpenPixClient {
         id: &str,
         body: &ChargeRefundPayload,
     ) -> Result<RefundChargeResponse, PaymentClientError> {
-        let call: Call = Call::new(Method::POST, "/api/v1/charge/{id}/refund", &[&id]).body(body);
+        let call: Call = Call::new(Method::POST, "/api/v1/charge/{id}/refund", &[&id])
+            .body(body)
+            .once();
         self.api.send(call).await?.json()
     }
 

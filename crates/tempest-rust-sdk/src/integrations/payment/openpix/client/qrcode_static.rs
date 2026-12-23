@@ -30,6 +30,8 @@ impl OpenPixClient {
     ///
     /// Endpoint to create a new Pix QrCode Static
     ///
+    /// Sent once, whatever the retry policy says.
+    ///
     /// # Errors
     ///
     /// See [`OpenPixClient`]. The document lists 400.
@@ -37,7 +39,9 @@ impl OpenPixClient {
         &self,
         body: &PixQrCodePayload,
     ) -> Result<CreateStaticQrCodeResponse, PaymentClientError> {
-        let call: Call = Call::new(Method::POST, "/api/v1/qrcode-static", &[]).body(body);
+        let call: Call = Call::new(Method::POST, "/api/v1/qrcode-static", &[])
+            .body(body)
+            .once();
         self.api.send(call).await?.json()
     }
 

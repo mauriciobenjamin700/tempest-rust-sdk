@@ -131,14 +131,14 @@ wire_model! {
         /// `value`, undocumented by the provider.
         optional value: i64 = "value";
         /// `customer`, undocumented by the provider.
-        optional customer: Customer = "customer";
+        optional customer: Customer = "customer", secret();
         /// Charge type is used to determine whether a charge will have a
         /// deadline, fines and interests
         optional r#type: ChargeType = "type";
         /// `comment`, undocumented by the provider.
-        optional comment: String = "comment";
+        optional comment: String = "comment", secret();
         /// EMV BRCode to be rendered as a QRCode
-        optional br_code: String = "brCode";
+        optional br_code: String = "brCode", secret();
         /// `status`, undocumented by the provider.
         optional status: OpenEnum<ChargeStatus> = "status";
         /// Your correlation ID to keep track of this charge
@@ -146,7 +146,7 @@ wire_model! {
         /// Payment Link ID, used on payment link and to retrieve qrcode image
         optional payment_link_id: String = "paymentLinkID";
         /// Payment Link URL to be shared with customers
-        optional payment_link_url: Value = "paymentLinkUrl";
+        optional payment_link_url: Value = "paymentLinkUrl", secret();
         /// External ID of this charge
         optional global_id: Value = "globalID";
         /// unique uuid used as the txid from Pix into the provider from your
@@ -156,11 +156,11 @@ wire_model! {
         /// Custom identifier for EMV
         optional identifier: String = "identifier";
         /// QRCode image link URL
-        optional qr_code_image: Value = "qrCodeImage";
+        optional qr_code_image: Value = "qrCodeImage", secret();
         /// Additional info of the charge
-        list additional_info: ChargeAdditionalInfoItem = "additionalInfo";
+        list additional_info: ChargeAdditionalInfoItem = "additionalInfo", secret();
         /// `pixKey`, undocumented by the provider.
-        optional pix_key: String = "pixKey";
+        optional pix_key: String = "pixKey", secret();
         /// `createdAt`, undocumented by the provider.
         optional created_at: String = "createdAt";
         /// `updatedAt`, undocumented by the provider.
@@ -194,7 +194,7 @@ wire_model! {
     #[derive(Default)]
     struct ChargeAdditionalInfoItem {
         /// key of object
-        optional key: String = "key";
+        optional key: String = "key", secret();
         /// value of object
         optional value: String = "value";
         ..extra
@@ -218,7 +218,7 @@ wire_model! {
         /// `identifier`, undocumented by the provider.
         optional identifier: String = "identifier";
         /// `additionalInfo`, undocumented by the provider.
-        list additional_info: ChargePaymentMethodsPixAdditionalInfoItem = "additionalInfo";
+        list additional_info: ChargePaymentMethodsPixAdditionalInfoItem = "additionalInfo", secret();
         /// `fee`, undocumented by the provider.
         optional fee: i64 = "fee";
         /// `value`, undocumented by the provider.
@@ -228,9 +228,9 @@ wire_model! {
         /// `txId`, undocumented by the provider.
         optional tx_id: String = "txId";
         /// `brCode`, undocumented by the provider.
-        optional br_code: String = "brCode";
+        optional br_code: String = "brCode", secret();
         /// `qrCodeImage`, undocumented by the provider.
-        optional qr_code_image: String = "qrCodeImage";
+        optional qr_code_image: String = "qrCodeImage", secret();
         ..extra
     }
 
@@ -238,7 +238,7 @@ wire_model! {
     #[derive(Default)]
     struct ChargePaymentMethodsPixAdditionalInfoItem {
         /// `key`, undocumented by the provider.
-        optional key: String = "key";
+        optional key: String = "key", secret();
         /// `value`, undocumented by the provider.
         optional value: String = "value";
         ..extra
@@ -254,17 +254,17 @@ wire_model! {
         /// `balance`, undocumented by the provider.
         optional balance: CompanyBankAccountBalance = "balance";
         /// Tax ID associated with the account
-        optional tax_id: String = "taxId";
+        optional tax_id: String = "taxId", secret();
         /// Official name of the account holder
-        optional official_name: String = "officialName";
+        optional official_name: String = "officialName", secret();
         /// Trade name of the account holder
-        optional trade_name: String = "tradeName";
+        optional trade_name: String = "tradeName", secret();
         /// Bank branch number
-        optional branch: String = "branch";
+        optional branch: String = "branch", secret();
         /// Bank account number
-        optional account: String = "account";
+        optional account: String = "account", secret();
         /// Name of the account
-        optional account_name: String = "accountName";
+        optional account_name: String = "accountName", secret();
         ..extra
     }
 
@@ -288,17 +288,17 @@ wire_model! {
     #[derive(Default)]
     struct Customer {
         /// `name`, undocumented by the provider.
-        optional name: String = "name";
+        optional name: String = "name", secret();
         /// `email`, undocumented by the provider.
-        optional email: String = "email";
+        optional email: String = "email", secret();
         /// `phone`, undocumented by the provider.
-        optional phone: String = "phone";
+        optional phone: String = "phone", secret();
         /// `taxID`, undocumented by the provider.
-        optional tax_id: CustomerTaxId = "taxID";
+        optional tax_id: CustomerTaxId = "taxID", secret();
         /// `correlationID`, undocumented by the provider.
         optional correlation_id: String = "correlationID";
         /// `address`, undocumented by the provider.
-        optional address: CustomerAddress = "address";
+        optional address: CustomerAddress = "address", secret();
         ..extra
     }
 
@@ -306,19 +306,19 @@ wire_model! {
     #[derive(Default)]
     struct CustomerAddress {
         /// `zipcode`, undocumented by the provider.
-        optional zipcode: String = "zipcode";
+        optional zipcode: String = "zipcode", secret();
         /// `street`, undocumented by the provider.
-        optional street: String = "street";
+        optional street: String = "street", secret();
         /// `number`, undocumented by the provider.
-        optional number: String = "number";
+        optional number: String = "number", secret();
         /// `neighborhood`, undocumented by the provider.
-        optional neighborhood: String = "neighborhood";
+        optional neighborhood: String = "neighborhood", secret();
         /// `city`, undocumented by the provider.
-        optional city: String = "city";
+        optional city: String = "city", secret();
         /// `state`, undocumented by the provider.
-        optional state: String = "state";
+        optional state: String = "state", secret();
         /// `complement`, undocumented by the provider.
-        optional complement: String = "complement";
+        optional complement: String = "complement", secret();
         /// `country`, undocumented by the provider.
         optional country: String = "country";
         ..extra
@@ -329,17 +329,17 @@ wire_model! {
     /// name + email or name + phone.
     struct CustomerPayload {
         /// `name`, undocumented by the provider.
-        required name: String = "name";
+        required name: String = "name", secret();
         /// `email`, undocumented by the provider.
-        optional email: String = "email";
+        optional email: String = "email", secret();
         /// `phone`, undocumented by the provider.
-        optional phone: String = "phone";
+        optional phone: String = "phone", secret();
         /// `taxID`, undocumented by the provider.
-        optional tax_id: String = "taxID";
+        optional tax_id: String = "taxID", secret();
         /// `correlationID`, undocumented by the provider.
         optional correlation_id: String = "correlationID";
         /// `address`, undocumented by the provider.
-        optional address: CustomerPayloadAddress = "address";
+        optional address: CustomerPayloadAddress = "address", secret();
     }
     new(name: String) default(email, phone, tax_id, correlation_id, address);
     setters yes;
@@ -348,19 +348,19 @@ wire_model! {
     #[derive(Default)]
     struct CustomerPayloadAddress {
         /// `zipcode`, undocumented by the provider.
-        optional zipcode: String = "zipcode";
+        optional zipcode: String = "zipcode", secret();
         /// `street`, undocumented by the provider.
-        optional street: String = "street";
+        optional street: String = "street", secret();
         /// `number`, undocumented by the provider.
-        optional number: String = "number";
+        optional number: String = "number", secret();
         /// `neighborhood`, undocumented by the provider.
-        optional neighborhood: String = "neighborhood";
+        optional neighborhood: String = "neighborhood", secret();
         /// `city`, undocumented by the provider.
-        optional city: String = "city";
+        optional city: String = "city", secret();
         /// `state`, undocumented by the provider.
-        optional state: String = "state";
+        optional state: String = "state", secret();
         /// `complement`, undocumented by the provider.
-        optional complement: String = "complement";
+        optional complement: String = "complement", secret();
         /// `country`, undocumented by the provider.
         optional country: String = "country";
     }
@@ -370,7 +370,7 @@ wire_model! {
     #[derive(Default)]
     struct CustomerTaxId {
         /// `taxID`, undocumented by the provider.
-        optional tax_id: String = "taxID";
+        optional tax_id: String = "taxID", secret();
         /// `type`, undocumented by the provider.
         optional r#type: String = "type";
         ..extra
@@ -428,7 +428,7 @@ wire_model! {
         /// `expiryDate`, undocumented by the provider.
         optional expiry_date: String = "expiryDate";
         /// `description`, undocumented by the provider.
-        optional description: String = "description";
+        optional description: String = "description", secret();
         /// `createdAt`, undocumented by the provider.
         optional created_at: String = "createdAt";
         ..extra
@@ -458,25 +458,25 @@ wire_model! {
     #[derive(Default)]
     struct PixQrCode {
         /// `name`, undocumented by the provider.
-        optional name: String = "name";
+        optional name: String = "name", secret();
         /// Value of this QR code, in cents. The specification declares this
         /// `string` on the response while declaring the same field `number` on
         /// `PixQrCodePayload`, the request for the very same object.
         optional value: i64 = "value";
         /// `comment`, undocumented by the provider.
-        optional comment: String = "comment";
+        optional comment: String = "comment", secret();
         /// EMV BRCode to be rendered as a Pix QRCode
-        optional br_code: String = "brCode";
+        optional br_code: String = "brCode", secret();
         /// Your correlation ID to keep track of this pix qrcode
         optional correlation_id: String = "correlationID";
         /// Payment Link ID, used on payment link and to retrieve qrcode image
         optional payment_link_id: String = "paymentLinkID";
         /// Payment Link URL to be shared with customers
-        optional payment_link_url: Value = "paymentLinkUrl";
+        optional payment_link_url: Value = "paymentLinkUrl", secret();
         /// The pix key that this qrcode is associated with
-        optional pix_key: String = "pixKey";
+        optional pix_key: String = "pixKey", secret();
         /// QRCode image link URL
-        optional qr_code_image: Value = "qrCodeImage";
+        optional qr_code_image: Value = "qrCodeImage", secret();
         /// `createdAt`, undocumented by the provider.
         optional created_at: String = "createdAt";
         /// `updatedAt`, undocumented by the provider.
@@ -492,9 +492,9 @@ wire_model! {
         /// Value in cents of the subscription
         optional value: i64 = "value";
         /// Name of the subscription
-        optional name: String = "name";
+        optional name: String = "name", secret();
         /// `customer`, undocumented by the provider.
-        optional customer: Customer = "customer";
+        optional customer: Customer = "customer", secret();
         /// Day of the month that the charges will be generated
         optional day_generate_charge: i64 = "dayGenerateCharge";
         /// Type of the subscription
@@ -518,9 +518,9 @@ wire_model! {
         /// Your correlation ID to keep track of this subscription
         optional correlation_id: String = "correlationID";
         /// Payment link to this subscription
-        optional payment_link_url: String = "paymentLinkUrl";
+        optional payment_link_url: String = "paymentLinkUrl", secret();
         /// `addtionalInfo`, undocumented by the provider.
-        list addtional_info: SubscriptionAddtionalInfoItem = "addtionalInfo";
+        list addtional_info: SubscriptionAddtionalInfoItem = "addtionalInfo", secret();
         /// Pix automatic options
         optional pix_recurring_options: SubscriptionPixRecurringOptions = "pixRecurringOptions";
         ..extra
@@ -530,7 +530,7 @@ wire_model! {
     #[derive(Default)]
     struct SubscriptionAddtionalInfoItem {
         /// `key`, undocumented by the provider.
-        optional key: String = "key";
+        optional key: String = "key", secret();
         /// `value`, undocumented by the provider.
         optional value: String = "value";
         ..extra
@@ -540,7 +540,7 @@ wire_model! {
     #[derive(Default)]
     struct SubscriptionPixRecurringOptions {
         /// QR Code
-        optional emv: String = "emv";
+        optional emv: String = "emv", secret();
         /// Pix automatic status
         optional status: SubscriptionPixRecurringOptionsStatus = "status";
         /// `retryPolicy`, undocumented by the provider.

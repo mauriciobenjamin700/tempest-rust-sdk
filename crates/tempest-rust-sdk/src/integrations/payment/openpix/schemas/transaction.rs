@@ -134,7 +134,7 @@ wire_model! {
         /// `transactionID`, undocumented by the provider.
         optional transaction_id: String = "transactionID";
         /// `infoPagador`, undocumented by the provider.
-        optional info_pagador: String = "infoPagador";
+        optional info_pagador: String = "infoPagador", secret();
         /// `endToEndId`, undocumented by the provider.
         optional end_to_end_id_2: String = "endToEndId";
         /// `payer`, undocumented by the provider.
@@ -158,11 +158,11 @@ wire_model! {
         /// `transactionID`, undocumented by the provider.
         optional transaction_id: String = "transactionID";
         /// `infoPagador`, undocumented by the provider.
-        optional info_pagador: String = "infoPagador";
+        optional info_pagador: String = "infoPagador", secret();
         /// `endToEndId`, undocumented by the provider.
         optional end_to_end_id_2: String = "endToEndId";
         /// `customer`, undocumented by the provider.
-        optional customer: Customer = "customer";
+        optional customer: Customer = "customer", secret();
         /// `withdraw`, undocumented by the provider.
         optional withdraw: PixWithdrawTransaction = "withdraw";
         /// `payer`, undocumented by the provider.

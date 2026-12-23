@@ -77,6 +77,8 @@ COMBINATIONS=(
     testing,webpush
     testing,admin
     testing,openapi
+    openpix,api
+    openpix,settings
     genai-hosted,settings
     genai-hosted,otel
     api,sse

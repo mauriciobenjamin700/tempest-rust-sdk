@@ -180,6 +180,40 @@ where
     collapsed
 }
 
+/// Fail every recorded call with a `503`, under a policy of three attempts:
+/// only the ones the provider recognizes are sent again. Answers the
+/// operations that were never sent twice.
+pub async fn check_repetitions<F>(data: &Value, call: F) -> Vec<String>
+where
+    F: AsyncFn(HttpClient, &str, &Value) -> Outcome,
+{
+    let policy: RetryPolicy = RetryPolicy {
+        backoff_initial_seconds: 0.0,
+        ..RetryPolicy::default()
+    };
+    let mut attempts: Vec<(String, usize)> = Vec::new();
+    for case in data["calls"].as_array().expect("calls") {
+        let name: &str = text(case, "method");
+        let path: &str = text(case, "path");
+        let replies: Vec<Value> = vec![json!({ "status": 503, "body": "" }); 3];
+        let server: FakeHttp = FakeHttp::start(&json!({ path: replies })).await;
+        let http: HttpClient = http_client(server.port, policy.clone());
+        let outcome: Outcome = Box::pin(call(http, name, &case["args"])).await;
+        assert_eq!(outcome.expect_err(name).status(), Some(503), "{name}");
+        let sent: usize = server.requests()[path].as_array().expect("requests").len();
+        let expected: usize = if case["repeats"] == true { 3 } else { 1 };
+        assert_eq!(sent, expected, "{name} {}", case["args"]);
+        match attempts.last_mut() {
+            Some((last, most)) if last == name => *most = sent.max(*most),
+            _ => attempts.push((name.to_owned(), sent)),
+        }
+    }
+    attempts
+        .into_iter()
+        .filter_map(|(name, most)| (most == 1).then_some(name))
+        .collect()
+}
+
 /// Parse every recorded object of every type: the same dump, or the same
 /// errors. Answers how many types there are.
 pub fn check_types(data: &Value, parser: fn(&str) -> Parser) -> usize {

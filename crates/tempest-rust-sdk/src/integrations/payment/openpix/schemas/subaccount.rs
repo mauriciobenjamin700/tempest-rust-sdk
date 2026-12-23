@@ -56,7 +56,7 @@ wire_model! {
         /// Amount to credit to the account
         required value: i64 = "value";
         /// Optional description for the credit operation
-        optional description: String = "description";
+        optional description: String = "description", secret();
     }
     new(value: i64) default(description);
     setters yes;
@@ -67,7 +67,7 @@ wire_model! {
         /// `pixKey`, undocumented by the provider.
         ///
         /// Example: `"subaccount@test.com"`.
-        optional pix_key: String = "pixKey";
+        optional pix_key: String = "pixKey", secret();
         /// `value`, undocumented by the provider.
         ///
         /// Example: `100`.
@@ -75,7 +75,7 @@ wire_model! {
         /// `description`, undocumented by the provider.
         ///
         /// Example: `"Monthly deposit"`.
-        optional description: String = "description";
+        optional description: String = "description", secret();
         /// `success`, undocumented by the provider.
         ///
         /// Example: `"Sub-account withdrawal has been successfully credited,
@@ -89,7 +89,7 @@ wire_model! {
         /// Amount to debit from the account
         required value: i64 = "value";
         /// Optional description for the debit operation
-        optional description: String = "description";
+        optional description: String = "description", secret();
     }
     new(value: i64) default(description);
     setters yes;
@@ -100,7 +100,7 @@ wire_model! {
         /// `pixKey`, undocumented by the provider.
         ///
         /// Example: `"subaccount@test.com"`.
-        optional pix_key: String = "pixKey";
+        optional pix_key: String = "pixKey", secret();
         /// `value`, undocumented by the provider.
         ///
         /// Example: `50`.
@@ -108,7 +108,7 @@ wire_model! {
         /// `description`, undocumented by the provider.
         ///
         /// Example: `"Monthly payment"`.
-        optional description: String = "description";
+        optional description: String = "description", secret();
         /// `success`, undocumented by the provider.
         ///
         /// Example: `"Sub-account withdrawal has been successfully debited,
@@ -127,7 +127,7 @@ wire_model! {
         /// `pixKey`, undocumented by the provider.
         ///
         /// Example: `"destination@test.com"`.
-        optional pix_key: String = "pixKey";
+        optional pix_key: String = "pixKey", secret();
         ..extra
     }
 
@@ -153,7 +153,7 @@ wire_model! {
         /// `description`, undocumented by the provider.
         ///
         /// Example: `"Payment received from customer"`.
-        optional description: String = "description";
+        optional description: String = "description", secret();
         /// `balance`, undocumented by the provider.
         ///
         /// Example: `1500`.
@@ -230,9 +230,9 @@ wire_model! {
     #[derive(Default)]
     struct ListSubaccountsResponseSubaccountsItem {
         /// `name`, undocumented by the provider.
-        optional name: String = "name";
+        optional name: String = "name", secret();
         /// `pixKey`, undocumented by the provider.
-        optional pix_key: String = "pixKey";
+        optional pix_key: String = "pixKey", secret();
         /// `balance`, undocumented by the provider.
         optional balance: i64 = "balance";
         /// `withdrawBlocked`, undocumented by the provider.
@@ -244,9 +244,9 @@ wire_model! {
     #[derive(Default)]
     struct SubAccount {
         /// Name of the sub account
-        optional name: String = "name";
+        optional name: String = "name", secret();
         /// The pix key for the sub account
-        optional pix_key: String = "pixKey";
+        optional pix_key: String = "pixKey", secret();
         /// Number in cents that represent the balance of the sub account
         optional balance: i64 = "balance";
         /// Whether withdrawals are blocked for this sub account due to an
@@ -259,9 +259,9 @@ wire_model! {
     #[derive(Default)]
     struct SubAccountPayload {
         /// The pix key for the sub account
-        optional pix_key: String = "pixKey";
+        optional pix_key: String = "pixKey", secret();
         /// Name of the sub account
-        optional name: String = "name";
+        optional name: String = "name", secret();
     }
     setters yes;
 
@@ -270,11 +270,11 @@ wire_model! {
         /// The value of the transfer in cents
         required value: i64 = "value";
         /// The transfer origin pix key
-        required from_pix_key: String = "fromPixKey";
+        required from_pix_key: String = "fromPixKey", secret();
         /// The transfer origin pix key type
         required from_pix_key_type: PaymentCreatePayloadPixKeyDestinationAliasType = "fromPixKeyType";
         /// The transfer destination pix key
-        required to_pix_key: String = "toPixKey";
+        required to_pix_key: String = "toPixKey", secret();
         /// The transfer destination pix key type
         required to_pix_key_type: PaymentCreatePayloadPixKeyDestinationAliasType = "toPixKeyType";
         /// Your correlation ID to keep track of this transfer
@@ -299,9 +299,9 @@ wire_model! {
     #[derive(Default)]
     struct SubAccountTransferResponsePayloadDestinationSubaccount {
         /// Name of the subaccount
-        optional name: String = "name";
+        optional name: String = "name", secret();
         /// The pix key for the subaccount
-        optional pix_key: String = "pixKey";
+        optional pix_key: String = "pixKey", secret();
         /// Number in cents that represent the balance of the subaccount
         optional balance: i64 = "balance";
         ..extra
@@ -311,9 +311,9 @@ wire_model! {
     #[derive(Default)]
     struct SubAccountTransferResponsePayloadOriginSubaccount {
         /// Name of the subaccount
-        optional name: String = "name";
+        optional name: String = "name", secret();
         /// The pix key for the subaccount
-        optional pix_key: String = "pixKey";
+        optional pix_key: String = "pixKey", secret();
         /// Number in cents that represent the balance of the subaccount
         optional balance: i64 = "balance";
         ..extra
@@ -338,9 +338,9 @@ wire_model! {
         /// The correlation ID of the transaction
         optional correlation_id: String = "correlationID";
         /// The pix key of the transaction
-        optional destination_alias: String = "destinationAlias";
+        optional destination_alias: String = "destinationAlias", secret();
         /// The comment of the transaction
-        optional comment: String = "comment";
+        optional comment: String = "comment", secret();
         ..extra
     }
 
@@ -356,7 +356,7 @@ wire_model! {
     #[derive(Default)]
     struct WithdrawFromSubaccountResponseWithdraw {
         /// `account`, undocumented by the provider.
-        optional account: Transaction2 = "account";
+        optional account: Transaction2 = "account", secret();
         ..extra
     }
 }

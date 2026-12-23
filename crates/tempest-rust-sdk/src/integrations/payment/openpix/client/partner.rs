@@ -32,6 +32,8 @@ impl OpenPixClient {
     /// companies. The application should give access to our API to this
     /// companies, so they can use it too.
     ///
+    /// Sent once, whatever the retry policy says.
+    ///
     /// # Errors
     ///
     /// See [`OpenPixClient`]. The document lists 400, 403.
@@ -39,7 +41,9 @@ impl OpenPixClient {
         &self,
         body: &CreatePartnerApplicationBody,
     ) -> Result<CreatePartnerApplicationResponse, PaymentClientError> {
-        let call: Call = Call::new(Method::POST, "/api/v1/partner/application", &[]).body(body);
+        let call: Call = Call::new(Method::POST, "/api/v1/partner/application", &[])
+            .body(body)
+            .once();
         self.api.send(call).await?.json()
     }
 
@@ -60,6 +64,8 @@ impl OpenPixClient {
     /// As a partner company, you can create a new pre registration referencing
     /// your company as a partner.
     ///
+    /// Sent once, whatever the retry policy says.
+    ///
     /// # Errors
     ///
     /// See [`OpenPixClient`]. The document lists 400, 403.
@@ -67,7 +73,9 @@ impl OpenPixClient {
         &self,
         body: &PreRegistrationPayloadObject,
     ) -> Result<PreRegistrationPayloadObject, PaymentClientError> {
-        let call: Call = Call::new(Method::POST, "/api/v1/partner/company", &[]).body(body);
+        let call: Call = Call::new(Method::POST, "/api/v1/partner/company", &[])
+            .body(body)
+            .once();
         self.api.send(call).await?.json()
     }
 

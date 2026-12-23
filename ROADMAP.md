@@ -242,8 +242,11 @@ routers), com `http`, `api` e `db`.
 O WebSocket do zap-api, `ZapStream` (D126), veio em seguida, com `http` +
 `websocket`.
 
-**Falta na 0.9:** OpenPix, Mercado Pago e os adapters de pagamento, pausados em
-22/12/2026 para priorizar os demais módulos.
+Os pagamentos ficaram para a versão 0.3.0 do crate. `integrations::payment::openpix`
+(D134), feature `openpix`: `OpenPixClient` com as 125 operações, gerado do Python,
+mais dinheiro, eventos e webhook.
+
+**Falta na 0.9:** Mercado Pago e os adapters de pagamento.
 
 **Em 22/12/2026:** os fakes de `testing` (D125) para apify, e-mail, geo, Google
 Maps, LinkedIn, push, storage, RevenueCat e zap, com `admin_login` e as

@@ -53,11 +53,15 @@ impl OpenPixClient {
     ///
     /// Creates a new Pix key
     ///
+    /// Sent once, whatever the retry policy says.
+    ///
     /// # Errors
     ///
     /// See [`OpenPixClient`]. The document lists 400, 401, 403.
     pub async fn create_pix_key(&self, body: &PixKeyCreate) -> Result<PixKey, PaymentClientError> {
-        let call: Call = Call::new(Method::POST, "/api/v1/pix-keys", &[]).body(body);
+        let call: Call = Call::new(Method::POST, "/api/v1/pix-keys", &[])
+            .body(body)
+            .once();
         self.api.send(call).await?.json()
     }
 

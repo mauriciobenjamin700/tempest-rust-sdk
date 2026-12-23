@@ -19,6 +19,8 @@ impl OpenPixClient {
     /// APPLICATION_SCOPES_REQUIRED feature enabled, the scopes field is
     /// required.
     ///
+    /// Sent once, whatever the retry policy says.
+    ///
     /// # Errors
     ///
     /// See [`OpenPixClient`]. The document lists 400, 403, 500.
@@ -26,7 +28,9 @@ impl OpenPixClient {
         &self,
         body: &ApplicationPayload,
     ) -> Result<CreateApplicationResponse, PaymentClientError> {
-        let call: Call = Call::new(Method::POST, "/api/v1/application", &[]).body(body);
+        let call: Call = Call::new(Method::POST, "/api/v1/application", &[])
+            .body(body)
+            .once();
         self.api.send(call).await?.json()
     }
 

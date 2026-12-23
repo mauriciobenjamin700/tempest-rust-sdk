@@ -11,7 +11,7 @@ wire_model! {
     #[derive(Default)]
     struct CreateCustomerResponse {
         /// `customer`, undocumented by the provider.
-        optional customer: Customer = "customer";
+        optional customer: Customer = "customer", secret();
         ..extra
     }
 
@@ -19,15 +19,15 @@ wire_model! {
     #[derive(Default)]
     struct CustomerPatchPayload {
         /// `name`, undocumented by the provider.
-        optional name: String = "name";
+        optional name: String = "name", secret();
         /// `email`, undocumented by the provider.
-        optional email: String = "email";
+        optional email: String = "email", secret();
         /// `phone`, undocumented by the provider.
-        optional phone: String = "phone";
+        optional phone: String = "phone", secret();
         /// `taxID`, undocumented by the provider.
-        optional tax_id: String = "taxID";
+        optional tax_id: String = "taxID", secret();
         /// `address`, undocumented by the provider.
-        optional address: CustomerPatchPayloadAddress = "address";
+        optional address: CustomerPatchPayloadAddress = "address", secret();
     }
     setters yes;
 
@@ -35,19 +35,19 @@ wire_model! {
     #[derive(Default)]
     struct CustomerPatchPayloadAddress {
         /// `zipcode`, undocumented by the provider.
-        optional zipcode: String = "zipcode";
+        optional zipcode: String = "zipcode", secret();
         /// `street`, undocumented by the provider.
-        optional street: String = "street";
+        optional street: String = "street", secret();
         /// `number`, undocumented by the provider.
-        optional number: String = "number";
+        optional number: String = "number", secret();
         /// `neighborhood`, undocumented by the provider.
-        optional neighborhood: String = "neighborhood";
+        optional neighborhood: String = "neighborhood", secret();
         /// `city`, undocumented by the provider.
-        optional city: String = "city";
+        optional city: String = "city", secret();
         /// `state`, undocumented by the provider.
-        optional state: String = "state";
+        optional state: String = "state", secret();
         /// `complement`, undocumented by the provider.
-        optional complement: String = "complement";
+        optional complement: String = "complement", secret();
         /// `country`, undocumented by the provider.
         optional country: String = "country";
     }
@@ -57,7 +57,7 @@ wire_model! {
     #[derive(Default)]
     struct GetCustomerResponse {
         /// `customer`, undocumented by the provider.
-        optional customer: Customer = "customer";
+        optional customer: Customer = "customer", secret();
         ..extra
     }
 
@@ -111,7 +111,7 @@ wire_model! {
     #[derive(Default)]
     struct UpdateCustomerResponse {
         /// `customer`, undocumented by the provider.
-        optional customer: Customer = "customer";
+        optional customer: Customer = "customer", secret();
         ..extra
     }
 }

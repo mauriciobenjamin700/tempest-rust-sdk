@@ -193,7 +193,7 @@ wire_model! {
         ///
         /// \* **KYC_VALIDATION_COMPLETED** - KYC validation completed \*
         /// **KYC_VALIDATION_FAILED** - KYC validation failed
-        optional name: WebhookEventEnum = "name";
+        optional name: WebhookEventEnum = "name", secret();
         ..extra
     }
 
@@ -220,7 +220,7 @@ wire_model! {
         /// rotações.
         optional key_identifier: String = "key_identifier";
         /// A chave pública em PEM (SPKI).
-        optional key: String = "key";
+        optional key: String = "key", secret();
         /// `true` na chave que está assinando os webhooks agora. Durante uma
         /// rotação mais de uma chave é válida, mas apenas uma é a atual.
         optional is_current: bool = "is_current";
@@ -271,7 +271,7 @@ wire_model! {
         /// `id`, undocumented by the provider.
         optional id: String = "id";
         /// `name`, undocumented by the provider.
-        optional name: String = "name";
+        optional name: String = "name", secret();
         /// Available events to register a webhook to listen to. If no one
         /// selected anyone the default event will be
         /// OPENPIX:TRANSACTION_RECEIVED.
@@ -339,7 +339,7 @@ wire_model! {
         /// **KYC_VALIDATION_FAILED** - KYC validation failed
         optional event: WebhookEventEnum = "event";
         /// `url`, undocumented by the provider.
-        optional url: String = "url";
+        optional url: String = "url", secret();
         /// `authorization`, undocumented by the provider.
         optional authorization: String = "authorization", secret();
         /// `isActive`, undocumented by the provider.
@@ -355,7 +355,7 @@ wire_model! {
     #[derive(Default)]
     struct WebhookPayload {
         /// `name`, undocumented by the provider.
-        optional name: String = "name";
+        optional name: String = "name", secret();
         /// Available events to register a webhook to listen to. If no one
         /// selected anyone the default event will be
         /// OPENPIX:TRANSACTION_RECEIVED.
@@ -423,7 +423,7 @@ wire_model! {
         /// **KYC_VALIDATION_FAILED** - KYC validation failed
         optional event: WebhookEventEnum = "event";
         /// `url`, undocumented by the provider.
-        optional url: String = "url";
+        optional url: String = "url", secret();
         /// `authorization`, undocumented by the provider.
         optional authorization: String = "authorization", secret();
         /// `isActive`, undocumented by the provider.

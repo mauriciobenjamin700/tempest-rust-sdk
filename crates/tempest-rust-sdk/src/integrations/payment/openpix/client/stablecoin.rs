@@ -7,7 +7,7 @@ use reqwest::Method;
 
 use super::OpenPixClient;
 use crate::integrations::payment::PaymentClientError;
-use crate::integrations::payment::api::{Call, call_params};
+use crate::integrations::payment::api::{Call, Key, call_params};
 use crate::integrations::payment::openpix::schemas::{
     ApproveStablecoinDepositBody, ApproveStablecoinDepositResponse, CreateStablecoinPayoutBody,
     CreateStablecoinPayoutResponse, GetStablecoinQuoteResponse,
@@ -45,6 +45,8 @@ impl OpenPixClient {
     ///
     /// Idempotency is supported via `correlationId`.
     ///
+    /// Sent again after a failure only when `correlationId` is there.
+    ///
     /// # Errors
     ///
     /// See [`OpenPixClient`]. The document lists 400, 401.
@@ -52,7 +54,9 @@ impl OpenPixClient {
         &self,
         body: &StablecoinDepositRequest,
     ) -> Result<StablecoinDepositResponse, PaymentClientError> {
-        let call: Call = Call::new(Method::POST, "/api/v1/stablecoin/deposit", &[]).body(body);
+        let call: Call = Call::new(Method::POST, "/api/v1/stablecoin/deposit", &[])
+            .body(body)
+            .once_without(&Key::Body("correlationId"));
         self.api.send(call).await?.json()
     }
 
@@ -69,6 +73,8 @@ impl OpenPixClient {
     ///
     /// Requires the `STABLECOIN_DEPOSIT_CREATE` scope.
     ///
+    /// Sent once, whatever the retry policy says.
+    ///
     /// # Errors
     ///
     /// See [`OpenPixClient`]. The document lists 400, 401.
@@ -76,8 +82,9 @@ impl OpenPixClient {
         &self,
         body: &ApproveStablecoinDepositBody,
     ) -> Result<ApproveStablecoinDepositResponse, PaymentClientError> {
-        let call: Call =
-            Call::new(Method::POST, "/api/v1/stablecoin/deposit/approve", &[]).body(body);
+        let call: Call = Call::new(Method::POST, "/api/v1/stablecoin/deposit/approve", &[])
+            .body(body)
+            .once();
         self.api.send(call).await?.json()
     }
 
@@ -124,6 +131,8 @@ impl OpenPixClient {
     ///
     /// Requires the `STABLECOIN_PAYOUT_CREATE` scope.
     ///
+    /// Sent again after a failure only when `correlationId` is there.
+    ///
     /// # Errors
     ///
     /// See [`OpenPixClient`]. The document lists 400, 401.
@@ -131,7 +140,9 @@ impl OpenPixClient {
         &self,
         body: &CreateStablecoinPayoutBody,
     ) -> Result<CreateStablecoinPayoutResponse, PaymentClientError> {
-        let call: Call = Call::new(Method::POST, "/api/v1/stablecoin/payout", &[]).body(body);
+        let call: Call = Call::new(Method::POST, "/api/v1/stablecoin/payout", &[])
+            .body(body)
+            .once_without(&Key::Body("correlationId"));
         self.api.send(call).await?.json()
     }
 

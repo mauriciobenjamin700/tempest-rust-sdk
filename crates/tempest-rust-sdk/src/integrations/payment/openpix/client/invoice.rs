@@ -49,6 +49,8 @@ impl OpenPixClient {
 
     /// Create a new invoice.
     ///
+    /// Sent once, whatever the retry policy says.
+    ///
     /// # Errors
     ///
     /// See [`OpenPixClient`]. The document lists 400, 401, 403.
@@ -56,7 +58,9 @@ impl OpenPixClient {
         &self,
         body: &Value,
     ) -> Result<CreateInvoiceResponse, PaymentClientError> {
-        let call: Call = Call::new(Method::POST, "/api/v1/invoice", &[]).body(body);
+        let call: Call = Call::new(Method::POST, "/api/v1/invoice", &[])
+            .body(body)
+            .once();
         self.api.send(call).await?.json()
     }
 
@@ -148,13 +152,15 @@ impl OpenPixClient {
     /// integration becomes CONFIGURED and active, which unblocks real invoice
     /// issuance. A configured integration can no longer issue test invoices.
     ///
+    /// Sent once, whatever the retry policy says.
+    ///
     /// # Errors
     ///
     /// See [`OpenPixClient`]. The document lists 400, 404.
     pub async fn test_invoice_integration(
         &self,
     ) -> Result<TestInvoiceIntegrationResponse, PaymentClientError> {
-        let call: Call = Call::new(Method::POST, "/api/v1/invoice/integration/test", &[]);
+        let call: Call = Call::new(Method::POST, "/api/v1/invoice/integration/test", &[]).once();
         self.api.send(call).await?.json()
     }
 

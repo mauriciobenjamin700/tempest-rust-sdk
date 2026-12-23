@@ -83,7 +83,7 @@ wire_model! {
         /// deadline, fines and interests
         optional r#type: ChargeType = "type";
         /// Comment to be added in infoPagador
-        optional comment: String = "comment";
+        optional comment: String = "comment", secret();
         /// Expires the charge in seconds (minimum is 5 minutes)
         optional expires_in: i64 = "expiresIn";
         /// Expiration date of the charge. Only in ISO 8601 format.
@@ -94,7 +94,7 @@ wire_model! {
         /// Customer field is not required. However, if you decide to send it,
         /// you must send at least one of the following combinations, name +
         /// taxID or name + email or name + phone.
-        optional customer: CustomerPayload = "customer";
+        optional customer: CustomerPayload = "customer", secret();
         /// true to ensure that the payer taxID must be the same as the customer
         /// taxID.
         optional ensure_same_tax_id: bool = "ensureSameTaxID";
@@ -148,13 +148,13 @@ wire_model! {
         /// the nearest cent.
         optional discount_settings: ChargePayloadDiscountSettings = "discountSettings";
         /// Additional info of the charge
-        optional additional_info: Vec<ChargePayloadAdditionalInfoItem> = "additionalInfo";
+        optional additional_info: Vec<ChargePayloadAdditionalInfoItem> = "additionalInfo", secret();
         /// true to enable cashback and false to disable.
         optional enable_cashback_percentage: bool = "enableCashbackPercentage";
         /// true to enable fidelity cashback and false to disable.
         optional enable_cashback_exclusive_percentage: bool = "enableCashbackExclusivePercentage";
         /// Pix key of the subaccount to receive the charge
-        optional subaccount: String = "subaccount";
+        optional subaccount: String = "subaccount", secret();
         /// This is the array that will configure how will be splitted the value
         /// of the charge
         optional splits: Vec<ChargePayloadSplitsItem> = "splits", rule(Rule::at_least(1));
@@ -166,7 +166,7 @@ wire_model! {
     #[derive(Default)]
     struct ChargePayloadAdditionalInfoItem {
         /// key of object
-        optional key: String = "key";
+        optional key: String = "key", secret();
         /// value of object
         optional value: String = "value";
     }
@@ -242,7 +242,7 @@ wire_model! {
         /// how much value of that charge will be splitted
         required value: i64 = "value";
         /// the pixKey of the company bank account that will receive this split
-        required pix_key: String = "pixKey";
+        required pix_key: String = "pixKey", secret();
         /// The type of the split. Each of these ones will be processed in
         /// specific way. [See
         /// here](https://developers.openpix.com.br/docs/splits/split-introduction)
@@ -266,7 +266,7 @@ wire_model! {
         /// Time of this refund
         optional time: String = "time";
         /// Comment of this refund
-        optional comment: String = "comment";
+        optional comment: String = "comment", secret();
         /// Unique refund ID for this refund. The specification declares this
         /// field on `Refund` (a Pix transaction refund) but not on
         /// `ChargeRefund`, while the API returns it on both.
@@ -281,7 +281,7 @@ wire_model! {
         /// Value in cents for this refund
         optional value: i64 = "value";
         /// Comment for this refund. Maximum length of 140 characters.
-        optional comment: String = "comment", rule(Rule::at_most(140));
+        optional comment: String = "comment", rule(Rule::at_most(140)), secret();
     }
     new(correlation_id: String) default(value, comment);
     setters yes;
@@ -294,7 +294,7 @@ wire_model! {
         /// `correlationID`, undocumented by the provider.
         optional correlation_id: String = "correlationID";
         /// `brCode`, undocumented by the provider.
-        optional br_code: String = "brCode";
+        optional br_code: String = "brCode", secret();
         ..extra
     }
 
@@ -318,7 +318,7 @@ wire_model! {
         /// Base64 encoded PNG image with data URL format
         ///
         /// Example: `"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAA..."`.
-        optional image_base64: String = "imageBase64";
+        optional image_base64: String = "imageBase64", secret();
         ..extra
     }
 

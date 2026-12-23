@@ -99,9 +99,9 @@ wire_model! {
         /// Example: `"COMPLETED"`.
         optional status: String = "status";
         /// `boletoBarcode`, undocumented by the provider.
-        optional boleto_barcode: String = "boletoBarcode";
+        optional boleto_barcode: String = "boletoBarcode", secret();
         /// `boletoDigitable`, undocumented by the provider.
-        optional boleto_digitable: String = "boletoDigitable";
+        optional boleto_digitable: String = "boletoDigitable", secret();
         ..extra
     }
 
@@ -138,7 +138,7 @@ wire_model! {
         /// The boleto barcode. Must have 44, 47 or 48 digits.
         ///
         /// Example: `"34195148200000003001095517077320772982609000"`.
-        required barcode: String = "barcode";
+        required barcode: String = "barcode", secret();
     }
     new(barcode: String) default();
 
@@ -155,9 +155,9 @@ wire_model! {
         /// Normalized boleto barcode.
         ///
         /// Example: `"34195148200000003001095517077320772982609000"`.
-        required barcode: String = "barcode";
+        required barcode: String = "barcode", secret();
         /// Digitable line, when the provider returns it.
-        optional digitable: String = "digitable";
+        optional digitable: String = "digitable", secret();
         /// Due date (ISO 8601), when available.
         ///
         /// Example: `"2026-06-27T02:59:59.999Z"`.
@@ -179,11 +179,11 @@ wire_model! {
         /// `name`, undocumented by the provider.
         ///
         /// Example: `"WOOVI"`.
-        optional name: String = "name";
+        optional name: String = "name", secret();
         /// `taxID`, undocumented by the provider.
         ///
         /// Example: `"44720743000101"`.
-        optional tax_id: String = "taxID";
+        optional tax_id: String = "taxID", secret();
         ..extra
     }
 
@@ -197,7 +197,7 @@ wire_model! {
         /// `name`, undocumented by the provider.
         ///
         /// Example: `"ITAU UNIBANCO S/A"`.
-        optional name: String = "name";
+        optional name: String = "name", secret();
         ..extra
     }
 

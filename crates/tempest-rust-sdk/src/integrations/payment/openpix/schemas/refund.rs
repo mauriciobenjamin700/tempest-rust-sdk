@@ -95,7 +95,7 @@ wire_model! {
         /// Time of this refund
         optional time: String = "time";
         /// Comment of this refund
-        optional comment: String = "comment";
+        optional comment: String = "comment", secret();
         ..extra
     }
 
@@ -109,7 +109,7 @@ wire_model! {
         /// Your correlation ID, unique identifier refund
         optional correlation_id: String = "correlationID";
         /// Comment of this refund. Maximum length of 140 characters.
-        optional comment: String = "comment", rule(Rule::at_most(140));
+        optional comment: String = "comment", rule(Rule::at_most(140)), secret();
     }
     setters yes;
 }

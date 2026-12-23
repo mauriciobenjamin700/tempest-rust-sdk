@@ -74,7 +74,7 @@ wire_model! {
     #[derive(Default)]
     struct CreateKycOnboardingResponse {
         /// `linkOnboarding`, undocumented by the provider.
-        optional link_onboarding: String = "linkOnboarding";
+        optional link_onboarding: String = "linkOnboarding", secret();
         /// URL para redirecionamento pos-onboarding (echo do valor enviado na
         /// criacao do link).
         ///
@@ -95,13 +95,13 @@ wire_model! {
         /// `officialName`, undocumented by the provider.
         ///
         /// Example: `"RAZAO_SOCIAL_DA_EMPRESA"`.
-        optional official_name: String = "officialName";
+        optional official_name: String = "officialName", secret();
         /// `tradeName`, undocumented by the provider.
         ///
         /// Example: `"NOME_FANTASIA_DA_EMPRESA"`.
-        optional trade_name: String = "tradeName";
+        optional trade_name: String = "tradeName", secret();
         /// `taxID`, undocumented by the provider.
-        optional tax_id: KycOnboardingAccountRegisterTaxId = "taxID";
+        optional tax_id: KycOnboardingAccountRegisterTaxId = "taxID", secret();
         /// `correlationID`, undocumented by the provider.
         ///
         /// Example: `"my-unique-id"`.
@@ -117,9 +117,9 @@ wire_model! {
         /// `name`, undocumented by the provider.
         ///
         /// Example: `"NOME_DO_SOCIO"`.
-        optional name: String = "name";
+        optional name: String = "name", secret();
         /// `taxID`, undocumented by the provider.
-        optional tax_id: KycOnboardingAccountRegisterRepresentativesItemTaxId = "taxID";
+        optional tax_id: KycOnboardingAccountRegisterRepresentativesItemTaxId = "taxID", secret();
         ..extra
     }
 
@@ -130,7 +130,7 @@ wire_model! {
         /// `taxID`, undocumented by the provider.
         ///
         /// Example: `"XXXXXXXXXXX"`.
-        optional tax_id: String = "taxID";
+        optional tax_id: String = "taxID", secret();
         /// `type`, undocumented by the provider.
         ///
         /// Example: `"BR:CPF"`.
@@ -144,7 +144,7 @@ wire_model! {
         /// `taxID`, undocumented by the provider.
         ///
         /// Example: `"XXXXXXXXXXXXXX"`.
-        optional tax_id: String = "taxID";
+        optional tax_id: String = "taxID", secret();
         /// `type`, undocumented by the provider.
         ///
         /// Example: `"BR:CNPJ"`.
@@ -155,9 +155,9 @@ wire_model! {
     /// Schema generated for KycOnboardingRepresentative.
     struct KycOnboardingRepresentative {
         /// CPF do representante (com ou sem mascara)
-        required tax_id: String = "taxID";
+        required tax_id: String = "taxID", secret();
         /// Nome do representante
-        optional name: String = "name";
+        optional name: String = "name", secret();
     }
     new(tax_id: String) default(name);
     setters yes;
@@ -165,7 +165,7 @@ wire_model! {
     /// Schema generated for KycOnboardingRequest.
     struct KycOnboardingRequest {
         /// CNPJ da empresa do merchant (com ou sem mascara)
-        required tax_id: String = "taxID";
+        required tax_id: String = "taxID", secret();
         /// Identificador unico para idempotencia. Se nao informado, o CNPJ sera
         /// usado.
         optional correlation_id: String = "correlationID";
@@ -191,7 +191,7 @@ wire_model! {
         /// Digits only, as screened.
         ///
         /// Example: `"02916265000160"`.
-        optional tax_id: String = "taxId";
+        optional tax_id: String = "taxId", secret();
         /// `PROCESSING` — accepted and queued; `COMPLETED` — screened, `result`
         /// is filled; `FAILED` — every upstream source was unavailable, so no
         /// verdict was reached (the validation is still billed, and a retry
@@ -231,7 +231,7 @@ wire_model! {
         /// validation.
         ///
         /// Example: `"02.916.265/0001-60"`.
-        required tax_id: String = "taxId";
+        required tax_id: String = "taxId", secret();
         /// Your own identifier for this validation. It is the idempotency key:
         /// sending the same `correlationID` again returns the original
         /// validation with `200` and is **not** billed a second time. It is

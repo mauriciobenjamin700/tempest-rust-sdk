@@ -21,9 +21,9 @@ wire_model! {
         optional value: i64 = "value";
         /// the pix key of the account the value of the transfer will come out
         /// from
-        optional from_pix_key: String = "fromPixKey";
+        optional from_pix_key: String = "fromPixKey", secret();
         /// the pix key of the account the value of the transfer will go to
-        optional to_pix_key: String = "toPixKey";
+        optional to_pix_key: String = "toPixKey", secret();
         /// your correlation ID to keep track of this transfer
         optional correlation_id: String = "correlationID";
     }
