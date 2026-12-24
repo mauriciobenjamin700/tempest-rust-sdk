@@ -1,6 +1,6 @@
 [package]
 name = "tempest-rust-sdk"
-description = "Shared axum + SeaORM building blocks: a Rust port of the conventions in tempest-fastapi-sdk."
+description = "Building blocks for web APIs in Rust with axum and SeaORM: validation, error envelope, repositories, pagination, login, cache, queues and payments."
 readme = "../../README.md"
 exclude = ["/tests/"]
 keywords = ["axum", "sea-orm", "sdk", "repository", "pagination"]
@@ -117,7 +117,7 @@ required-features = ["cli"]
 axum = { version = "0.8.9", default-features = false, features = ["json"] }
 tokio = { version = "1.54.1", features = ["macros", "rt", "rt-multi-thread", "io-util", "net", "process", "time", "test-util"] }
 tower = { version = "0.5.3", default-features = false, features = ["util"] }
-sea-orm = { version = "2.0.4", default-features = false, features = ["macros", "with-chrono", "with-json", "with-uuid", "sqlx-sqlite", "runtime-tokio"] }
+sea-orm = { version = "2.0.4", default-features = false, features = ["macros", "schema-sync", "with-chrono", "with-json", "with-uuid", "sqlx-sqlite", "runtime-tokio"] }
 utoipa = { version = "6.0.0", features = ["macros", "preserve_order"] }
 mail-parser = "0.11.9"
 opentelemetry_sdk = { version = "0.33.1", default-features = false, features = ["trace", "testing"] }

@@ -64,6 +64,10 @@ ou não determinístico, que nenhum teste Rust nota.
 - **Página nova do site** entra no `nav` do `mkdocs.yml` (PT + `nav_translations`)
   e no módulo `docs_examples` do `lib.rs`. É ele que compila e roda os blocos
   Rust da página como doctest.
+  As linhas `# ` que o rustdoc esconde somem também do site
+  (`scripts/mkdocs_hooks.py`). Página sem bloco Rust e com aba (`===`), como a
+  `install-rust.md`, fica fora do `docs_examples`: o rustdoc lê o texto
+  indentado da aba como código.
 
 Publicar é `make publish` (`DRY_RUN=1` empacota e compila sem enviar): exige
 árvore limpa em `origin/main`, entrada `## [X.Y.Z] — data` no `CHANGELOG.md`,
