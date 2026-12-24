@@ -8,7 +8,7 @@ verifies the password Python stored and accepts the token it issued.
 
 ```toml
 [dependencies]
-tempest-rust-sdk = { version = "0.0.0", features = ["auth"] }
+tempest-rust-sdk = { version = "0.3", features = ["auth"] }
 ```
 
 ## Password hashing

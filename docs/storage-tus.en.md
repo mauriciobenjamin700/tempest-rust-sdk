@@ -10,7 +10,7 @@ builds the server side with `make_tus_router`, the port of
 
 ```toml
 [dependencies]
-tempest-rust-sdk = { version = "0.0.0", features = ["storage"] }
+tempest-rust-sdk = { version = "0.3", features = ["storage"] }
 ```
 
 The router and `LocalTusStore` come with the `storage` feature. `S3TusStore`

@@ -9,7 +9,7 @@ the cipher, the JWT and the headers are compared byte for byte with
 
 ```toml
 [dependencies]
-tempest-rust-sdk = { version = "0.0.0", features = ["webpush"] }
+tempest-rust-sdk = { version = "0.3", features = ["webpush"] }
 ```
 
 The `webpush` feature turns on `api`, `db`, `http` and `settings`. The

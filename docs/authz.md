@@ -20,7 +20,7 @@ compilado, como o `authz` do Python) e os guards (só `auth`):
 
 ```toml
 [dependencies]
-tempest-rust-sdk = { version = "0.0.0", features = ["api", "auth"] }
+tempest-rust-sdk = { version = "0.3", features = ["api", "auth"] }
 ```
 
 ## O usuário do token

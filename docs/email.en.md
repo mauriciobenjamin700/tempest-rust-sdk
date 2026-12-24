@@ -6,7 +6,7 @@ the same message to many addresses with `send_many`. It is the port of
 
 ```toml
 [dependencies]
-tempest-rust-sdk = { version = "0.0.0", features = ["email", "settings"] }
+tempest-rust-sdk = { version = "0.3", features = ["email", "settings"] }
 ```
 
 The `email` feature is Python's `[email]` extra. The exceptions

@@ -9,7 +9,7 @@ do `tempest_fastapi_sdk.queue`.
 
 ```toml
 [dependencies]
-tempest-rust-sdk = { version = "0.0.0", features = ["queue"] }
+tempest-rust-sdk = { version = "0.3", features = ["queue"] }
 ```
 
 A feature `queue` é o extra `[queue]` do Python. O `RedisDedupStore` pede

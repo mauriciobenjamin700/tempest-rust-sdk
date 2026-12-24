@@ -9,7 +9,7 @@ throttle de tentativas. É o porte do `tempest_fastapi_sdk.cache` e dos stores
 
 ```toml
 [dependencies]
-tempest-rust-sdk = { version = "0.0.0", features = ["cache", "api"] }
+tempest-rust-sdk = { version = "0.3", features = ["cache", "api"] }
 ```
 
 A feature `cache` é o extra `[cache]` do Python. Os stores do HTTP

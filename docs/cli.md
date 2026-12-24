@@ -6,7 +6,7 @@ mexe nos usuários. Tudo atrás da feature `cli`.
 
 ```toml
 [dependencies]
-tempest-rust-sdk = { version = "0.0.0", features = ["cli"] }
+tempest-rust-sdk = { version = "0.3", features = ["cli"] }
 ```
 
 São **dois binários** com o mesmo código:

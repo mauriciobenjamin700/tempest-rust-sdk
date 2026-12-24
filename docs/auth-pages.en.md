@@ -11,7 +11,7 @@ one, byte for byte: the templates are the same files, rendered by
 
 ```toml
 [dependencies]
-tempest-rust-sdk = { version = "0.0.0", features = ["sessions", "email", "sqlite"] }
+tempest-rust-sdk = { version = "0.3", features = ["sessions", "email", "sqlite"] }
 ```
 
 ## The routes

@@ -9,7 +9,7 @@ repouso com AES-256-GCM. É o porte do `LocalObjectStorageClient`, do
 
 ```toml
 [dependencies]
-tempest-rust-sdk = { version = "0.0.0", features = ["storage"] }
+tempest-rust-sdk = { version = "0.3", features = ["storage"] }
 ```
 
 `storage-encryption` (o nome do extra Python) é um alias de `storage`: a

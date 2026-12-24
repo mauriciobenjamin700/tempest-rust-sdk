@@ -6,7 +6,7 @@ single-use secret sent by e-mail for a password reset or an activation).
 
 ```toml
 [dependencies]
-tempest-rust-sdk = { version = "0.0.0", features = ["mfa"] }
+tempest-rust-sdk = { version = "0.3", features = ["mfa"] }
 ```
 
 The `mfa` feature is Python's `[mfa]` extra and turns `auth` on too. Opaque

@@ -10,7 +10,7 @@ byte for byte with Python.
 
 ```toml
 [dependencies]
-tempest-rust-sdk = { version = "0.0.0", features = ["rooms"] }
+tempest-rust-sdk = { version = "0.3", features = ["rooms"] }
 ```
 
 ## The policy and the registry

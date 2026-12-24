@@ -8,7 +8,7 @@ expire. It is the port of `tempest_fastapi_sdk.sessions`.
 
 ```toml
 [dependencies]
-tempest-rust-sdk = { version = "0.0.0", features = ["sessions"] }
+tempest-rust-sdk = { version = "0.3", features = ["sessions"] }
 ```
 
 The feature turns on `api`, `auth`, `cache` and `settings`: the router uses

@@ -20,7 +20,7 @@ Everything needs the `auth` and `api` features, except `PermissionRegistry`
 
 ```toml
 [dependencies]
-tempest-rust-sdk = { version = "0.0.0", features = ["api", "auth"] }
+tempest-rust-sdk = { version = "0.3", features = ["api", "auth"] }
 ```
 
 ## The user of the token

@@ -1,18 +1,53 @@
 # First service
 
-This tutorial builds, from scratch, a products service with the same design
-as a `tempest-fastapi-sdk` service: router → controller → service →
-repository, with input validation, the error envelope, request id, CORS,
-health and a test that runs the whole app. Every block below compiles and
-runs as a documentation test.
+This tutorial builds, from scratch, a shop's API: it registers a product in a
+SQLite database, returns it by id and refuses invalid data. The code is split
+into layers, each with one job:
 
-## Dependencies
+| Layer | What it does |
+| --- | --- |
+| route | receives the HTTP request and returns the response |
+| controller | what the route calls; connects the route to the service |
+| service | the business rule |
+| repository | reads and writes the database; ships ready in the SDK |
+
+It is the same design as a `tempest-fastapi-sdk` service, for whoever comes
+from it.
+
+!!! tip "Never created a Rust project?"
+    Start with [Install Rust](install-rust.md) and
+    [Your first API](first-project.md).
+
+## Create the project
+
+```bash
+cargo new loja
+cd loja
+cargo add tempest-rust-sdk --features api,sqlite
+cargo add axum
+cargo add sea-orm --features macros,schema-sync
+cargo add serde --features derive
+cargo add uuid --features serde,v4
+cargo add tokio --features macros,rt-multi-thread
+```
+
+The tutorial ends by testing the API, and the test has three dependencies of
+its own:
+
+```bash
+cargo add --dev tempest-rust-sdk --features api,sqlite,testing
+cargo add --dev serde_json
+cargo add --dev tower --features util
+```
+
+`Cargo.toml` ends up like this, with the exact version number in place of
+`"0.3"`:
 
 ```toml
 [dependencies]
 tempest-rust-sdk = { version = "0.3", features = ["api", "sqlite"] }
 axum = "0.8"
-sea-orm = { version = "2", features = ["macros"] }
+sea-orm = { version = "2", features = ["macros", "schema-sync"] }
 serde = { version = "1", features = ["derive"] }
 uuid = { version = "1", features = ["serde", "v4"] }
 tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
@@ -22,6 +57,10 @@ tempest-rust-sdk = { version = "0.3", features = ["api", "sqlite", "testing"] }
 serde_json = "1"
 tower = { version = "0.5", features = ["util"] }
 ```
+
+Replace the contents of `src/main.rs` with the blocks below, one after the
+other, in the order they appear. At the end you have the whole file. Every
+block also compiles and runs as a test of this documentation.
 
 ## The model
 
@@ -473,6 +512,11 @@ pub async fn serve() -> std::io::Result<()> {
     );
     manager.connect().await.map_err(std::io::Error::other)?;
     let db: DatabaseConnection = manager.connection().map_err(std::io::Error::other)?;
+    db.get_schema_builder()
+        .register(product::Entity)
+        .sync(&db)
+        .await
+        .map_err(std::io::Error::other)?;
     run_server(build_app(db), &ServerOptions::default()).await
 }
 ```
@@ -482,11 +526,106 @@ pub async fn serve() -> std::io::Result<()> {
     checks a connection out and returns it. Nothing is committed for you: a
     write that must be atomic uses `BaseRepository::transaction`.
 
+`sync` creates in the database the registered tables that do not exist yet,
+from the model. Without it the first `POST` answers `500`, because the
+`product` table does not exist.
+
+## Run the service
+
+What is missing is the function the program runs. `configure_logging` makes
+the service's warnings and errors show up in the terminal, as JSON:
+
+```rust
+# mod service {
+# async fn serve() -> std::io::Result<()> {
+#     Ok(())
+# }
+use tempest_rust_sdk::core::{LoggingOptions, configure_logging};
+
+#[tokio::main]
+async fn main() -> std::io::Result<()> {
+    configure_logging(LoggingOptions { file_output: false, ..Default::default() })
+        .map_err(std::io::Error::other)?;
+    serve().await
+}
+# }
+```
+
+```bash
+cargo run
+```
+
+```json
+{"timestamp": "2026-12-24T14:33:04.400727Z", "level": "INFO", "logger": "tempest_rust_sdk::api::server", "message": "Serving on http://127.0.0.1:8000"}
+```
+
+In another terminal, register a product:
+
+```bash
+curl -i http://127.0.0.1:8000/api/products \
+  -H 'content-type: application/json' \
+  -d '{"sku": "P-1", "name": "Caneta", "price": 5}'
+```
+
+```text
+HTTP/1.1 201 Created
+content-type: application/json
+x-request-id: be10ff97-5e2b-44ee-9496-66d563665471
+vary: Origin
+content-length: 83
+date: Thu, 24 Dec 2026 14:33:09 GMT
+
+{"id":"eaa47a39-0f08-450d-8062-143b6c52bdf9","sku":"P-1","name":"Caneta","price":5}
+```
+
+The SDK generates the `id`, so yours will be another one. Use it to read the
+product:
+
+```bash
+curl http://127.0.0.1:8000/api/products/eaa47a39-0f08-450d-8062-143b6c52bdf9
+```
+
+Repeat the same request. The `sku` is unique, and the answer is a `409`:
+
+```json
+{"detail":"Conflict creating ProductModel","code":"CONFLICT","details":{}}
+```
+
+And invalid data comes back as `422` with every problem at once:
+
+```bash
+curl http://127.0.0.1:8000/api/products \
+  -H 'content-type: application/json' \
+  -d '{"sku": "", "price": -1}'
+```
+
+```json
+{"detail":[{"type":"string_too_short","loc":["body","sku"],"msg":"String should have at least 1 character","input":"","ctx":{"min_length":1}},{"type":"missing","loc":["body","name"],"msg":"Field required","input":{"sku":"","price":-1}},{"type":"greater_than_equal","loc":["body","price"],"msg":"Input should be greater than or equal to 0","input":-1,"ctx":{"ge":0}}]}
+```
+
+The products live in the `app.db` file, in the project folder. Stop the server
+with Ctrl+C, start it again, and they are still there. Add `app.db` to
+`.gitignore`.
+
 ## The test
 
 `make_test_database` opens an in-memory SQLite private to the test and
 creates the tables. The whole app runs without a server, through `tower`'s
-`oneshot`:
+`oneshot`.
+
+At the end of `src/main.rs`, open a test module:
+
+```text
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    // the block below, with #[tokio::test] on the line
+    // above `async fn products_flow()`
+}
+```
+
+And, inside it, the test:
 
 ```rust
 # mod product {
@@ -626,6 +765,11 @@ creates the tables. The whole app runs without a server, through `tower`'s
 #     );
 #     manager.connect().await.map_err(std::io::Error::other)?;
 #     let db: DatabaseConnection = manager.connection().map_err(std::io::Error::other)?;
+#     db.get_schema_builder()
+#         .register(product::Entity)
+#         .sync(&db)
+#         .await
+#         .map_err(std::io::Error::other)?;
 #     run_server(build_app(db), &ServerOptions::default()).await
 # }
 use axum::body::{Body, to_bytes};
@@ -652,37 +796,50 @@ async fn call(app: &Router, method: &str, uri: &str, body: Value) -> (StatusCode
     (status, serde_json::from_slice(&bytes).unwrap_or(Value::Null))
 }
 
-# tokio::runtime::Runtime::new().unwrap().block_on(async {
-let database = make_test_database(&TestDatabaseOptions::default(), |schema| {
-    schema.register(product::Entity)
-})
-.await
-.unwrap();
-let app: Router = build_app(database.connection().unwrap());
+async fn products_flow() {
+    let database = make_test_database(&TestDatabaseOptions::default(), |schema| {
+        schema.register(product::Entity)
+    })
+    .await
+    .unwrap();
+    let app: Router = build_app(database.connection().unwrap());
 
-let pen: Value = json!({"sku": "P-1", "name": "Caneta", "price": 5});
-let (status, created) = call(&app, "POST", "/api/products", pen.clone()).await;
-assert_eq!(status, StatusCode::CREATED);
+    let pen: Value = json!({"sku": "P-1", "name": "Caneta", "price": 5});
+    let (status, created) = call(&app, "POST", "/api/products", pen.clone()).await;
+    assert_eq!(status, StatusCode::CREATED);
 
-let uri: String = format!("/api/products/{}", created["id"].as_str().unwrap());
-let (status, fetched) = call(&app, "GET", &uri, Value::Null).await;
-assert_eq!((status, fetched["name"].as_str()), (StatusCode::OK, Some("Caneta")));
+    let uri: String = format!("/api/products/{}", created["id"].as_str().unwrap());
+    let (status, fetched) = call(&app, "GET", &uri, Value::Null).await;
+    assert_eq!((status, fetched["name"].as_str()), (StatusCode::OK, Some("Caneta")));
 
-let (status, conflict) = call(&app, "POST", "/api/products", pen).await;
-assert_eq!((status, conflict["code"].as_str()), (StatusCode::CONFLICT, Some("CONFLICT")));
+    let (status, conflict) = call(&app, "POST", "/api/products", pen).await;
+    assert_eq!((status, conflict["code"].as_str()), (StatusCode::CONFLICT, Some("CONFLICT")));
 
-let (status, _) = call(&app, "POST", "/api/products", json!({"sku": "", "price": -1})).await;
-assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY);
+    let (status, _) = call(&app, "POST", "/api/products", json!({"sku": "", "price": -1})).await;
+    assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY);
 
-let missing: String = format!("/api/products/{}", Uuid::nil());
-let (status, _) = call(&app, "GET", &missing, Value::Null).await;
-assert_eq!(status, StatusCode::NOT_FOUND);
-# });
+    let missing: String = format!("/api/products/{}", Uuid::nil());
+    let (status, _) = call(&app, "GET", &missing, Value::Null).await;
+    assert_eq!(status, StatusCode::NOT_FOUND);
+}
+#
+# tokio::runtime::Runtime::new().unwrap().block_on(products_flow());
 ```
 
-The same test shows the answers a client of the Python service already
-knows: `201` on create, `409 CONFLICT` on a repeated SKU, `422` with every
-validation error and `404` with `ProductModel not found`.
+```bash
+cargo test
+```
+
+```text
+running 1 test
+test tests::products_flow ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+```
+
+They are the Python SDK's answers: `201` on create, `409 CONFLICT` on a
+repeated SKU, `422` with every validation error and `404` with
+`ProductModel not found`.
 
 ## Recap
 
@@ -693,4 +850,5 @@ validation error and `404` with `ProductModel not found`.
 - `FromConnection` + `Inject<T>` hand the route a ready controller.
 - `register_exception_handlers`, `RequestIdMiddleware` and `CorsLayer`, in
   that order, inside out.
+- `sync` creates the tables from the models.
 - `make_test_database` + `oneshot` test the whole app without a server.

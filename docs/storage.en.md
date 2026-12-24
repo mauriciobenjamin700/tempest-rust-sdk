@@ -9,7 +9,7 @@ at rest with AES-256-GCM. It is the port of `tempest_fastapi_sdk`'s
 
 ```toml
 [dependencies]
-tempest-rust-sdk = { version = "0.0.0", features = ["storage"] }
+tempest-rust-sdk = { version = "0.3", features = ["storage"] }
 ```
 
 `storage-encryption` (the Python extra's name) is an alias of `storage`:

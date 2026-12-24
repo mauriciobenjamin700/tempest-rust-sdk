@@ -8,7 +8,7 @@ router with a per-member SSE stream.
 
 ```toml
 [dependencies]
-tempest-rust-sdk = { version = "0.0.0", features = ["sqlite", "sse"] }
+tempest-rust-sdk = { version = "0.3", features = ["sqlite", "sse"] }
 ```
 
 The service needs `db`; the router, `api`. With `sse` (which turns on

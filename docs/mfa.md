@@ -6,7 +6,7 @@ uso único que vai por e-mail num reset de senha ou numa ativação).
 
 ```toml
 [dependencies]
-tempest-rust-sdk = { version = "0.0.0", features = ["mfa"] }
+tempest-rust-sdk = { version = "0.3", features = ["mfa"] }
 ```
 
 A feature `mfa` é o extra `[mfa]` do Python e liga também a `auth`. Os tokens

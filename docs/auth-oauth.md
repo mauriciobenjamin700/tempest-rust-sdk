@@ -9,7 +9,7 @@ pedidos feitos ao provedor e as linhas gravadas são os do
 
 ```toml
 [dependencies]
-tempest-rust-sdk = { version = "0.0.0", features = ["auth", "api", "sqlite", "settings", "http"] }
+tempest-rust-sdk = { version = "0.3", features = ["auth", "api", "sqlite", "settings", "http"] }
 ```
 
 Os clientes de provedor (`GoogleOAuthClient`, `GitHubOAuthClient`,

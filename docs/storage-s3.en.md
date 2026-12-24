@@ -10,7 +10,7 @@ per-bucket credentials. It is the port of `tempest_fastapi_sdk`'s
 
 ```toml
 [dependencies]
-tempest-rust-sdk = { version = "0.0.0", features = ["s3"] }
+tempest-rust-sdk = { version = "0.3", features = ["s3"] }
 ```
 
 The name is the Python extra's (`pip install "tempest-fastapi-sdk[minio]"`).

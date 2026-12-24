@@ -8,7 +8,7 @@ new checkout only once it is ready, a kill switch for the old route. The
 
 ```toml
 [dependencies]
-tempest-rust-sdk = { version = "0.0.0", features = ["api", "cache"] }
+tempest-rust-sdk = { version = "0.3", features = ["api", "cache"] }
 ```
 
 The core (the memory, environment and layered backends, and the service)

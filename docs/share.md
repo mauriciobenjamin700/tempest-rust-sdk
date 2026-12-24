@@ -10,7 +10,7 @@ byte a byte com o Python.
 
 ```toml
 [dependencies]
-tempest-rust-sdk = { version = "0.0.0", features = ["share"] }
+tempest-rust-sdk = { version = "0.3", features = ["share"] }
 ```
 
 ## A prévia

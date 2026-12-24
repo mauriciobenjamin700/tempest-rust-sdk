@@ -8,7 +8,7 @@ serviço (`FeatureFlags`) sobre um backend plugável, e uma guarda de rota
 
 ```toml
 [dependencies]
-tempest-rust-sdk = { version = "0.0.0", features = ["api", "cache"] }
+tempest-rust-sdk = { version = "0.3", features = ["api", "cache"] }
 ```
 
 O núcleo (backends em memória, de ambiente e em camadas, e o serviço) não

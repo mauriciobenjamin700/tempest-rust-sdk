@@ -12,7 +12,7 @@ da página.
 
 ```toml
 [dependencies]
-tempest-rust-sdk = { version = "0.0.0", features = ["admin", "sqlite"] }
+tempest-rust-sdk = { version = "0.3", features = ["admin", "sqlite"] }
 ```
 
 A feature `admin` liga `api`, `auth`, `mfa`, `db` e `settings`.

@@ -9,7 +9,7 @@ e corpo são comparados byte a byte com o Python.
 
 ```toml
 [dependencies]
-tempest-rust-sdk = { version = "0.0.0", features = ["api", "http"] }
+tempest-rust-sdk = { version = "0.3", features = ["api", "http"] }
 ```
 
 O verificador vem com qualquer uma das duas features. O extractor pede `api`;

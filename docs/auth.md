@@ -8,7 +8,7 @@ verifica a senha que o Python gravou e aceita o token que ele emitiu.
 
 ```toml
 [dependencies]
-tempest-rust-sdk = { version = "0.0.0", features = ["auth"] }
+tempest-rust-sdk = { version = "0.3", features = ["auth"] }
 ```
 
 ## Hash de senha

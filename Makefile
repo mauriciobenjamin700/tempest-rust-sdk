@@ -34,6 +34,7 @@ audit-crates:
 
 docs:
 	@! grep -rnE '^```rust,' docs --include='*.md' || { echo 'fence ```rust,<attr> breaks pymdownx.superfences: use ```rust'; exit 1; }
+	python3 -m doctest scripts/mkdocs_hooks.py
 	uv run --isolated --no-project --with-requirements docs/requirements.txt mkdocs build --strict
 
 docs-serve:

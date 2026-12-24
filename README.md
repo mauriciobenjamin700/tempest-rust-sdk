@@ -1,27 +1,84 @@
 # tempest-rust-sdk
 
-> Shared **axum + SeaORM** building blocks: a Rust port of the conventions in
-> [`tempest-fastapi-sdk`](https://pypi.org/project/tempest-fastapi-sdk/).
+A library for building **web APIs in Rust**. It works with
+[axum](https://docs.rs/axum) (HTTP routes) and
+[SeaORM](https://www.sea-ql.org/SeaORM/) (database) and brings ready what almost
+every API needs around them: input validation, errors always in the same shape,
+pagination, login, cache, queues, file upload and payments.
 
-## Install
+**Never used Rust?** The guide starts from zero, with the Rust install and
+`cargo new`:
+[Install Rust](https://mauriciobenjamin700.github.io/tempest-rust-sdk/en/install-rust/)
+([em português](https://mauriciobenjamin700.github.io/tempest-rust-sdk/install-rust/)).
 
-```bash
-cargo add tempest-rust-sdk --features api,sqlite
-```
-
-Or in `Cargo.toml`:
-
-```toml
-[dependencies]
-tempest-rust-sdk = { version = "0.3", features = ["api", "sqlite"] }
-```
+## Quick start
 
 Needs Rust 1.94 or newer.
 
-Every Cargo feature has the name of the Python extra it ports (`auth`,
-`cache`, `email`, ...); the base crate pulls none of them. API reference on
-[docs.rs](https://docs.rs/tempest-rust-sdk), guide at
-<https://mauriciobenjamin700.github.io/tempest-rust-sdk/>.
+```bash
+cargo new my-api
+cd my-api
+cargo add tempest-rust-sdk --features api
+cargo add axum
+cargo add serde --features derive
+cargo add tokio --features macros,rt-multi-thread
+```
+
+Put this in `src/main.rs`:
+
+```rust
+use axum::routing::post;
+use axum::{Json, Router};
+use serde::Serialize;
+use tempest_rust_sdk::Schema;
+use tempest_rust_sdk::api::{
+    ExceptionHandlerOptions, ServerOptions, ValidJson, register_exception_handlers, run_server,
+};
+
+#[derive(Serialize, Schema)]
+struct ProductSchema {
+    #[schema(min_length = 1)]
+    name: String,
+    #[schema(ge = 0)]
+    price: i64,
+}
+
+async fn create_product(ValidJson(product): ValidJson<ProductSchema>) -> Json<ProductSchema> {
+    Json(product)
+}
+
+#[tokio::main]
+async fn main() -> std::io::Result<()> {
+    let routes: Router = Router::new().route("/products", post(create_product));
+    let app: Router = register_exception_handlers(routes, ExceptionHandlerOptions::default());
+    run_server(app, &ServerOptions::default()).await
+}
+```
+
+Then `cargo run`, and send a wrong product from another terminal:
+
+```bash
+curl http://127.0.0.1:8000/products -H 'content-type: application/json' -d '{"price": -1}'
+```
+
+```json
+{"detail":[{"type":"missing","loc":["body","name"],"msg":"Field required","input":{"price":-1}},{"type":"greater_than_equal","loc":["body","price"],"msg":"Input should be greater than or equal to 0","input":-1,"ctx":{"ge":0}}]}
+```
+
+## Features
+
+Each capability is a Cargo feature, and the base crate turns none on: `api`,
+`sqlite`, `postgres`, `auth`, `cache`, `email`, `queue`, `s3`... Every page of
+the [guide](https://mauriciobenjamin700.github.io/tempest-rust-sdk/en/) says
+which one it needs. API reference on
+[docs.rs](https://docs.rs/tempest-rust-sdk).
+
+## Coming from tempest-fastapi-sdk
+
+This is the Rust version of
+[`tempest-fastapi-sdk`](https://pypi.org/project/tempest-fastapi-sdk/): same
+names, same semantics and the same HTTP contract, and each feature has the name
+of the Python extra it ports. You do not need to know it to use this one.
 
 ## Status
 

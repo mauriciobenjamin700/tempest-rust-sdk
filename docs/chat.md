@@ -8,7 +8,7 @@ o stream SSE por membro.
 
 ```toml
 [dependencies]
-tempest-rust-sdk = { version = "0.0.0", features = ["sqlite", "sse"] }
+tempest-rust-sdk = { version = "0.3", features = ["sqlite", "sse"] }
 ```
 
 O serviço pede `db`; o router, `api`. Com `sse` (que liga `api`), o

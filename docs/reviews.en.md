@@ -6,7 +6,7 @@ user, and the aggregate a "4.3 ★ (128 reviews)" widget shows.
 
 ```toml
 [dependencies]
-tempest-rust-sdk = { version = "0.0.0", features = ["sqlite", "api"] }
+tempest-rust-sdk = { version = "0.3", features = ["sqlite", "api"] }
 ```
 
 The service needs `db`; the router, `api` as well.

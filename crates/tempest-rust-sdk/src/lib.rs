@@ -1,5 +1,11 @@
-//! Shared axum + `SeaORM` building blocks: a Rust port of the conventions in
-//! [`tempest-fastapi-sdk`](https://pypi.org/project/tempest-fastapi-sdk/).
+//! Building blocks for web APIs in Rust, on top of axum and `SeaORM`: input
+//! validation, one error shape, repositories with pagination, login, cache,
+//! queues, file upload and payments.
+//!
+//! New to Rust? The [guide](https://mauriciobenjamin700.github.io/tempest-rust-sdk/)
+//! starts by installing it. The names and the HTTP contract are the ones of
+//! [`tempest-fastapi-sdk`](https://pypi.org/project/tempest-fastapi-sdk/), the
+//! Python SDK this crate ports.
 //!
 //! Every public item is re-exported at the crate root, as the Python
 //! package does, and also lives in its module (`tempest_rust_sdk::exceptions`,
@@ -292,6 +298,22 @@ mod docs_examples {
     #[cfg(feature = "sqlite")]
     #[doc = include_str!("../../../docs/services.en.md")]
     struct ServicesEnUs;
+
+    #[cfg(feature = "api")]
+    #[doc = include_str!("../../../docs/index.md")]
+    struct IndexPtBr;
+
+    #[cfg(feature = "api")]
+    #[doc = include_str!("../../../docs/index.en.md")]
+    struct IndexEnUs;
+
+    #[cfg(feature = "api")]
+    #[doc = include_str!("../../../docs/first-project.md")]
+    struct FirstProjectPtBr;
+
+    #[cfg(feature = "api")]
+    #[doc = include_str!("../../../docs/first-project.en.md")]
+    struct FirstProjectEnUs;
 
     #[cfg(all(feature = "api", feature = "testing"))]
     #[doc = include_str!("../../../docs/tutorial.md")]

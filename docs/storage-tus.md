@@ -9,7 +9,7 @@ página monta o lado servidor com `make_tus_router`, o porte do
 
 ```toml
 [dependencies]
-tempest-rust-sdk = { version = "0.0.0", features = ["storage"] }
+tempest-rust-sdk = { version = "0.3", features = ["storage"] }
 ```
 
 O router e o `LocalTusStore` vêm com a feature `storage`. O `S3TusStore` sobre

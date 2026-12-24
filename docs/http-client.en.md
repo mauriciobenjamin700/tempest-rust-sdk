@@ -8,7 +8,7 @@ policy (`RetryPolicy`, `async_retry`) and the egress guard (`EgressGuard`,
 
 ```toml
 [dependencies]
-tempest-rust-sdk = { version = "0.0.0", features = ["http"] }
+tempest-rust-sdk = { version = "0.3", features = ["http"] }
 ```
 
 The `http` feature is Python's `[http]` extra. The `retry` module needs no

@@ -9,7 +9,7 @@ cada frame que o servidor TCP manda é comparado byte a byte com o Python.
 
 ```toml
 [dependencies]
-tempest-rust-sdk = { version = "0.0.0", features = ["rooms"] }
+tempest-rust-sdk = { version = "0.3", features = ["rooms"] }
 ```
 
 ## A política e o registry

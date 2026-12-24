@@ -16,7 +16,7 @@ um extractor.
 
 ```toml
 [dependencies]
-tempest-rust-sdk = { version = "0.0.0", features = ["auth", "api", "http"] }
+tempest-rust-sdk = { version = "0.3", features = ["auth", "api", "http"] }
 ```
 
 ```rust
@@ -78,7 +78,7 @@ cada chamada. O cliente HTTP é um `HttpClient` de uma tentativa, sem
 
 ```toml
 [dependencies]
-tempest-rust-sdk = { version = "0.0.0", features = ["firebase"] }
+tempest-rust-sdk = { version = "0.3", features = ["firebase"] }
 ```
 
 ```rust

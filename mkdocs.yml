@@ -1,5 +1,5 @@
 site_name: tempest-rust-sdk
-site_description: Blocos compartilhados axum + SeaORM — porte Rust do tempest-fastapi-sdk.
+site_description: Biblioteca para construir APIs web em Rust com axum e SeaORM.
 site_url: https://mauriciobenjamin700.github.io/tempest-rust-sdk/
 repo_url: https://github.com/mauriciobenjamin700/tempest-rust-sdk
 repo_name: mauriciobenjamin700/tempest-rust-sdk
@@ -7,6 +7,9 @@ repo_name: mauriciobenjamin700/tempest-rust-sdk
 exclude_docs: |
   internal/
   requirements.txt
+
+hooks:
+  - scripts/mkdocs_hooks.py
 
 theme:
   name: material
@@ -72,6 +75,8 @@ plugins:
           nav_translations:
             Início: Home
             "Core: logging e redação": "Core: logging and redaction"
+            Instale o Rust: Install Rust
+            Sua primeira API: Your first API
             Primeiro serviço: First service
             Exceções: Exceptions
             Schemas: Schemas
@@ -145,6 +150,8 @@ plugins:
 
 nav:
   - Início: index.md
+  - Instale o Rust: install-rust.md
+  - Sua primeira API: first-project.md
   - Primeiro serviço: tutorial.md
   - "Core: logging e redação": core.md
   - Exceções: exceptions.md

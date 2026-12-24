@@ -7,7 +7,7 @@
 
 ```toml
 [dependencies]
-tempest-rust-sdk = { version = "0.0.0", features = ["sqlite", "api"] }
+tempest-rust-sdk = { version = "0.3", features = ["sqlite", "api"] }
 ```
 
 O serviço pede `db`; o router, também `api`.

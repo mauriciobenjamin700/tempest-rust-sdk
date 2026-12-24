@@ -11,7 +11,7 @@ with [`utoipa`](https://docs.rs/utoipa):
 
 ```toml
 [dependencies]
-tempest-rust-sdk = { version = "0.0.0", features = ["openapi"] }
+tempest-rust-sdk = { version = "0.3", features = ["openapi"] }
 utoipa = "6"
 ```
 
