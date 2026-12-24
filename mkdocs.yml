@@ -8,6 +8,9 @@ exclude_docs: |
   internal/
   requirements.txt
 
+hooks:
+  - scripts/mkdocs_hooks.py
+
 theme:
   name: material
   language: pt-BR
