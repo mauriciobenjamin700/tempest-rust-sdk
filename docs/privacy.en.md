@@ -15,7 +15,7 @@ lives:
 
 ```toml
 [dependencies]
-tempest-rust-sdk = { version = "0.0.0", features = ["sqlite", "storage"] }
+tempest-rust-sdk = { version = "0.3", features = ["sqlite", "storage"] }
 ```
 
 Python has no extra for the module: the graph comes with SQLAlchemy and the

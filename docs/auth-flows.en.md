@@ -9,7 +9,7 @@ talks to this one unchanged.
 
 ```toml
 [dependencies]
-tempest-rust-sdk = { version = "0.0.0", features = ["auth", "api", "sqlite", "settings", "email"] }
+tempest-rust-sdk = { version = "0.3", features = ["auth", "api", "sqlite", "settings", "email"] }
 ```
 
 `email` is optional: without it there is no `EmailUtils`, but any type that

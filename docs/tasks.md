@@ -8,7 +8,7 @@ progresso e arquivos de heartbeat. É o porte do
 
 ```toml
 [dependencies]
-tempest-rust-sdk = { version = "0.0.0", features = ["tasks"] }
+tempest-rust-sdk = { version = "0.3", features = ["tasks"] }
 ```
 
 | Feature | Extra do Python | O que entra |

@@ -12,7 +12,7 @@ the end of the page.
 
 ```toml
 [dependencies]
-tempest-rust-sdk = { version = "0.0.0", features = ["admin", "sqlite"] }
+tempest-rust-sdk = { version = "0.3", features = ["admin", "sqlite"] }
 ```
 
 The `admin` feature turns on `api`, `auth`, `mfa`, `db` and `settings`.

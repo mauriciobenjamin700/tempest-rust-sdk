@@ -11,7 +11,7 @@ Ative a feature `openapi`, que inclui a `api`, e use o
 
 ```toml
 [dependencies]
-tempest-rust-sdk = { version = "0.0.0", features = ["openapi"] }
+tempest-rust-sdk = { version = "0.3", features = ["openapi"] }
 utoipa = "6"
 ```
 

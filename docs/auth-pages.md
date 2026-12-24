@@ -11,7 +11,7 @@ byte a byte: os templates são os mesmos arquivos, renderizados pelo
 
 ```toml
 [dependencies]
-tempest-rust-sdk = { version = "0.0.0", features = ["sessions", "email", "sqlite"] }
+tempest-rust-sdk = { version = "0.3", features = ["sessions", "email", "sqlite"] }
 ```
 
 ## As rotas

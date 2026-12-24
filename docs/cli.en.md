@@ -7,7 +7,7 @@ configuration, tests the connections and manages users. All of it behind the
 
 ```toml
 [dependencies]
-tempest-rust-sdk = { version = "0.0.0", features = ["cli"] }
+tempest-rust-sdk = { version = "0.3", features = ["cli"] }
 ```
 
 There are **two binaries** sharing one codebase:

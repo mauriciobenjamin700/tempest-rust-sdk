@@ -9,7 +9,7 @@ outro.
 
 ```toml
 [dependencies]
-tempest-rust-sdk = { version = "0.0.0", features = ["auth", "api", "sqlite", "settings", "webauthn"] }
+tempest-rust-sdk = { version = "0.3", features = ["auth", "api", "sqlite", "settings", "webauthn"] }
 ```
 
 As duas cerimônias têm duas requisições cada. O *begin* devolve as opções

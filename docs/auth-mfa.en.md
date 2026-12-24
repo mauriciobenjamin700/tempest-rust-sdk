@@ -9,7 +9,7 @@ Statuses, bodies, cookies, stored rows and the codes themselves are those of
 
 ```toml
 [dependencies]
-tempest-rust-sdk = { version = "0.0.0", features = ["auth", "api", "sqlite", "settings", "mfa"] }
+tempest-rust-sdk = { version = "0.3", features = ["auth", "api", "sqlite", "settings", "mfa"] }
 ```
 
 Without the `mfa` feature no account counts as enrolled: there is no way to

@@ -8,7 +8,7 @@ credencial nem abre conexão.
 
 ```toml
 [dev-dependencies]
-tempest-rust-sdk = { version = "0.0.0", features = ["testing"] }
+tempest-rust-sdk = { version = "0.3", features = ["testing"] }
 ```
 
 A feature `testing` não liga nenhuma integração. Cada fake aparece quando a

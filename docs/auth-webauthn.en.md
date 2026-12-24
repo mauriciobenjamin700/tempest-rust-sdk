@@ -9,7 +9,7 @@ the other.
 
 ```toml
 [dependencies]
-tempest-rust-sdk = { version = "0.0.0", features = ["auth", "api", "sqlite", "settings", "webauthn"] }
+tempest-rust-sdk = { version = "0.3", features = ["auth", "api", "sqlite", "settings", "webauthn"] }
 ```
 
 Each ceremony takes two requests. *Begin* returns the options the frontend

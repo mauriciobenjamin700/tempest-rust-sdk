@@ -9,7 +9,7 @@ cookies, linhas gravadas e os próprios códigos são os do
 
 ```toml
 [dependencies]
-tempest-rust-sdk = { version = "0.0.0", features = ["auth", "api", "sqlite", "settings", "mfa"] }
+tempest-rust-sdk = { version = "0.3", features = ["auth", "api", "sqlite", "settings", "mfa"] }
 ```
 
 Sem a feature `mfa` nenhuma conta conta como inscrita: não há como checar

@@ -9,7 +9,7 @@ cookies, the requests made to the provider and the stored rows are those of
 
 ```toml
 [dependencies]
-tempest-rust-sdk = { version = "0.0.0", features = ["auth", "api", "sqlite", "settings", "http"] }
+tempest-rust-sdk = { version = "0.3", features = ["auth", "api", "sqlite", "settings", "http"] }
 ```
 
 The provider clients (`GoogleOAuthClient`, `GitHubOAuthClient`,

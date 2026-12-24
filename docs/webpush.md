@@ -8,7 +8,7 @@ byte a byte com o `pywebpush` em `tests/webpush_contract.rs`.
 
 ```toml
 [dependencies]
-tempest-rust-sdk = { version = "0.0.0", features = ["webpush"] }
+tempest-rust-sdk = { version = "0.3", features = ["webpush"] }
 ```
 
 A feature `webpush` liga `api`, `db`, `http` e `settings`. O front do

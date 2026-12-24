@@ -7,7 +7,7 @@ chame de dentro do `#[tokio::test]`.
 
 ```toml
 [dev-dependencies]
-tempest-rust-sdk = { version = "0.0.0", features = ["testing"] }
+tempest-rust-sdk = { version = "0.3", features = ["testing"] }
 tokio = { version = "1", features = ["macros", "rt"] }
 ```
 

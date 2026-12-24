@@ -10,7 +10,7 @@ credencial por bucket. É o porte do `AsyncMinIOClient` e do
 
 ```toml
 [dependencies]
-tempest-rust-sdk = { version = "0.0.0", features = ["s3"] }
+tempest-rust-sdk = { version = "0.3", features = ["s3"] }
 ```
 
 O nome é o do extra Python (`pip install "tempest-fastapi-sdk[minio]"`). A

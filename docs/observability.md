@@ -13,7 +13,7 @@ Três peças para operar um serviço em produção, portadas do
 
 ```toml
 [dependencies]
-tempest-rust-sdk = { version = "0.0.0", features = ["api", "prometheus", "settings"] }
+tempest-rust-sdk = { version = "0.3", features = ["api", "prometheus", "settings"] }
 ```
 
 Os checks não pedem feature, como no Python; ler um struct de settings pede

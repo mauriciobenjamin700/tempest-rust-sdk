@@ -8,7 +8,7 @@ connection.
 
 ```toml
 [dev-dependencies]
-tempest-rust-sdk = { version = "0.0.0", features = ["testing"] }
+tempest-rust-sdk = { version = "0.3", features = ["testing"] }
 ```
 
 The `testing` feature turns on no integration. Each fake appears when the

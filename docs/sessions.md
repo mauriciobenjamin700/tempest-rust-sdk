@@ -8,7 +8,7 @@ lugares na hora, sem esperar o access token vencer. É o porte do
 
 ```toml
 [dependencies]
-tempest-rust-sdk = { version = "0.0.0", features = ["sessions"] }
+tempest-rust-sdk = { version = "0.3", features = ["sessions"] }
 ```
 
 A feature liga `api`, `auth`, `cache` e `settings`: o router usa o HTTP, o

@@ -8,7 +8,7 @@ request id da requisição atual no header. É o porte do `HTTPClient` do
 
 ```toml
 [dependencies]
-tempest-rust-sdk = { version = "0.0.0", features = ["http"] }
+tempest-rust-sdk = { version = "0.3", features = ["http"] }
 ```
 
 A feature `http` é o extra `[http]` do Python. O módulo `retry` não pede

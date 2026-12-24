@@ -9,7 +9,7 @@ handle failure, duplicate delivery and tracing. It is the port of
 
 ```toml
 [dependencies]
-tempest-rust-sdk = { version = "0.0.0", features = ["queue"] }
+tempest-rust-sdk = { version = "0.3", features = ["queue"] }
 ```
 
 The `queue` feature is Python's `[queue]` extra. `RedisDedupStore` also

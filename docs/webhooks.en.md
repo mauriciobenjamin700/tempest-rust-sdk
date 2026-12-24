@@ -9,7 +9,7 @@ signatures, headers and bodies are compared byte for byte with Python.
 
 ```toml
 [dependencies]
-tempest-rust-sdk = { version = "0.0.0", features = ["api", "http"] }
+tempest-rust-sdk = { version = "0.3", features = ["api", "http"] }
 ```
 
 The verifier comes with either feature. The extractor needs `api`; the

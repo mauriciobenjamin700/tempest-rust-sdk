@@ -14,7 +14,7 @@ duas metades, uma por lugar onde o dado pessoal mora:
 
 ```toml
 [dependencies]
-tempest-rust-sdk = { version = "0.0.0", features = ["sqlite", "storage"] }
+tempest-rust-sdk = { version = "0.3", features = ["sqlite", "storage"] }
 ```
 
 O Python não tem extra para o módulo: o grafo vem com o SQLAlchemy e o

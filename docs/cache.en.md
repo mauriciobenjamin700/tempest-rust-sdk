@@ -9,7 +9,7 @@ throttle. It is the port of `tempest_fastapi_sdk.cache` and of the Python
 
 ```toml
 [dependencies]
-tempest-rust-sdk = { version = "0.0.0", features = ["cache", "api"] }
+tempest-rust-sdk = { version = "0.3", features = ["cache", "api"] }
 ```
 
 The `cache` feature is Python's `[cache]` extra. The HTTP stores
