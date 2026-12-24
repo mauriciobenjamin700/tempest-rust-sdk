@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Blocos compartilhados axum + SeaORM — porte Rust do tempest-fastapi-sdk.">
+        <meta name="description" content="Biblioteca para construir APIs web em Rust com axum e SeaORM.">
       
       
       
@@ -310,6 +310,60 @@
     
   
     Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../install-rust/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Install Rust
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../first-project/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Your first API
   
 
     
@@ -2624,8 +2678,6 @@ not even compile.</p>
 <a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="n">request</span><span class="p">.</span><span class="n">description</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">Some</span><span class="p">(</span><span class="s">"Order 1042"</span><span class="p">.</span><span class="n">to_owned</span><span class="p">());</span>
 <a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>
 <a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a><span class="fm">assert!</span><span class="p">(</span><span class="n">PixChargeRequest</span><span class="p">::</span><span class="n">new</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="s">"order-1042"</span><span class="p">).</span><span class="n">is_err</span><span class="p">());</span>
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a><span class="p">#</span><span class="w"> </span><span class="kd">let</span><span class="w"> </span><span class="n">_</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">open_charge</span><span class="p">;</span>
-<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a><span class="p">#</span><span class="w"> </span><span class="nb">Ok</span><span class="p">::</span><span class="o">&lt;</span><span class="p">(),</span><span class="w"> </span><span class="n">ValidateError</span><span class="o">&gt;</span><span class="p">(())</span>
 </code></pre></div>
 <p><code>reference</code> is <strong>your</strong> identifier and the idempotency key: repeating the
 create with the same reference answers the charge that already exists.</p>
@@ -2652,7 +2704,6 @@ order, in that amount:</p>
 <a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="w">        </span><span class="p">}</span>
 <a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="w">    </span><span class="p">}</span>
 <a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a><span class="p">}</span>
-<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a><span class="p">#</span><span class="w"> </span><span class="kd">let</span><span class="w"> </span><span class="n">_</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">settle</span><span class="p">;</span>
 </code></pre></div>
 <table>
 <thead>
@@ -2698,7 +2749,6 @@ that already exists, and the money does not leave twice.</p>
 <a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="w">        </span><span class="p">.</span><span class="n">refund_pix_charge</span><span class="p">(</span><span class="n">charge_id</span><span class="p">,</span><span class="w"> </span><span class="nb">Some</span><span class="p">(</span><span class="mi">500</span><span class="p">),</span><span class="w"> </span><span class="s">"ticket-42-refund"</span><span class="p">)</span>
 <a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="w">        </span><span class="p">.</span><span class="k">await</span>
 <a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="p">}</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="p">#</span><span class="w"> </span><span class="kd">let</span><span class="w"> </span><span class="n">_</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">refund</span><span class="p">;</span>
 </code></pre></div>
 <p><code>None</code> as the amount refunds what is left. Refusals are ready answers:</p>
 <table>
@@ -2748,8 +2798,7 @@ Existing ones stay where they were created:</p>
 <a id="__codelineno-4-19" name="__codelineno-4-19" href="#__codelineno-4-19"></a><span class="w">        </span><span class="p">},</span>
 <a id="__codelineno-4-20" name="__codelineno-4-20" href="#__codelineno-4-20"></a><span class="w">    </span><span class="p">)</span>
 <a id="__codelineno-4-21" name="__codelineno-4-21" href="#__codelineno-4-21"></a><span class="p">}</span>
-<a id="__codelineno-4-22" name="__codelineno-4-22" href="#__codelineno-4-22"></a><span class="p">#</span><span class="w"> </span><span class="kd">let</span><span class="w"> </span><span class="n">_</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">rollout</span><span class="p">;</span>
-<a id="__codelineno-4-23" name="__codelineno-4-23" href="#__codelineno-4-23"></a><span class="fm">assert!</span><span class="p">(</span><span class="n">PixProviderRouter</span><span class="p">::</span><span class="n">bucket</span><span class="p">(</span><span class="s">"order-1042"</span><span class="p">)</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">100</span><span class="p">);</span>
+<a id="__codelineno-4-22" name="__codelineno-4-22" href="#__codelineno-4-22"></a><span class="fm">assert!</span><span class="p">(</span><span class="n">PixProviderRouter</span><span class="p">::</span><span class="n">bucket</span><span class="p">(</span><span class="s">"order-1042"</span><span class="p">)</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">100</span><span class="p">);</span>
 </code></pre></div>
 <p>The slice comes from a hash of the reference: the same in every process, and
 the same as the Python SDK. Raising the percentage only adds orders to the
@@ -2774,7 +2823,6 @@ number never goes through your service, and the token does not show in
 <a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="n">request</span><span class="p">.</span><span class="n">capture</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">false</span><span class="p">;</span>
 <a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>
 <a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="fm">assert!</span><span class="p">(</span><span class="o">!</span><span class="fm">format!</span><span class="p">(</span><span class="s">"{request:?}"</span><span class="p">).</span><span class="n">contains</span><span class="p">(</span><span class="s">"tok_123"</span><span class="p">));</span>
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="p">#</span><span class="w"> </span><span class="nb">Ok</span><span class="p">::</span><span class="o">&lt;</span><span class="p">(),</span><span class="w"> </span><span class="n">ValidateError</span><span class="o">&gt;</span><span class="p">(())</span>
 </code></pre></div>
 <p><code>capture = false</code> only holds the amount. Later, <code>capture_card_charge</code> charges
 it and <code>cancel_card_charge</code> releases the hold.</p>

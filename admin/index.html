@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Blocos compartilhados axum + SeaORM — porte Rust do tempest-fastapi-sdk.">
+        <meta name="description" content="Biblioteca para construir APIs web em Rust com axum e SeaORM.">
       
       
       
@@ -310,6 +310,60 @@
     
   
     Início
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../install-rust/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Instale o Rust
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../first-project/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Sua primeira API
   
 
     
@@ -3251,7 +3305,7 @@ o mesmo CSS e o mesmo cookie de sessão.</p>
 <p>Esta é a primeira fatia do módulo (D51). O que ainda não chegou está no fim
 da página.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="k">[dependencies]</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="n">tempest-rust-sdk</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">version</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"0.0.0"</span><span class="p">,</span><span class="w"> </span><span class="n">features</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"admin"</span><span class="p">,</span><span class="w"> </span><span class="s2">"sqlite"</span><span class="p">]</span><span class="w"> </span><span class="p">}</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="n">tempest-rust-sdk</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">version</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"0.3"</span><span class="p">,</span><span class="w"> </span><span class="n">features</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"admin"</span><span class="p">,</span><span class="w"> </span><span class="s2">"sqlite"</span><span class="p">]</span><span class="w"> </span><span class="p">}</span>
 </code></pre></div>
 <p>A feature <code>admin</code> liga <code>api</code>, <code>auth</code>, <code>mfa</code>, <code>db</code> e <code>settings</code>.</p>
 <h2 id="registrar-os-models">Registrar os models<a class="headerlink" href="#registrar-os-models" title="Permanent link">&para;</a></h2>
@@ -3444,18 +3498,6 @@ pergunta à política, que recebe o principal, o model e a permissão
 <a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a><span class="w">    </span><span class="n">staff</span><span class="p">.</span><span class="n">superuser</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="p">(</span><span class="n">admin</span><span class="p">.</span><span class="n">get_slug</span><span class="p">()</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="s">"payments"</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">action</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="n">AdminPermission</span><span class="p">::</span><span class="n">Delete</span><span class="p">)</span>
 <a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a><span class="p">});</span>
 <a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a><span class="fm">assert!</span><span class="p">(</span><span class="o">!</span><span class="n">policy</span><span class="p">(</span><span class="o">&amp;</span><span class="n">Staff</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">superuser</span><span class="p">:</span><span class="w"> </span><span class="nc">false</span><span class="w"> </span><span class="p">},</span><span class="w"> </span><span class="o">&amp;</span><span class="n">sample</span><span class="p">(),</span><span class="w"> </span><span class="n">AdminPermission</span><span class="p">::</span><span class="n">Delete</span><span class="p">));</span>
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a><span class="p">#</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">sample</span><span class="p">()</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nc">AdminModel</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a><span class="p">#</span><span class="w">     </span><span class="k">mod</span><span class="w"> </span><span class="nn">product</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a><span class="p">#</span><span class="w">         </span><span class="k">use</span><span class="w"> </span><span class="n">sea_orm</span><span class="p">::</span><span class="n">entity</span><span class="p">::</span><span class="n">prelude</span><span class="p">::</span><span class="o">*</span><span class="p">;</span>
-<a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a><span class="p">#</span><span class="w">         </span><span class="cp">#[tempest_rust_sdk::db::model(name = </span><span class="s">"ProductModel"</span><span class="cp">)]</span>
-<a id="__codelineno-3-18" name="__codelineno-3-18" href="#__codelineno-3-18"></a><span class="p">#</span><span class="w">         </span><span class="cp">#[derive(Clone, Debug, PartialEq, DeriveEntityModel)]</span>
-<a id="__codelineno-3-19" name="__codelineno-3-19" href="#__codelineno-3-19"></a><span class="p">#</span><span class="w">         </span><span class="cp">#[sea_orm(table_name = </span><span class="s">"products"</span><span class="cp">)]</span>
-<a id="__codelineno-3-20" name="__codelineno-3-20" href="#__codelineno-3-20"></a><span class="p">#</span><span class="w">         </span><span class="k">pub</span><span class="w"> </span><span class="k">struct</span><span class="w"> </span><span class="nc">Model</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">pub</span><span class="w"> </span><span class="n">name</span><span class="p">:</span><span class="w"> </span><span class="nb">String</span><span class="w"> </span><span class="p">}</span>
-<a id="__codelineno-3-21" name="__codelineno-3-21" href="#__codelineno-3-21"></a><span class="p">#</span><span class="w">         </span><span class="cp">#[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]</span>
-<a id="__codelineno-3-22" name="__codelineno-3-22" href="#__codelineno-3-22"></a><span class="p">#</span><span class="w">         </span><span class="k">pub</span><span class="w"> </span><span class="k">enum</span><span class="w"> </span><span class="nc">Relation</span><span class="w"> </span><span class="p">{}</span>
-<a id="__codelineno-3-23" name="__codelineno-3-23" href="#__codelineno-3-23"></a><span class="p">#</span><span class="w">     </span><span class="p">}</span>
-<a id="__codelineno-3-24" name="__codelineno-3-24" href="#__codelineno-3-24"></a><span class="p">#</span><span class="w">     </span><span class="n">AdminModel</span><span class="p">::</span><span class="n">new</span><span class="p">::</span><span class="o">&lt;</span><span class="n">product</span><span class="p">::</span><span class="n">Entity</span><span class="o">&gt;</span><span class="p">(</span><span class="nb">Default</span><span class="p">::</span><span class="n">default</span><span class="p">()).</span><span class="n">unwrap</span><span class="p">()</span>
-<a id="__codelineno-3-25" name="__codelineno-3-25" href="#__codelineno-3-25"></a><span class="p">#</span><span class="w"> </span><span class="p">}</span>
 </code></pre></div>
 <p>Model sem <code>View</code> some do menu, do dashboard e da busca, e a URL responde
 <code>403</code>. Ação sem permissão some da página e a rota responde <code>403</code>.</p>
@@ -3499,8 +3541,6 @@ para deixar o model sem restrição:</p>
 <a id="__codelineno-4-33" name="__codelineno-4-33" href="#__codelineno-4-33"></a><span class="w">        </span><span class="nb">None</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">Condition</span><span class="p">::</span><span class="n">any</span><span class="p">(),</span>
 <a id="__codelineno-4-34" name="__codelineno-4-34" href="#__codelineno-4-34"></a><span class="w">    </span><span class="p">})</span>
 <a id="__codelineno-4-35" name="__codelineno-4-35" href="#__codelineno-4-35"></a><span class="p">});</span>
-<a id="__codelineno-4-36" name="__codelineno-4-36" href="#__codelineno-4-36"></a><span class="p">#</span><span class="w"> </span><span class="kd">let</span><span class="w"> </span><span class="n">admin</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">AdminModel</span><span class="p">::</span><span class="n">new</span><span class="p">::</span><span class="o">&lt;</span><span class="n">ticket</span><span class="p">::</span><span class="n">Entity</span><span class="o">&gt;</span><span class="p">(</span><span class="nb">Default</span><span class="p">::</span><span class="n">default</span><span class="p">()).</span><span class="n">unwrap</span><span class="p">();</span>
-<a id="__codelineno-4-37" name="__codelineno-4-37" href="#__codelineno-4-37"></a><span class="p">#</span><span class="w"> </span><span class="fm">assert!</span><span class="p">(</span><span class="n">scope</span><span class="p">(</span><span class="o">&amp;</span><span class="n">Staff</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">superuser</span><span class="p">:</span><span class="w"> </span><span class="nc">true</span><span class="p">,</span><span class="w"> </span><span class="n">company_id</span><span class="p">:</span><span class="w"> </span><span class="nb">None</span><span class="w"> </span><span class="p">},</span><span class="w"> </span><span class="o">&amp;</span><span class="n">admin</span><span class="p">).</span><span class="n">is_none</span><span class="p">());</span>
 </code></pre></div>
 <p>A condição entra com <code>AND</code> em toda consulta do model: lista, contagem,
 export, busca global, contagem do dashboard, detalhe, edição, exclusão e

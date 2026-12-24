@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Blocos compartilhados axum + SeaORM — porte Rust do tempest-fastapi-sdk.">
+        <meta name="description" content="Biblioteca para construir APIs web em Rust com axum e SeaORM.">
       
       
       
@@ -310,6 +310,60 @@
     
   
     Início
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../install-rust/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Instale o Rust
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../first-project/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Sua primeira API
   
 
     
@@ -2532,7 +2586,7 @@ a imagem <code>og.png</code> do cartão, com <code>ETag</code> e <code>304</code
 <code>tempest_fastapi_sdk.share</code>; cada página e cada cabeçalho são comparados
 byte a byte com o Python.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="k">[dependencies]</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="n">tempest-rust-sdk</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">version</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"0.0.0"</span><span class="p">,</span><span class="w"> </span><span class="n">features</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"share"</span><span class="p">]</span><span class="w"> </span><span class="p">}</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="n">tempest-rust-sdk</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">version</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"0.3"</span><span class="p">,</span><span class="w"> </span><span class="n">features</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"share"</span><span class="p">]</span><span class="w"> </span><span class="p">}</span>
 </code></pre></div>
 <h2 id="a-previa">A prévia<a class="headerlink" href="#a-previa" title="Permanent link">&para;</a></h2>
 <p><code>SharePreviewSchema</code> é o que o robô do mensageiro lê. Toda URL dela
@@ -2572,39 +2626,37 @@ com a prévia <code>fallback</code>, sem imagem. Um <code>Err</code> é respondi
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="k">use</span><span class="w"> </span><span class="n">tempest_rust_sdk</span><span class="p">::</span><span class="n">share</span><span class="p">::{</span><span class="n">SharePreviewSchema</span><span class="p">,</span><span class="w"> </span><span class="n">ShareRouterOptions</span><span class="p">,</span><span class="w"> </span><span class="n">make_share_router</span><span class="p">};</span>
 <a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="k">use</span><span class="w"> </span><span class="n">tower</span><span class="p">::</span><span class="n">ServiceExt</span><span class="p">;</span>
 <a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="p">#</span><span class="w"> </span><span class="n">tokio</span><span class="p">::</span><span class="n">runtime</span><span class="p">::</span><span class="n">Builder</span><span class="p">::</span><span class="n">new_current_thread</span><span class="p">().</span><span class="n">enable_all</span><span class="p">().</span><span class="n">build</span><span class="p">().</span><span class="n">unwrap</span><span class="p">().</span><span class="n">block_on</span><span class="p">(</span><span class="k">async</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="kd">let</span><span class="w"> </span><span class="n">app</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">make_share_router</span><span class="p">(</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="w">    </span><span class="o">|</span><span class="n">item_id</span><span class="p">:</span><span class="w"> </span><span class="nb">String</span><span class="o">|</span><span class="w"> </span><span class="k">async</span><span class="w"> </span><span class="k">move</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="w">        </span><span class="nb">Ok</span><span class="p">((</span><span class="n">item_id</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="s">"1"</span><span class="p">).</span><span class="n">then</span><span class="p">(</span><span class="o">||</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="w">            </span><span class="n">SharePreviewSchema</span><span class="p">::</span><span class="n">new</span><span class="p">(</span>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="w">                </span><span class="s">"Carona Teresina → Fortaleza"</span><span class="p">,</span>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="w">                </span><span class="s">"Sexta, 18h"</span><span class="p">,</span>
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="w">                </span><span class="s">"https://app.example.com/caronas/1"</span><span class="p">,</span>
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="w">            </span><span class="p">)</span>
-<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a><span class="w">        </span><span class="p">}))</span>
-<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a><span class="w">    </span><span class="p">},</span>
-<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a><span class="w">    </span><span class="s">"https://api.example.com"</span><span class="p">,</span>
-<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a><span class="w">    </span><span class="n">SharePreviewSchema</span><span class="p">::</span><span class="n">new</span><span class="p">(</span><span class="s">"BusCar"</span><span class="p">,</span><span class="w"> </span><span class="s">"Caronas entre cidades"</span><span class="p">,</span><span class="w"> </span><span class="s">"https://app.example.com"</span><span class="p">),</span>
-<a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a><span class="w">    </span><span class="n">ShareRouterOptions</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a><span class="w">        </span><span class="n">site_name</span><span class="p">:</span><span class="w"> </span><span class="nb">Some</span><span class="p">(</span><span class="s">"BusCar"</span><span class="p">.</span><span class="n">to_owned</span><span class="p">()),</span>
-<a id="__codelineno-2-21" name="__codelineno-2-21" href="#__codelineno-2-21"></a><span class="w">        </span><span class="n">link_text</span><span class="p">:</span><span class="w"> </span><span class="s">"Abrir"</span><span class="p">.</span><span class="n">to_owned</span><span class="p">(),</span>
-<a id="__codelineno-2-22" name="__codelineno-2-22" href="#__codelineno-2-22"></a><span class="w">        </span><span class="o">..</span><span class="n">ShareRouterOptions</span><span class="p">::</span><span class="n">default</span><span class="p">()</span>
-<a id="__codelineno-2-23" name="__codelineno-2-23" href="#__codelineno-2-23"></a><span class="w">    </span><span class="p">},</span>
-<a id="__codelineno-2-24" name="__codelineno-2-24" href="#__codelineno-2-24"></a><span class="p">)</span>
-<a id="__codelineno-2-25" name="__codelineno-2-25" href="#__codelineno-2-25"></a><span class="p">.</span><span class="n">unwrap</span><span class="p">();</span>
-<a id="__codelineno-2-26" name="__codelineno-2-26" href="#__codelineno-2-26"></a>
-<a id="__codelineno-2-27" name="__codelineno-2-27" href="#__codelineno-2-27"></a><span class="kd">let</span><span class="w"> </span><span class="n">response</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">app</span>
-<a id="__codelineno-2-28" name="__codelineno-2-28" href="#__codelineno-2-28"></a><span class="w">    </span><span class="p">.</span><span class="n">oneshot</span><span class="p">(</span><span class="n">Request</span><span class="p">::</span><span class="n">get</span><span class="p">(</span><span class="s">"/s/1"</span><span class="p">).</span><span class="n">body</span><span class="p">(</span><span class="n">Body</span><span class="p">::</span><span class="n">empty</span><span class="p">()).</span><span class="n">unwrap</span><span class="p">())</span>
-<a id="__codelineno-2-29" name="__codelineno-2-29" href="#__codelineno-2-29"></a><span class="w">    </span><span class="p">.</span><span class="k">await</span>
-<a id="__codelineno-2-30" name="__codelineno-2-30" href="#__codelineno-2-30"></a><span class="w">    </span><span class="p">.</span><span class="n">unwrap</span><span class="p">();</span>
-<a id="__codelineno-2-31" name="__codelineno-2-31" href="#__codelineno-2-31"></a><span class="fm">assert_eq!</span><span class="p">(</span><span class="n">response</span><span class="p">.</span><span class="n">status</span><span class="p">(),</span><span class="w"> </span><span class="n">StatusCode</span><span class="p">::</span><span class="n">OK</span><span class="p">);</span>
-<a id="__codelineno-2-32" name="__codelineno-2-32" href="#__codelineno-2-32"></a><span class="fm">assert_eq!</span><span class="p">(</span><span class="n">response</span><span class="p">.</span><span class="n">headers</span><span class="p">()[</span><span class="s">"cache-control"</span><span class="p">],</span><span class="w"> </span><span class="s">"public, max-age=600"</span><span class="p">);</span>
-<a id="__codelineno-2-33" name="__codelineno-2-33" href="#__codelineno-2-33"></a><span class="kd">let</span><span class="w"> </span><span class="n">html</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">String</span><span class="p">::</span><span class="n">from_utf8</span><span class="p">(</span><span class="n">to_bytes</span><span class="p">(</span><span class="n">response</span><span class="p">.</span><span class="n">into_body</span><span class="p">(),</span><span class="w"> </span><span class="kt">usize</span><span class="p">::</span><span class="n">MAX</span><span class="p">).</span><span class="k">await</span><span class="p">.</span><span class="n">unwrap</span><span class="p">().</span><span class="n">to_vec</span><span class="p">())</span>
-<a id="__codelineno-2-34" name="__codelineno-2-34" href="#__codelineno-2-34"></a><span class="w">    </span><span class="p">.</span><span class="n">unwrap</span><span class="p">();</span>
-<a id="__codelineno-2-35" name="__codelineno-2-35" href="#__codelineno-2-35"></a><span class="fm">assert!</span><span class="p">(</span><span class="n">html</span><span class="p">.</span><span class="n">contains</span><span class="p">(</span><span class="s">r#"&lt;meta property="og:title" content="Carona Teresina → Fortaleza"&gt;"#</span><span class="p">));</span>
-<a id="__codelineno-2-36" name="__codelineno-2-36" href="#__codelineno-2-36"></a><span class="fm">assert!</span><span class="p">(</span><span class="n">html</span><span class="p">.</span><span class="n">contains</span><span class="p">(</span><span class="s">r#"&lt;link rel="canonical" href="https://api.example.com/s/1"&gt;"#</span><span class="p">));</span>
-<a id="__codelineno-2-37" name="__codelineno-2-37" href="#__codelineno-2-37"></a><span class="fm">assert!</span><span class="p">(</span><span class="n">html</span><span class="p">.</span><span class="n">contains</span><span class="p">(</span><span class="s">r#"&lt;meta http-equiv="refresh" content="0; url=https://app.example.com/caronas/1"&gt;"#</span><span class="p">));</span>
-<a id="__codelineno-2-38" name="__codelineno-2-38" href="#__codelineno-2-38"></a><span class="p">#</span><span class="w"> </span><span class="p">});</span>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="kd">let</span><span class="w"> </span><span class="n">app</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">make_share_router</span><span class="p">(</span>
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="w">    </span><span class="o">|</span><span class="n">item_id</span><span class="p">:</span><span class="w"> </span><span class="nb">String</span><span class="o">|</span><span class="w"> </span><span class="k">async</span><span class="w"> </span><span class="k">move</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="w">        </span><span class="nb">Ok</span><span class="p">((</span><span class="n">item_id</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="s">"1"</span><span class="p">).</span><span class="n">then</span><span class="p">(</span><span class="o">||</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="w">            </span><span class="n">SharePreviewSchema</span><span class="p">::</span><span class="n">new</span><span class="p">(</span>
+<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="w">                </span><span class="s">"Carona Teresina → Fortaleza"</span><span class="p">,</span>
+<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="w">                </span><span class="s">"Sexta, 18h"</span><span class="p">,</span>
+<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="w">                </span><span class="s">"https://app.example.com/caronas/1"</span><span class="p">,</span>
+<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="w">            </span><span class="p">)</span>
+<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="w">        </span><span class="p">}))</span>
+<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a><span class="w">    </span><span class="p">},</span>
+<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a><span class="w">    </span><span class="s">"https://api.example.com"</span><span class="p">,</span>
+<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a><span class="w">    </span><span class="n">SharePreviewSchema</span><span class="p">::</span><span class="n">new</span><span class="p">(</span><span class="s">"BusCar"</span><span class="p">,</span><span class="w"> </span><span class="s">"Caronas entre cidades"</span><span class="p">,</span><span class="w"> </span><span class="s">"https://app.example.com"</span><span class="p">),</span>
+<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a><span class="w">    </span><span class="n">ShareRouterOptions</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a><span class="w">        </span><span class="n">site_name</span><span class="p">:</span><span class="w"> </span><span class="nb">Some</span><span class="p">(</span><span class="s">"BusCar"</span><span class="p">.</span><span class="n">to_owned</span><span class="p">()),</span>
+<a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a><span class="w">        </span><span class="n">link_text</span><span class="p">:</span><span class="w"> </span><span class="s">"Abrir"</span><span class="p">.</span><span class="n">to_owned</span><span class="p">(),</span>
+<a id="__codelineno-2-21" name="__codelineno-2-21" href="#__codelineno-2-21"></a><span class="w">        </span><span class="o">..</span><span class="n">ShareRouterOptions</span><span class="p">::</span><span class="n">default</span><span class="p">()</span>
+<a id="__codelineno-2-22" name="__codelineno-2-22" href="#__codelineno-2-22"></a><span class="w">    </span><span class="p">},</span>
+<a id="__codelineno-2-23" name="__codelineno-2-23" href="#__codelineno-2-23"></a><span class="p">)</span>
+<a id="__codelineno-2-24" name="__codelineno-2-24" href="#__codelineno-2-24"></a><span class="p">.</span><span class="n">unwrap</span><span class="p">();</span>
+<a id="__codelineno-2-25" name="__codelineno-2-25" href="#__codelineno-2-25"></a>
+<a id="__codelineno-2-26" name="__codelineno-2-26" href="#__codelineno-2-26"></a><span class="kd">let</span><span class="w"> </span><span class="n">response</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">app</span>
+<a id="__codelineno-2-27" name="__codelineno-2-27" href="#__codelineno-2-27"></a><span class="w">    </span><span class="p">.</span><span class="n">oneshot</span><span class="p">(</span><span class="n">Request</span><span class="p">::</span><span class="n">get</span><span class="p">(</span><span class="s">"/s/1"</span><span class="p">).</span><span class="n">body</span><span class="p">(</span><span class="n">Body</span><span class="p">::</span><span class="n">empty</span><span class="p">()).</span><span class="n">unwrap</span><span class="p">())</span>
+<a id="__codelineno-2-28" name="__codelineno-2-28" href="#__codelineno-2-28"></a><span class="w">    </span><span class="p">.</span><span class="k">await</span>
+<a id="__codelineno-2-29" name="__codelineno-2-29" href="#__codelineno-2-29"></a><span class="w">    </span><span class="p">.</span><span class="n">unwrap</span><span class="p">();</span>
+<a id="__codelineno-2-30" name="__codelineno-2-30" href="#__codelineno-2-30"></a><span class="fm">assert_eq!</span><span class="p">(</span><span class="n">response</span><span class="p">.</span><span class="n">status</span><span class="p">(),</span><span class="w"> </span><span class="n">StatusCode</span><span class="p">::</span><span class="n">OK</span><span class="p">);</span>
+<a id="__codelineno-2-31" name="__codelineno-2-31" href="#__codelineno-2-31"></a><span class="fm">assert_eq!</span><span class="p">(</span><span class="n">response</span><span class="p">.</span><span class="n">headers</span><span class="p">()[</span><span class="s">"cache-control"</span><span class="p">],</span><span class="w"> </span><span class="s">"public, max-age=600"</span><span class="p">);</span>
+<a id="__codelineno-2-32" name="__codelineno-2-32" href="#__codelineno-2-32"></a><span class="kd">let</span><span class="w"> </span><span class="n">html</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">String</span><span class="p">::</span><span class="n">from_utf8</span><span class="p">(</span><span class="n">to_bytes</span><span class="p">(</span><span class="n">response</span><span class="p">.</span><span class="n">into_body</span><span class="p">(),</span><span class="w"> </span><span class="kt">usize</span><span class="p">::</span><span class="n">MAX</span><span class="p">).</span><span class="k">await</span><span class="p">.</span><span class="n">unwrap</span><span class="p">().</span><span class="n">to_vec</span><span class="p">())</span>
+<a id="__codelineno-2-33" name="__codelineno-2-33" href="#__codelineno-2-33"></a><span class="w">    </span><span class="p">.</span><span class="n">unwrap</span><span class="p">();</span>
+<a id="__codelineno-2-34" name="__codelineno-2-34" href="#__codelineno-2-34"></a><span class="fm">assert!</span><span class="p">(</span><span class="n">html</span><span class="p">.</span><span class="n">contains</span><span class="p">(</span><span class="s">r#"&lt;meta property="og:title" content="Carona Teresina → Fortaleza"&gt;"#</span><span class="p">));</span>
+<a id="__codelineno-2-35" name="__codelineno-2-35" href="#__codelineno-2-35"></a><span class="fm">assert!</span><span class="p">(</span><span class="n">html</span><span class="p">.</span><span class="n">contains</span><span class="p">(</span><span class="s">r#"&lt;link rel="canonical" href="https://api.example.com/s/1"&gt;"#</span><span class="p">));</span>
+<a id="__codelineno-2-36" name="__codelineno-2-36" href="#__codelineno-2-36"></a><span class="fm">assert!</span><span class="p">(</span><span class="n">html</span><span class="p">.</span><span class="n">contains</span><span class="p">(</span><span class="s">r#"&lt;meta http-equiv="refresh" content="0; url=https://app.example.com/caronas/1"&gt;"#</span><span class="p">));</span>
 </code></pre></div>
 <p><code>public_url</code> é a origem pública da API, porque o robô precisa de URL
 absoluta e o <code>Host</code> da requisição não é confiável atrás de proxy. Todo texto

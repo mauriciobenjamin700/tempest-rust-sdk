@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Blocos compartilhados axum + SeaORM — porte Rust do tempest-fastapi-sdk.">
+        <meta name="description" content="Biblioteca para construir APIs web em Rust com axum e SeaORM.">
       
       
       
@@ -310,6 +310,60 @@
     
   
     Início
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../install-rust/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Instale o Rust
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../first-project/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Sua primeira API
   
 
     
@@ -2681,7 +2735,6 @@ também <code>api</code>; o <code>OpenPixSettings</code>, <code>settings</code>.
 <a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>
 <a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="kd">let</span><span class="w"> </span><span class="n">http</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">HttpClient</span><span class="p">::</span><span class="n">new</span><span class="p">(</span><span class="n">settings</span><span class="p">.</span><span class="n">openpix_kwargs</span><span class="p">().</span><span class="n">into</span><span class="p">()).</span><span class="n">unwrap</span><span class="p">();</span>
 <a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="kd">let</span><span class="w"> </span><span class="n">openpix</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OpenPixClient</span><span class="p">::</span><span class="n">new</span><span class="p">(</span><span class="n">http</span><span class="p">);</span>
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="p">#</span><span class="w"> </span><span class="kd">let</span><span class="w"> </span><span class="n">_</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">openpix</span><span class="p">;</span>
 </code></pre></div>
 <h2 id="2-cobrar">2. Cobrar<a class="headerlink" href="#2-cobrar" title="Permanent link">&para;</a></h2>
 <p>O construtor pede só o que a API exige; o resto é um método por campo. Com
@@ -2700,7 +2753,6 @@ também <code>api</code>; o <code>OpenPixSettings</code>, <code>settings</code>.
 <a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">created</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">openpix</span><span class="p">.</span><span class="n">create_charge</span><span class="p">(</span><span class="o">&amp;</span><span class="n">params</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">payload</span><span class="p">).</span><span class="k">await</span><span class="o">?</span><span class="p">;</span>
 <a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="w">    </span><span class="nb">Ok</span><span class="p">(</span><span class="n">created</span><span class="p">.</span><span class="n">br_code</span><span class="p">)</span>
 <a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="p">}</span>
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="p">#</span><span class="w"> </span><span class="kd">let</span><span class="w"> </span><span class="n">_</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">charge</span><span class="p">;</span>
 </code></pre></div>
 <p>Todo valor da API é um número inteiro de <strong>centavos</strong>. <code>reais_to_cents</code> converte
 reais; <code>to_cents</code> lê um <code>value</code> que já está em centavos, de um JSON cru.</p>
@@ -2749,7 +2801,6 @@ reais; <code>to_cents</code> lê um <code>value</code> que já está em centavos
 <a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="w">        </span><span class="n">_</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span>
 <a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="w">    </span><span class="p">}</span>
 <a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="p">}</span>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="p">#</span><span class="w"> </span><span class="kd">let</span><span class="w"> </span><span class="n">_</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">refused</span><span class="p">;</span>
 </code></pre></div>
 <p>O status e o corpo ficam em <code>error.status()</code> e <code>error.response()</code>. O texto do erro e o
 <code>Debug</code> não trazem o corpo, a URL nem o AppID.</p>
@@ -2793,7 +2844,6 @@ responde <code>401</code> quando ela não bate.</p>
 <a id="__codelineno-5-17" name="__codelineno-5-17" href="#__codelineno-5-17"></a><span class="w">    </span><span class="s">"/webhooks/openpix"</span><span class="p">,</span>
 <a id="__codelineno-5-18" name="__codelineno-5-18" href="#__codelineno-5-18"></a><span class="w">    </span><span class="n">post</span><span class="p">(</span><span class="n">webhook</span><span class="p">).</span><span class="n">layer</span><span class="p">(</span><span class="n">Extension</span><span class="p">(</span><span class="n">OpenPixWebhookVerification</span><span class="p">::</span><span class="n">new</span><span class="p">(</span><span class="n">verifier</span><span class="p">))),</span>
 <a id="__codelineno-5-19" name="__codelineno-5-19" href="#__codelineno-5-19"></a><span class="p">);</span>
-<a id="__codelineno-5-20" name="__codelineno-5-20" href="#__codelineno-5-20"></a><span class="p">#</span><span class="w"> </span><span class="kd">let</span><span class="w"> </span><span class="n">_</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">app</span><span class="p">;</span>
 </code></pre></div>
 <p>Evento que esta versão não conhece chega com <code>event</code> em <code>None</code> e o nome em <code>event_name</code>.</p>
 <div class="admonition danger">
@@ -2837,7 +2887,6 @@ lado:</p>
 <a id="__codelineno-6-27" name="__codelineno-6-27" href="#__codelineno-6-27"></a>
 <a id="__codelineno-6-28" name="__codelineno-6-28" href="#__codelineno-6-28"></a><span class="kd">let</span><span class="w"> </span><span class="n">provider</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">build_provider</span><span class="p">(</span><span class="n">HttpClient</span><span class="p">::</span><span class="n">new</span><span class="p">(</span><span class="n">HttpClientOptions</span><span class="p">::</span><span class="n">default</span><span class="p">()).</span><span class="n">unwrap</span><span class="p">());</span>
 <a id="__codelineno-6-29" name="__codelineno-6-29" href="#__codelineno-6-29"></a><span class="fm">assert_eq!</span><span class="p">(</span><span class="n">provider</span><span class="p">.</span><span class="n">provider_name</span><span class="p">(),</span><span class="w"> </span><span class="s">"openpix"</span><span class="p">);</span>
-<a id="__codelineno-6-30" name="__codelineno-6-30" href="#__codelineno-6-30"></a><span class="p">#</span><span class="w"> </span><span class="kd">let</span><span class="w"> </span><span class="n">_</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">settle</span><span class="p">;</span>
 </code></pre></div>
 <table>
 <thead>
@@ -2899,7 +2948,6 @@ qualquer que seja a <code>RetryPolicy</code>:</p>
 <a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a><span class="w">        </span><span class="nb">Err</span><span class="p">(</span><span class="n">PayoutError</span><span class="p">::</span><span class="n">Failed</span><span class="p">(</span><span class="n">_</span><span class="p">))</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="s">"não se sabe: mantenha o débito e consulte"</span><span class="p">,</span>
 <a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a><span class="w">    </span><span class="p">}</span>
 <a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a><span class="p">}</span>
-<a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a><span class="p">#</span><span class="w"> </span><span class="kd">let</span><span class="w"> </span><span class="n">_</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">pay</span><span class="p">;</span>
 </code></pre></div>
 <p><code>Rejected</code> devolve o dinheiro ao saldo, então só aparece quando a OpenPix com certeza não
 pagou:</p>

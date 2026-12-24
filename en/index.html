@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Blocos compartilhados axum + SeaORM — porte Rust do tempest-fastapi-sdk.">
+        <meta name="description" content="Biblioteca para construir APIs web em Rust com axum e SeaORM.">
       
       
       
@@ -14,7 +14,7 @@
       
       
       
-        <link rel="next" href="tutorial/">
+        <link rel="next" href="install-rust/">
       
       
         
@@ -360,6 +360,28 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#what-the-code-looks-like" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What the code looks like
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-ships-ready" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What ships ready
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#installation" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -371,10 +393,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#the-promise" class="md-nav__link">
+  <a href="#where-to-go-next" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The promise
+        Where to go next
       
     </span>
   </a>
@@ -382,10 +404,21 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#what-exists" class="md-nav__link">
+  <a href="#if-you-know-tempest-fastapi-sdk" class="md-nav__link">
     <span class="md-ellipsis">
       
-        What exists
+        If you know tempest-fastapi-sdk
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#module-by-module" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Module by module
       
     </span>
   </a>
@@ -396,6 +429,60 @@
   
 </nav>
       
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="install-rust/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Install Rust
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="first-project/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Your first API
+  
+
+    
+  </span>
+  
+  
+
+      </a>
     </li>
   
 
@@ -2425,6 +2512,28 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#what-the-code-looks-like" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What the code looks like
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-ships-ready" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What ships ready
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#installation" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2436,10 +2545,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#the-promise" class="md-nav__link">
+  <a href="#where-to-go-next" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The promise
+        Where to go next
       
     </span>
   </a>
@@ -2447,10 +2556,21 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#what-exists" class="md-nav__link">
+  <a href="#if-you-know-tempest-fastapi-sdk" class="md-nav__link">
     <span class="md-ellipsis">
       
-        What exists
+        If you know tempest-fastapi-sdk
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#module-by-module" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Module by module
       
     </span>
   </a>
@@ -2478,20 +2598,145 @@
 
 
 <h1 id="tempest-rust-sdk">tempest-rust-sdk<a class="headerlink" href="#tempest-rust-sdk" title="Permanent link">&para;</a></h1>
-<p>Shared <strong>axum + SeaORM</strong> building blocks: the Rust port of the conventions in
-<a href="https://pypi.org/project/tempest-fastapi-sdk/"><code>tempest-fastapi-sdk</code></a>.</p>
+<p><code>tempest-rust-sdk</code> is a library for building <strong>web APIs in Rust</strong>. It works
+with <a href="https://docs.rs/axum">axum</a>, which handles the HTTP routes, and
+<a href="https://www.sea-ql.org/SeaORM/">SeaORM</a>, which handles the database, and
+brings ready what almost every API needs around them: validation of incoming
+data, errors always in the same shape, pagination, login, cache,
+queues, file upload and payments.</p>
+<p>You write the rules of your business. The rest comes from the SDK, already
+tested.</p>
+<div class="admonition tip">
+<p class="admonition-title">Never used Rust?</p>
+<p>Start with <strong><a href="install-rust/">Install Rust</a></strong> and go on to
+<strong><a href="first-project/">Your first API</a></strong>: creating the project with <code>cargo</code>
+and answering the first request, one command at a time.</p>
+</div>
+<h2 id="what-the-code-looks-like">What the code looks like<a class="headerlink" href="#what-the-code-looks-like" title="Permanent link">&para;</a></h2>
+<p>A route that receives a product. The rules live in the <code>struct</code> itself: a name
+with at least one character and a price that is not negative.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="k">use</span><span class="w"> </span><span class="n">axum</span><span class="p">::</span><span class="n">routing</span><span class="p">::</span><span class="n">post</span><span class="p">;</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="k">use</span><span class="w"> </span><span class="n">axum</span><span class="p">::{</span><span class="n">Json</span><span class="p">,</span><span class="w"> </span><span class="n">Router</span><span class="p">};</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="k">use</span><span class="w"> </span><span class="n">serde</span><span class="p">::</span><span class="n">Serialize</span><span class="p">;</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="k">use</span><span class="w"> </span><span class="n">tempest_rust_sdk</span><span class="p">::</span><span class="n">Schema</span><span class="p">;</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="k">use</span><span class="w"> </span><span class="n">tempest_rust_sdk</span><span class="p">::</span><span class="n">api</span><span class="p">::{</span><span class="n">ExceptionHandlerOptions</span><span class="p">,</span><span class="w"> </span><span class="n">ValidJson</span><span class="p">,</span><span class="w"> </span><span class="n">register_exception_handlers</span><span class="p">};</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="cp">#[derive(Serialize, Schema)]</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="k">struct</span><span class="w"> </span><span class="nc">ProductSchema</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="w">    </span><span class="cp">#[schema(min_length = 1)]</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="w">    </span><span class="n">name</span><span class="p">:</span><span class="w"> </span><span class="nb">String</span><span class="p">,</span>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="w">    </span><span class="cp">#[schema(ge = 0)]</span>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="w">    </span><span class="n">price</span><span class="p">:</span><span class="w"> </span><span class="kt">i64</span><span class="p">,</span>
+<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="p">}</span>
+<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>
+<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="k">async</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">create_product</span><span class="p">(</span><span class="n">ValidJson</span><span class="p">(</span><span class="n">product</span><span class="p">):</span><span class="w"> </span><span class="nc">ValidJson</span><span class="o">&lt;</span><span class="n">ProductSchema</span><span class="o">&gt;</span><span class="p">)</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nc">Json</span><span class="o">&lt;</span><span class="n">ProductSchema</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="w">    </span><span class="n">Json</span><span class="p">(</span><span class="n">product</span><span class="p">)</span>
+<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="p">}</span>
+<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>
+<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="k">pub</span><span class="w"> </span><span class="k">fn</span><span class="w"> </span><span class="nf">build_app</span><span class="p">()</span><span class="w"> </span><span class="p">-&gt;</span><span class="w"> </span><span class="nc">Router</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">routes</span><span class="p">:</span><span class="w"> </span><span class="nc">Router</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Router</span><span class="p">::</span><span class="n">new</span><span class="p">().</span><span class="n">route</span><span class="p">(</span><span class="s">"/products"</span><span class="p">,</span><span class="w"> </span><span class="n">post</span><span class="p">(</span><span class="n">create_product</span><span class="p">));</span>
+<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a><span class="w">    </span><span class="n">register_exception_handlers</span><span class="p">(</span><span class="n">routes</span><span class="p">,</span><span class="w"> </span><span class="n">ExceptionHandlerOptions</span><span class="p">::</span><span class="n">default</span><span class="p">())</span>
+<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a><span class="p">}</span>
+</code></pre></div>
+<p>Send a wrong product, <code>{"price": -1}</code>. The <code>create_product</code> function is not even
+called, and the answer is a <code>422</code> that says everything that is wrong:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="p">{</span><span class="nt">"detail"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">  </span><span class="p">{</span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"missing"</span><span class="p">,</span><span class="w"> </span><span class="nt">"loc"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"body"</span><span class="p">,</span><span class="w"> </span><span class="s2">"name"</span><span class="p">],</span><span class="w"> </span><span class="nt">"msg"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Field required"</span><span class="p">,</span><span class="w"> </span><span class="nt">"input"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"price"</span><span class="p">:</span><span class="w"> </span><span class="mi">-1</span><span class="p">}},</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">  </span><span class="p">{</span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"greater_than_equal"</span><span class="p">,</span><span class="w"> </span><span class="nt">"loc"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"body"</span><span class="p">,</span><span class="w"> </span><span class="s2">"price"</span><span class="p">],</span><span class="w"> </span><span class="nt">"msg"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Input should be greater than or equal to 0"</span><span class="p">,</span><span class="w"> </span><span class="nt">"input"</span><span class="p">:</span><span class="w"> </span><span class="mi">-1</span><span class="p">,</span><span class="w"> </span><span class="nt">"ctx"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"ge"</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">}}</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="p">]}</span>
+</code></pre></div>
+<h2 id="what-ships-ready">What ships ready<a class="headerlink" href="#what-ships-ready" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>You need</th>
+<th>Use</th>
+<th>Page</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>to refuse invalid data and answer errors in one shape</td>
+<td><code>Schema</code>, <code>ValidJson</code>, <code>AppError</code></td>
+<td><a href="api/">API</a>, <a href="exceptions/">Exceptions</a></td>
+</tr>
+<tr>
+<td>tables, filters and pagination</td>
+<td><code>#[model]</code>, <code>BaseRepository</code></td>
+<td><a href="db/">Database</a>, <a href="schemas/">Schemas</a></td>
+</tr>
+<tr>
+<td>service layers without repeated code</td>
+<td><code>BaseService</code>, <code>BaseController</code></td>
+<td><a href="services/">Services and controllers</a></td>
+</tr>
+<tr>
+<td>signup, login and permissions</td>
+<td><code>UserAuthService</code>, <code>make_auth_router</code></td>
+<td><a href="auth-flows/">Signup and login</a>, <a href="authz/">Authorization</a></td>
+</tr>
+<tr>
+<td>settings from environment variables</td>
+<td><code>#[derive(Settings)]</code></td>
+<td><a href="settings/">Settings</a></td>
+</tr>
+<tr>
+<td>a Redis cache</td>
+<td><code>cached</code></td>
+<td><a href="cache/">Cache</a></td>
+</tr>
+<tr>
+<td>background tasks and messages</td>
+<td><code>MessageBroker</code></td>
+<td><a href="queue/">Queue</a>, <a href="tasks/">Tasks</a></td>
+</tr>
+<tr>
+<td>to receive files</td>
+<td>local or S3 storage</td>
+<td><a href="storage/">Storage</a>, <a href="storage-s3/">S3</a></td>
+</tr>
+<tr>
+<td>to charge through Pix and cards</td>
+<td><code>PixProvider</code>, <code>CardProvider</code></td>
+<td><a href="payment/">Payments</a></td>
+</tr>
+<tr>
+<td>logs, metrics and tracing</td>
+<td><code>configure_logging</code>, <code>Timed</code></td>
+<td><a href="core/">Logging</a>, <a href="observability/">Operations</a>, <a href="otel/">OpenTelemetry</a></td>
+</tr>
+<tr>
+<td>to test the whole app</td>
+<td><code>make_test_database</code></td>
+<td><a href="testing/">Testing</a></td>
+</tr>
+</tbody>
+</table>
+<p>The menu has every page, and the reference of each item is on
+<a href="https://docs.rs/tempest-rust-sdk">docs.rs</a>.</p>
 <h2 id="installation">Installation<a class="headerlink" href="#installation" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>cargo<span class="w"> </span>add<span class="w"> </span>tempest-rust-sdk<span class="w"> </span>--features<span class="w"> </span>api,sqlite
+<p>Inside a project created with <code>cargo new</code>, with Rust 1.94 or newer:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>cargo<span class="w"> </span>add<span class="w"> </span>tempest-rust-sdk<span class="w"> </span>--features<span class="w"> </span>api,sqlite
 </code></pre></div>
-<p>Or straight in <code>Cargo.toml</code>:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="k">[dependencies]</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="n">tempest-rust-sdk</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">version</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"0.3"</span><span class="p">,</span><span class="w"> </span><span class="n">features</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"api"</span><span class="p">,</span><span class="w"> </span><span class="s2">"sqlite"</span><span class="p">]</span><span class="w"> </span><span class="p">}</span>
+<p>The base crate is lean. Each capability is a Cargo <em>feature</em> you turn on when
+you need it, such as <code>api</code>, <code>sqlite</code>, <code>postgres</code>, <code>auth</code>, <code>cache</code> or <code>email</code>.
+Every page says which one is its own. In <code>Cargo.toml</code>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="k">[dependencies]</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="n">tempest-rust-sdk</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">version</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"0.3"</span><span class="p">,</span><span class="w"> </span><span class="n">features</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"api"</span><span class="p">,</span><span class="w"> </span><span class="s2">"sqlite"</span><span class="p">]</span><span class="w"> </span><span class="p">}</span>
 </code></pre></div>
-<p>Needs Rust 1.94 or newer.</p>
-<p>Every Cargo feature has the name of the Python extra it ports (<code>auth</code>,
-<code>cache</code>, <code>email</code>, ...), and the base crate pulls none of them. The API
-reference lives on <a href="https://docs.rs/tempest-rust-sdk">docs.rs</a>.</p>
-<h2 id="the-promise">The promise<a class="headerlink" href="#the-promise" title="Permanent link">&para;</a></h2>
+<h2 id="where-to-go-next">Where to go next<a class="headerlink" href="#where-to-go-next" title="Permanent link">&para;</a></h2>
+<ol>
+<li><a href="install-rust/">Install Rust</a>: the compiler and <code>cargo</code>.</li>
+<li><a href="first-project/">Your first API</a>: creating the project and answering the
+   first request.</li>
+<li><a href="tutorial/">First service</a>: database, validation, layers and tests, in a
+   whole service.</li>
+<li><a href="cli/">The <code>tempest</code> CLI</a>: generating a project already split into layers.</li>
+</ol>
+<h2 id="if-you-know-tempest-fastapi-sdk">If you know tempest-fastapi-sdk<a class="headerlink" href="#if-you-know-tempest-fastapi-sdk" title="Permanent link">&para;</a></h2>
+<p>This crate is the Rust version of
+<a href="https://pypi.org/project/tempest-fastapi-sdk/"><code>tempest-fastapi-sdk</code></a>, the
+Python SDK of the same family. You do not need to know it to use this one.</p>
 <p><strong>Same names, same semantics and the same HTTP contract</strong> as the Python
 SDK, translated into Rust's type system. A React client cannot tell which of
 the two SDKs answers: error envelope, pagination and status codes are
@@ -2522,7 +2767,8 @@ identical. Every page proves it with a contract test against Python.</p>
 </tr>
 </tbody>
 </table>
-<h2 id="what-exists">What exists<a class="headerlink" href="#what-exists" title="Permanent link">&para;</a></h2>
+<p>Every Cargo feature has the name of the Python extra it ports.</p>
+<h2 id="module-by-module">Module by module<a class="headerlink" href="#module-by-module" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="core/">Core</a>: JSON logging identical to Python's, secret redaction and
   the request id on every line.</li>
