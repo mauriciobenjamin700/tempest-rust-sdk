@@ -56,9 +56,11 @@ ou não determinístico, que nenhum teste Rust nota.
 
 - **Fixtures de contrato** vêm do Python real:
   `make fixtures`, que roda `scripts/python_sdk.sh scripts/python_fixtures.py`.
-  O `python_sdk.sh` exporta a tag `v1.0.0` do `../tempest-fastapi-sdk` para
+  O `python_sdk.sh` exporta a tag `v1.14.0` do `../tempest-fastapi-sdk` para
   `target/python-sdk/` e roda nela: commit novo no repo Python não vaza para
-  a fixture. Subir a base é trocar o `TAG` do script e regenerar.
+  a fixture. Subir a base é trocar o `TAG` do script e regenerar. As
+  fixtures commitadas permanecem em `v1.0.0` até que as mudanças de
+  comportamento e schema da `v1.1..v1.14` sejam portadas para o Rust.
   O script grava `tests/fixtures/*.json` e `builtin_translations.json`. Nunca
   edite fixture à mão: caso novo entra no script e é regenerado.
 - **Página nova do site** entra no `nav` do `mkdocs.yml` (PT + `nav_translations`)

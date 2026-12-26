@@ -25,7 +25,6 @@ import random
 from collections.abc import Callable
 from typing import Any
 
-import tempest_fastapi_sdk
 from tempest_fastapi_sdk.geo import (
     OSM_DRIVABLE_HIGHWAYS,
     OSM_GEOJSON_COORDINATE_DIGITS,
@@ -45,10 +44,8 @@ from tempest_fastapi_sdk.geo import (
 SIDE: int = 9
 """Corners per side of the town."""
 
-PARITY: pathlib.Path = (
-    pathlib.Path(tempest_fastapi_sdk.__file__).parent.parent / "tests" / "geo" / "fixtures" / "map_matching_parity.json"
-)
-"""The Python SDK's own fixture, in the pinned copy."""
+PARITY: pathlib.Path = pathlib.Path(__file__).resolve().parent / "data" / "map_matching_parity.json"
+"""Parity scenarios copied from ``tempest-geo`` v0.3.0 (identical to SDK v1.0.0)."""
 
 OPTION_NAMES: dict[str, str] = {
     "radiusM": "radius_m", "detourPerSecondM": "detour_per_second_m", "maxIntervalS": "max_interval_s",

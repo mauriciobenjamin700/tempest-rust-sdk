@@ -47,8 +47,9 @@ from tempest_fastapi_sdk.integrations.payment.adapters import (
     make_mercado_pago_router,
 )
 from tempest_fastapi_sdk.settings import EnvironmentSettings, MercadoPagoSettings
-from tempest_fastapi_sdk.testing.fakes import FakeMercadoPagoOrdersAPI
-from tempest_fastapi_sdk.testing.fakes.mercado_pago import FakeOrdersSnapshot, make_fake_orders_app
+from tempest_fastapi_sdk.testing.fakes.mercado_pago import make_fake_orders_app
+from tempest_integrations.testing import FakeMercadoPagoOrdersAPI
+from tempest_integrations.testing.mercado_pago import FakeOrdersSnapshot
 from typer.testing import CliRunner
 
 SECRET: str = "mp-fake-fixture"

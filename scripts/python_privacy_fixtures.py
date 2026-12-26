@@ -776,7 +776,7 @@ def record_storage() -> dict[str, Any]:
             ("delete_all 10", lambda: store.delete_all(10)),
         ]
         steps: list[dict[str, Any]] = []
-        with mock.patch("tempest_fastapi_sdk.utils.signed_url.utcnow", return_value=NOW):
+        with mock.patch("tempest_common.security.signed_url.utcnow", return_value=NOW):
             for label, call in calls:
                 steps.append({"step": label, **outcome(call)})
         files = sorted(str(path.relative_to(root / "store")) for path in (root / "store").rglob("*") if path.is_file())

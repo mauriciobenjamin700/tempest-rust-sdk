@@ -18,7 +18,7 @@ from unittest import mock
 
 import pyotp
 
-from tempest_fastapi_sdk.utils import totp as totp_module
+from tempest_common.security import totp as totp_module
 from tempest_fastapi_sdk.utils.opaque_token import hash_opaque_token, verify_opaque_token
 from tempest_fastapi_sdk.utils.totp import TOTPHelper
 

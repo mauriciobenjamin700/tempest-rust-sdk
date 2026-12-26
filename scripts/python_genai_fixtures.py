@@ -33,7 +33,8 @@ from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanE
 from pydantic import BaseModel, Field, ValidationError
 
 from tempest_fastapi_sdk.genai import batching, completion, generation_cache, hosted, structured, tokens
-from tempest_fastapi_sdk.genai.schemas import GenerationConfig, _layer_config
+from tempest_agents.genai.schemas import _layer_config
+from tempest_fastapi_sdk.genai.schemas import GenerationConfig
 from tempest_fastapi_sdk.genai.tracing import genai_span
 from tempest_fastapi_sdk.schemas import BaseSchema
 

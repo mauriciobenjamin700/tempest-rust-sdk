@@ -13,10 +13,10 @@ from tempest_fastapi_sdk.geo import BoundingBox, Coordinate, TravelEstimate, Tra
 from tempest_fastapi_sdk.geo.places import PlaceSchema
 from tempest_fastapi_sdk.testing.fakes import (
     FakeGeocodingBackend,
-    FakeGmapsScraperClient,
     FakePlacesBackend,
     FakeRoutingBackend,
 )
+from tempest_integrations.testing import FakeGmapsScraperClient
 
 GMAPS_CSV: str = (
     "place_id,title,latitude,longitude,address,category,phone,review_rating,complete_address\n"

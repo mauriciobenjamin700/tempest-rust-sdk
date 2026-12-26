@@ -40,7 +40,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_asyn
 from sqlalchemy.pool import StaticPool
 
 from python_auth_flows_fixtures import auth_service_patches
-import tempest_fastapi_sdk.utils.jwt as jwt_module
+import tempest_common.security.jwt as jwt_module
 from tempest_fastapi_sdk import BaseModel, register_exception_handlers
 from tempest_fastapi_sdk.auth import UserAuthService, make_auth_router
 from tempest_fastapi_sdk.utils import (

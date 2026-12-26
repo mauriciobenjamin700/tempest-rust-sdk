@@ -42,7 +42,7 @@ from tempest_fastapi_sdk.api.middlewares.honeypot import RedisBanStore
 from tempest_fastapi_sdk.api.middlewares.idempotency import CachedResponse, RedisIdempotencyStore
 from tempest_fastapi_sdk.api.middlewares.rate_limit import _SLIDING_WINDOW_LUA, RedisRateLimitStore
 from tempest_fastapi_sdk.cache import AsyncRedisManager, CacheInvalidator, cached
-from tempest_fastapi_sdk.cache.decorator import _default_key_builder
+from tempest_common.cache.decorator import _default_key_builder
 
 FROZEN_EPOCH: int = 1767225600
 """The instant ``scripts/with_redis.sh`` freezes the server's wall clock at.

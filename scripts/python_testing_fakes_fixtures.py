@@ -35,18 +35,20 @@ from tempest_fastapi_sdk.integrations.social.linkedin import (
 from tempest_fastapi_sdk.push import PushDevice, PushPayloadSchema
 from tempest_fastapi_sdk.testing import admin_csrf_token
 from tempest_fastapi_sdk.testing.fakes import (
-    FakeApifyClient,
     FakeEmailUtils,
-    FakeLinkedInClient,
     FakeObjectStorageClient,
     FakePushDispatcher,
+)
+from tempest_fastapi_sdk.testing.fakes.storage import DEFAULT_FAKE_BUCKET, FAKE_STREAM_CHUNK_SIZE
+from tempest_integrations.testing import (
+    FakeApifyClient,
+    FakeLinkedInClient,
     FakeRevenueCatClient,
     FakeZapClient,
     make_zap_inbound,
     make_zap_status,
     sign_zap_webhook,
 )
-from tempest_fastapi_sdk.testing.fakes.storage import DEFAULT_FAKE_BUCKET, FAKE_STREAM_CHUNK_SIZE
 
 
 async def record_storage_fake() -> dict[str, Any]:

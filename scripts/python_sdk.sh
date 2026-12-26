@@ -1,6 +1,6 @@
 #!/bin/sh
 set -eu
-TAG="v1.0.0"
+TAG="v1.14.0"
 SOURCE="${TEMPEST_FASTAPI_SDK:-../tempest-fastapi-sdk}"
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 PINNED="$ROOT/target/python-sdk/$TAG"

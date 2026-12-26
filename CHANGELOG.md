@@ -5,6 +5,23 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Alterado
+
+- `scripts/python_sdk.sh` passa a fixar `TAG="v1.14.0"` do `tempest-fastapi-sdk`
+  (antes `v1.0.0`), com os scripts de geração e gravação de fixtures ajustados
+  para os módulos extraídos para `tempest-common`, `tempest-workers`,
+  `tempest-integrations`, `tempest-agents` e `tempest-geo`.
+- `scripts/geo_roads_fixtures` (`scripts/python_geo_roads_fixtures.py`) passa a
+  ler a cópia versionada `scripts/data/map_matching_parity.json` (idêntica à do
+  `tempest-fastapi-sdk` `v1.0.0` e do `tempest-geo` `v0.3.0`), já que o arquivo
+  saiu do `tempest-fastapi-sdk` na `v1.3.5`.
+- `docs/internal/decisions.md` (D37) atualiza o caminho de
+  `tempest_fastapi_sdk/api/oauth.py` para `tempest-common`
+  (`tempest_common/security/oauth/clients.py` e `oidc.py`).
+- As fixtures commitadas em `crates/tempest-rust-sdk/tests/fixtures/` e os
+  assets gerados continuam em `v1.0.0` até que as mudanças de comportamento e
+  schema da `v1.1..v1.14` do SDK Python sejam portadas para o Rust.
+
 ## [0.3.0] — 2026-12-23
 
 Base do contrato: `tempest-fastapi-sdk` v1.0.0. Entram os pagamentos pela OpenPix

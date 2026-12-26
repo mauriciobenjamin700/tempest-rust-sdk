@@ -50,7 +50,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 from sqlalchemy.pool import StaticPool
 
-import tempest_fastapi_sdk.webpush.dispatcher as dispatcher_module
+import tempest_common.webpush.dispatcher as dispatcher_module
 from python_ports import closed_port
 from python_push_support import (
     AUTH,

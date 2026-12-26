@@ -40,7 +40,7 @@ from tempest_fastapi_sdk.sse import (
     make_sse_router,
     sse_response,
 )
-from tempest_fastapi_sdk.utils import jwt as jwt_module
+from tempest_common.security import jwt as jwt_module
 
 SECRET: str = "s3cret-key-with-at-least-32-bytes!!"
 """The signing secret of every ticket."""

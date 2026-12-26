@@ -103,7 +103,7 @@ def scripted() -> Iterator[None]:
     ids = counter_ids()
     with (
         mock.patch("tempest_fastapi_sdk.storage.tus.router.datetime", FrozenDatetime),
-        mock.patch("tempest_fastapi_sdk.storage.tus.models.datetime", FrozenDatetime),
+        mock.patch("tempest_common.storage.tus.models.datetime", FrozenDatetime),
         mock.patch("tempest_fastapi_sdk.storage.tus.router.secrets.token_urlsafe", lambda _n: next(ids)),
     ):
         yield

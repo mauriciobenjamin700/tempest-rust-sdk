@@ -48,13 +48,11 @@ from tempest_fastapi_sdk.genai.rag import (
     WebSearch,
     build_context,
     chunk_text,
-    extract,
-    memory,
-    name_search,
     reciprocal_rank_fusion,
 )
-from tempest_fastapi_sdk.genai.rag.hybrid import _tokenize
-from tempest_fastapi_sdk.genai.rag.schemas import _chunk_identity
+from tempest_agents.genai.rag import extract, memory, name_search
+from tempest_agents.genai.rag.hybrid import _tokenize
+from tempest_agents.genai.rag.schemas import _chunk_identity
 from tempest_fastapi_sdk.utils.http_client import HTTPClient
 
 LETTERS: str = "aeiourstlmn"
