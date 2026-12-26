@@ -57,8 +57,8 @@ import tempest_fastapi_sdk.admin._routes_auth as admin_routes_auth_module
 import tempest_fastapi_sdk.admin._routes_pages as admin_routes_pages_module
 import tempest_fastapi_sdk.admin.auth as admin_auth_module
 import tempest_fastapi_sdk.admin.router as admin_router_module
-import tempest_fastapi_sdk.utils.datetime as datetime_module
-import tempest_fastapi_sdk.utils.totp as totp_module
+import tempest_common.security.totp as totp_module
+import tempest_common.utils.datetime as datetime_module
 from tempest_fastapi_sdk import AsyncDatabaseManager, BaseModel
 from tempest_fastapi_sdk.db import BaseUserModel, MFAMixin
 from tempest_fastapi_sdk.utils import AttemptThrottle, InMemoryThrottleBackend, PasswordUtils

@@ -62,8 +62,8 @@ from tempest_fastapi_sdk.geo import (
     uf_centroid,
     within_radius,
 )
-from tempest_fastapi_sdk.geo import _br_municipalities_data as municipalities_data
-from tempest_fastapi_sdk.geo import _br_states_geometry_data as outlines_data
+from tempest_geo import _br_municipalities_data as municipalities_data
+from tempest_geo import _br_states_geometry_data as outlines_data
 from tempest_fastapi_sdk.geo.location import BRLocationDistributionSchema, BRStateCountSchema
 from tempest_fastapi_sdk.utils.locations import UFEnum, is_valid_uf, list_states, normalize_uf
 
@@ -593,5 +593,5 @@ def write_geo_data(crate: pathlib.Path) -> None:
     ]
     (data / "br_municipalities.json").write_text("\n".join(lines) + "\n")
     (data / "br_state_outlines.txt").write_text(outlines_data.BR_STATE_OUTLINES)
-    source = resources.files("tempest_fastapi_sdk.utils") / "data" / "br_locations.json"
+    source = resources.files("tempest_common.br") / "data" / "br_locations.json"
     (crate / "src" / "locations" / "br_locations.json").write_bytes(source.read_bytes())

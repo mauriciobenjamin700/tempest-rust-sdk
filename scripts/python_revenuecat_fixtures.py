@@ -51,7 +51,7 @@ from tempest_fastapi_sdk.integrations.subscriptions.revenuecat import (
     verify_authorization,
     verify_signature,
 )
-from tempest_fastapi_sdk.integrations.subscriptions.revenuecat import webhooks as rc_webhooks
+from tempest_integrations.subscriptions.revenuecat import webhooks as rc_webhooks
 
 NOW: float = 1_700_000_000.0
 """Fixed wall clock, seconds since the epoch."""

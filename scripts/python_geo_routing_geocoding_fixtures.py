@@ -603,7 +603,7 @@ async def record_cache() -> dict[str, Any]:
 
     now: list[float] = [100.0]
     memory_steps: list[dict[str, Any]] = []
-    with patch("tempest_fastapi_sdk.geo.cache.time.monotonic", side_effect=lambda: now[0]):
+    with patch("tempest_geo.cache.time.monotonic", side_effect=lambda: now[0]):
         store: InMemoryGeocodeCacheStore = InMemoryGeocodeCacheStore()
         inner: _RecordingGeocoder = _RecordingGeocoder(lambda _op, arg: sample if arg != "nowhere" else None)
         cached: CachedGeocodingBackend = CachedGeocodingBackend(backend=inner, store=store, ttl_seconds=60)

@@ -39,7 +39,7 @@ from tempest_fastapi_sdk.storage import (
     LocalObjectStorageClient,
     make_local_storage_router,
 )
-from tempest_fastapi_sdk.storage import local_crypto
+from tempest_common.storage import local_crypto
 from tempest_fastapi_sdk.storage.local_crypto import EncryptedHeader, block_layout, check_encryption_keys
 
 NOW: datetime = datetime(2026, 1, 2, 3, 4, 5, tzinfo=UTC)
@@ -415,7 +415,7 @@ def record_client(root: pathlib.Path) -> dict[str, Any]:
         "objects": sorted(p.relative_to(root / "store").as_posix() for p in (root / "store").rglob("*") if p.is_file()),
         "dirs": sorted(p.relative_to(root / "store").as_posix() for p in (root / "store").rglob("*") if p.is_dir()),
     }
-    with mock.patch("tempest_fastapi_sdk.utils.signed_url.utcnow", return_value=NOW):
+    with mock.patch("tempest_common.security.signed_url.utcnow", return_value=NOW):
         links: dict[str, Any] = {
             "get": error_of(lambda: client.presigned_get_url("docs/a.txt")),
             "get_overrides": error_of(lambda: client.presigned_get_url("docs/a b.txt", filename="r é.pdf", media_type="application/pdf", as_attachment=False, expires=timedelta(minutes=5))),
@@ -544,7 +544,7 @@ def build_requests(plain: LocalObjectStorageClient, vault: LocalObjectStorageCli
     yield {"name": "bad signature", "method": "GET", "url": a[:-3] + "AAA"}
     yield {"name": "expires not digits", "method": "GET", "url": a.replace("expires=", "expires=x")}
     yield {"name": "tampered path", "method": "GET", "url": a.replace("a.txt", "b.txt")}
-    with mock.patch("tempest_fastapi_sdk.utils.signed_url.utcnow", return_value=NOW - timedelta(hours=2)):
+    with mock.patch("tempest_common.security.signed_url.utcnow", return_value=NOW - timedelta(hours=2)):
         yield {"name": "expired", "method": "GET", "url": get("docs/a.txt")}
     put_url = asyncio.run(plain.presigned_put_url("up/new.txt")).removeprefix(plain.public_url)
     yield {"name": "get with put link", "method": "GET", "url": put_url}
@@ -641,7 +641,7 @@ def record_http(root: pathlib.Path, crypto: dict[str, Any]) -> dict[str, Any]:
     app.include_router(make_local_storage_router(vault))
     recorded: list[dict[str, Any]] = []
     logging.disable(logging.CRITICAL)
-    with mock.patch("tempest_fastapi_sdk.utils.signed_url.utcnow", return_value=NOW):
+    with mock.patch("tempest_common.security.signed_url.utcnow", return_value=NOW):
         requests = list(build_requests(plain, vault))
         test_client = TestClient(app, raise_server_exceptions=False)
         for case in requests:

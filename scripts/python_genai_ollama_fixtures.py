@@ -32,7 +32,7 @@ from tempest_fastapi_sdk.genai.ollama.schema import _require_every_property
 from tempest_fastapi_sdk.utils.retry import RetryPolicy
 
 SERVER: str = "http://ollama.local"
-LOGGER: str = "tempest_fastapi_sdk.genai.ollama"
+LOGGER: str = "tempest_agents.genai.ollama"
 
 
 class Line(BaseModel):

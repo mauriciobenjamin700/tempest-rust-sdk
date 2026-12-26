@@ -82,7 +82,7 @@ def frozen() -> Iterator[None]:
         mock.patch.object(minio.time, "utcnow", return_value=NOW),
         mock.patch.object(minio.datatypes, "datetime", FrozenDatetime),
         mock.patch(
-            "tempest_fastapi_sdk.utils.datetime.utcnow",
+            "tempest_common.utils.utcnow",
             return_value=FrozenDatetime.fromtimestamp(NOW.timestamp(), UTC),
         ),
     ):

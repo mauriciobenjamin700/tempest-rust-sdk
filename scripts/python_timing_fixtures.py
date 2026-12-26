@@ -19,7 +19,7 @@ from fastapi.testclient import TestClient
 
 from tempest_fastapi_sdk.api import AccessLogMiddleware
 from tempest_fastapi_sdk.core import JSONFormatter
-from tempest_fastapi_sdk.core import timing
+from tempest_common.metrics import timing
 from tempest_fastapi_sdk.core.timing import get_layer_timings, start_layer_timings, timed
 
 from python_core_fixtures import normalize_line

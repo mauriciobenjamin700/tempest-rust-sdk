@@ -73,7 +73,7 @@ class Recorder:
         self.client: Client = read[0]
         self.schemas: Schemas = read[1]
         self.samples: Samples = Samples(self.schemas)
-        package: str = f"tempest_fastapi_sdk.integrations.payment.{name}"
+        package: str = f"tempest_integrations.payment.{name}"
         self.module: types.ModuleType = importlib.import_module(f"{package}.schemas")
         self.api: Any = getattr(importlib.import_module(f"{package}.client"), self.client.provider.client)
 

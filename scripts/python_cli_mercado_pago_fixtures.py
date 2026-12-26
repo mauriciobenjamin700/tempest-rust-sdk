@@ -23,7 +23,7 @@ from python_cli_fixtures import invoke, workdir, write
 from python_ports import closed_port
 
 from tempest_fastapi_sdk.cli.mercado_pago import DEFAULT_SECRET_ENV, DEFAULT_WEBHOOK_URL
-from tempest_fastapi_sdk.integrations.payment.mercado_pago import verify_signature
+from tempest_integrations.payment.mercado_pago import verify_signature
 
 SECRET: str = "mp-cli-fixture"
 """The secret the deliveries are signed with."""

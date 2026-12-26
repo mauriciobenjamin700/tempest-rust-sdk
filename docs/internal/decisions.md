@@ -1403,7 +1403,9 @@ substitui o `time.time()` global que a fixture precisa trocar.
 ## D37 — Login social: clientes sobre o `HttpClient`, tabela fixa, rotas no `make_auth_router` (2026-12-06)
 
 **Decisão:** o login OAuth2/OIDC é porte de
-`tempest_fastapi_sdk/api/oauth.py`, `auth/service.py` e `auth/router.py`
+`tempest_fastapi_sdk/api/oauth.py` (movido para `tempest-common`, em
+`tempest_common/security/oauth/clients.py` e
+`tempest_common/security/oauth/oidc.py`), `auth/service.py` e `auth/router.py`
 0.385.0, em módulos próprios: `api/oauth/` (clientes, feature `http` com
 `api`), `auth/service/oauth.rs`, `auth/router/oauth.rs`,
 `auth/schemas/oauth.rs` e `exceptions/oauth.rs`.

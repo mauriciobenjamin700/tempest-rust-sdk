@@ -67,7 +67,7 @@ def auth_service_patches(now: Any, token: Any, new_uuid: Any) -> list[Any]:
         mock.patch.object(_auth_mail, "generate_opaque_token", token),
         mock.patch.object(_auth_sessions, "uuid4", new_uuid),
     ]
-import tempest_fastapi_sdk.utils.jwt as jwt_module
+import tempest_common.security.jwt as jwt_module
 from tempest_fastapi_sdk import BaseModel, register_exception_handlers
 from tempest_fastapi_sdk.auth import UserAuthService, make_auth_router
 from tempest_fastapi_sdk.db import (

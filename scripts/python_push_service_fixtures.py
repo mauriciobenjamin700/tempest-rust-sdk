@@ -25,7 +25,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_asyn
 from sqlalchemy.pool import StaticPool
 
 import tempest_fastapi_sdk.push.service as push_service_module
-import tempest_fastapi_sdk.webpush.dispatcher as dispatcher_module
+import tempest_common.webpush.dispatcher as dispatcher_module
 from python_push_support import AUTH, P256DH, VAPID_RAW, WALL_CLOCK, fake_session
 from python_webpush_fixtures import SUBJECT, resolver
 from python_webpush_service_steps import USERS

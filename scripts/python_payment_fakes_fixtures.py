@@ -25,7 +25,7 @@ from tempest_fastapi_sdk.integrations.payment import (
     PayoutStatusEnum,
     PixChargeRequest,
 )
-from tempest_fastapi_sdk.testing.fakes import FakeCardProvider, FakePayoutProvider, FakePixProvider
+from tempest_integrations.testing import FakeCardProvider, FakePayoutProvider, FakePixProvider
 
 Step = tuple[str, list[Any]]
 

@@ -34,7 +34,7 @@ from pydantic import ConfigDict, Field
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-import tempest_fastapi_sdk.utils.datetime as datetime_module
+import tempest_common.utils.datetime as datetime_module
 from python_admin_fixtures import (
     BCRYPT_SALT,
     MFA_SECRET,

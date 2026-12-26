@@ -21,11 +21,11 @@ import json
 from typing import Any
 from unittest import mock
 
+import bcrypt
 import jwt as pyjwt
+import tempest_common.security.jwt as jwt_module
 
 from tempest_fastapi_sdk.exceptions.jwt import ExpiredTokenException, InvalidTokenException
-from tempest_fastapi_sdk.utils import jwt as jwt_module
-from tempest_fastapi_sdk.utils import password as password_module
 from tempest_fastapi_sdk.utils.jwt import JWTUtils
 from tempest_fastapi_sdk.utils.password import PasswordPolicy, PasswordUtils, check_password_policy
 
@@ -96,7 +96,7 @@ def record_bcrypt() -> dict[str, Any]:
     """
     utils = PasswordUtils(rounds=4)
     plains: list[str] = ["correct horse", "sénha-çom-acento", "a" * 72]
-    with mock.patch.object(password_module._bcrypt, "gensalt", return_value=FIXED_SALT):
+    with mock.patch.object(bcrypt, "gensalt", return_value=FIXED_SALT):
         hashes: dict[str, str] = {plain: utils.hash(plain) for plain in plains}
     candidates: list[tuple[str, str]] = [
         ("correct horse", "correct horse"),

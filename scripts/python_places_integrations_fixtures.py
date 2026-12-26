@@ -32,7 +32,7 @@ import httpx
 from tempest_fastapi_sdk.exceptions import AppException
 from tempest_fastapi_sdk.geo import Coordinate, PlaceSchema
 from tempest_fastapi_sdk.integrations.places import gmaps_scraper, google_places
-from tempest_fastapi_sdk.integrations.places.gmaps_scraper import client as gmaps_client
+from tempest_integrations.places.gmaps_scraper import client as gmaps_client
 from tempest_fastapi_sdk.utils.http_client import HTTPClient
 from tempest_fastapi_sdk.utils.retry import RetryPolicy
 

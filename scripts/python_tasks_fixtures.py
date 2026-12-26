@@ -57,7 +57,7 @@ from tempest_fastapi_sdk.tasks import (
     weekly,
     write_heartbeat,
 )
-from tempest_fastapi_sdk.tasks.observability import _is_terminal_failure
+from tempest_workers.tasks.observability import _is_terminal_failure
 
 LABEL_VALUES: list[tuple[str, Any]] = [
     ("int", 5),

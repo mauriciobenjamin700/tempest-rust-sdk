@@ -37,7 +37,9 @@ from python_email_fixtures import _builtin_mimetypes
 from python_ports import closed_port
 from tempest_fastapi_sdk.core.context import clear_request_id, set_request_id
 from tempest_fastapi_sdk.genai.rag.extract import ContentExtractor
-from tempest_fastapi_sdk.utils import _egress, http_client, retry
+from tempest_common.http import client as http_client
+from tempest_common.http import retry
+from tempest_fastapi_sdk.utils import _egress
 from tempest_fastapi_sdk.utils.http_client import CircuitOpenError, HTTPClient
 from tempest_fastapi_sdk.utils.retry import RetryPolicy, async_retry
 

@@ -31,8 +31,9 @@ from fastapi import FastAPI, Request
 from sqlalchemy import select
 
 from python_agents_fixtures import _call, _draw_tool, _echo_tool, _outcome, _says
+from tempest_agents.agents import memory
 from tempest_fastapi_sdk import agents
-from tempest_fastapi_sdk.agents import fact_stores, memory
+from tempest_fastapi_sdk.agents import fact_stores
 from tempest_fastapi_sdk.agents.testing import ScriptedBackend
 from tempest_fastapi_sdk.api import register_exception_handlers
 from tempest_fastapi_sdk.db import AsyncDatabaseManager
